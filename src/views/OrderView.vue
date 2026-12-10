@@ -227,7 +227,7 @@ function savedDish() {
               :aria-pressed="ui.meal === meal.id"
               @click="chooseMeal(meal.id)"
             >
-              <AppIcon :name="meal.icon" :size="19" />
+              <AppIcon themed :name="meal.icon" :size="19" />
               {{ meal.name }}
               <span v-if="planner.items(ui.date, meal.id).length" class="meal-count">
                 {{ count(planner.items(ui.date, meal.id)) }}
@@ -262,7 +262,7 @@ function savedDish() {
             :aria-pressed="ui.category === category"
             @click="ui.category = category"
           >
-            <AppIcon v-if="category === '全部'" name="utensils" :size="17" />
+            <AppIcon themed v-if="category === '全部'" name="utensils" :size="17" />
             {{ category === '全部' ? '全部菜品' : category }}
             <span v-if="ui.category === category" class="category-indicator"></span>
           </button>
@@ -331,7 +331,7 @@ function savedDish() {
     <div class="pocket-bar">
       <button class="pocket-summary" aria-label="查看当前餐袋" @click="showPocket">
         <span class="bag-icon">
-          <AppIcon name="bag" :size="24" />
+          <AppIcon themed name="bag" :size="24" />
           <b v-if="dishCount">{{ dishCount }}</b>
         </span>
         <span>

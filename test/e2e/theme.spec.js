@@ -38,6 +38,14 @@ for (const item of THEMES) {
       const art = page.locator('.theme-hero-art');
       await expect(art).toBeVisible();
       await expect.poll(() => art.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+      const navIcons = page.getByRole('tablist').locator('img');
+      await expect(navIcons).toHaveCount(3);
+      await expect
+        .poll(() => navIcons.evaluateAll((icons) => icons.every((img) => img.naturalWidth > 0)))
+        .toBe(true);
+      await expect(
+        page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).locator('svg'),
+      ).toBeVisible();
       await expect(page.locator('.order-hero')).toHaveCSS('display', 'grid');
       await page.screenshot({ path: 'test-results/theme-starfolk-order-phone.png' });
       await page.setViewportSize({ width: 768, height: 1024 });
@@ -70,5 +78,12 @@ for (const item of THEMES) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
+    if (item.artwork) {
+      await page.getByRole('button', { name: '切换页面主题' }).click();
+      await dialog.getByRole('button', { name: '松间绿', exact: true }).click();
+      await dialog.getByRole('button', { name: '完成', exact: true }).click();
+      await expect(page.getByRole('tablist').locator('svg')).toHaveCount(3);
+      await expect(page.getByRole('tablist').locator('img')).toHaveCount(0);
+    }
   });
 }

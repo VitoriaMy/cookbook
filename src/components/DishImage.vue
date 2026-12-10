@@ -21,7 +21,7 @@ watch(
       @error="failed = true"
     />
     <div v-else class="dish-placeholder">
-      <AppIcon name="soup" :size="36" />
+      <AppIcon themed name="soup" :size="36" />
       <span>家常好味</span>
     </div>
   </div>

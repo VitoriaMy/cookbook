@@ -22,19 +22,21 @@ onMounted(load);
   <div class="phone-shell">
     <header class="app-header">
       <a href="#/order" class="brand" aria-label="三餐有味，返回点菜">
-        <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="18" fill="var(--accent)" />
-          <g
-            fill="none"
-            stroke="var(--on-accent)"
-            stroke-width="2.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M15 30h34c-1 13-7 20-17 20S16 43 15 30Z" />
-            <path d="M24 54h16M26 23c-6-7 5-7 0-14M37 23c-6-7 5-7 0-14" />
-          </g>
-        </svg>
+        <AppIcon themed name="brand" :size="35" class="brand-logo">
+          <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="18" fill="var(--accent)" />
+            <g
+              fill="none"
+              stroke="var(--on-accent)"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M15 30h34c-1 13-7 20-17 20S16 43 15 30Z" />
+              <path d="M24 54h16M26 23c-6-7 5-7 0-14M37 23c-6-7 5-7 0-14" />
+            </g>
+          </svg>
+        </AppIcon>
         <span>
           三餐有味
           <small>DAILY TABLE</small>
@@ -42,7 +44,7 @@ onMounted(load);
       </a>
       <div class="header-actions">
         <span class="header-note">
-          <AppIcon name="leaf" :size="15" />
+          <AppIcon themed name="leaf" :size="15" />
           我的日常餐桌
         </span>
         <ThemePicker />

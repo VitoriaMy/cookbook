@@ -101,7 +101,7 @@ function changeDate(value) {
       />
     </div>
     <div class="day-note">
-      <AppIcon name="leaf" :size="15" />
+      <AppIcon themed name="leaf" :size="15" />
       <span>好好吃饭，是生活里最踏实的小事。</span>
     </div>
     <BaseButton v-if="date !== todayKey()" variant="text" block @click="changeDate(todayKey())">

@@ -31,7 +31,7 @@ async function remove(item) {
 <template>
   <section :class="['meal-card', meal.id]">
     <header class="meal-card-heading">
-      <span :class="['meal-icon', meal.id]"><AppIcon :name="meal.icon" :size="22" /></span>
+      <span :class="['meal-icon', meal.id]"><AppIcon themed :name="meal.icon" :size="22" /></span>
       <div>
         <h2>
           {{ meal.name }}
@@ -47,7 +47,7 @@ async function remove(item) {
     </header>
     <div class="meal-card-body">
       <div v-if="!items.length" class="empty-meal">
-        <AppIcon name="soup" :size="30" />
+        <AppIcon themed name="soup" :size="30" />
         <p>{{ meal.name }}还没安排，留一点期待</p>
       </div>
       <div v-for="item in items" :key="item.id" class="meal-dish">

@@ -42,7 +42,7 @@ function order(meal) {
       <span class="eyebrow">餐桌上的日历</span>
       <div class="page-title-row">
         <h1>本月菜谱</h1>
-        <span class="intro-icon"><AppIcon name="calendar" :size="27" /></span>
+        <span class="intro-icon"><AppIcon themed name="calendar" :size="27" /></span>
       </div>
       <p>把每天的小满足，连成一整月的好时光。</p>
     </section>
@@ -155,7 +155,9 @@ function order(meal) {
             class="month-meal"
             @click="planner.savedItems(ui.monthDate, meal.id).length ? viewDay() : order(meal.id)"
           >
-            <span :class="['meal-icon', meal.id]"><AppIcon :name="meal.icon" :size="20" /></span>
+            <span :class="['meal-icon', meal.id]">
+              <AppIcon themed :name="meal.icon" :size="20" />
+            </span>
             <span class="month-meal-text">
               <span class="month-meal-heading">
                 <strong>{{ meal.name }}</strong>

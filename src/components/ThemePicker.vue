@@ -32,7 +32,7 @@ function swatches(id) {
     :aria-expanded="open"
     @click="open = true"
   >
-    <AppIcon name="palette" :size="18" />
+    <AppIcon themed name="palette" :size="18" />
     <span>主题</span>
   </BaseButton>
   <BaseSheet v-model="open" title="选一种餐桌心情" subtitle="点击即可切换，自动记住你的选择。">

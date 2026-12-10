@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import {
   Sunrise,
   Sun,
@@ -28,10 +29,17 @@ import {
   SlidersHorizontal,
   Palette,
 } from '@lucide/vue';
-defineProps({
+import { useThemeStore } from '../../stores/theme';
+import { publicAsset } from '../../utils/assets';
+
+defineOptions({ inheritAttrs: false });
+const props = defineProps({
   name: { type: String, default: 'soup' },
   size: { type: [Number, String], default: 20 },
+  themed: Boolean,
 });
+const theme = useThemeStore();
+const artwork = computed(() => props.themed && theme.current.icons?.[props.name]);
 const icons = {
   sunrise: Sunrise,
   sun: Sun,
@@ -63,5 +71,22 @@ const icons = {
 };
 </script>
 <template>
-  <component :is="icons[name] || Soup" :size="size" :stroke-width="1.7" aria-hidden="true" />
+  <img
+    v-if="artwork"
+    v-bind="$attrs"
+    class="theme-icon-art"
+    :src="publicAsset(`assets/themes/${artwork}`)"
+    :width="size"
+    :height="size"
+    alt=""
+  />
+  <slot v-else>
+    <component
+      :is="icons[name] || Soup"
+      v-bind="$attrs"
+      :size="size"
+      :stroke-width="1.7"
+      aria-hidden="true"
+    />
+  </slot>
 </template>
