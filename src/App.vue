@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useMenuStore, usePlannerStore } from './stores';
 import { BaseTabbar, BaseButton, BaseEmpty, AppIcon } from './components/ui';
+import { publicAsset } from './utils/assets';
 const menu = useMenuStore();
 const planner = usePlannerStore();
 const loading = ref(true);
@@ -19,7 +20,7 @@ onMounted(load);
   <div class="phone-shell">
     <header class="app-header">
       <a href="#/order" class="brand" aria-label="三餐有味，返回点菜">
-        <img src="/assets/logo.svg" alt="" />
+        <img :src="publicAsset('assets/logo.svg')" alt="" />
         <span>
           三餐有味
           <small>DAILY TABLE</small>

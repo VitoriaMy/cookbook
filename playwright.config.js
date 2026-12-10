@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const isPreview = process.env.PLAYWRIGHT_PREVIEW === 'true';
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:5173/';
+
 export default defineConfig({
   testDir: './test/e2e',
   fullyParallel: false,
@@ -11,13 +14,15 @@ export default defineConfig({
     deviceScaleFactor: 1,
     browserName: 'chromium',
     channel: process.env.CI ? undefined : 'chrome',
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'npm run dev',
-    url: 'http://127.0.0.1:5173',
-    reuseExistingServer: !process.env.CI,
+    command: isPreview
+      ? 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort'
+      : 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
+    url: baseURL,
+    reuseExistingServer: !process.env.CI && !isPreview,
   },
 });

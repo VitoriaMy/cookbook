@@ -2,17 +2,29 @@ import { test, expect } from '@playwright/test';
 
 test('手机点菜：先选餐次、分袋保存、查看详情、今日和月历联动、刷新恢复', async ({ page }) => {
   const errors = [];
+  const menuRequestPaths = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith('/api/dishes')) menuRequestPaths.push(path);
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.text().includes('[MSW] Warning')) errors.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('heading', { name: '好味菜单' })).toBeVisible();
   await expect(page.locator('.pocket-summary')).toContainText('先选一个餐次');
   await page
     .locator('.dish-image img')
     .first()
     .evaluate((img) => img.decode().catch(() => {}));
+  expect(
+    await page
+      .locator('.dish-image img')
+      .first()
+      .evaluate((img) => img.naturalWidth),
+  ).toBeGreaterThan(0);
+  expect(menuRequestPaths).toContain(new URL('./api/dishes', page.url()).pathname);
   await page.screenshot({ path: 'test-results/order-mobile.png', fullPage: true });
 
   await page.getByRole('button', { name: '查看香煎鸡腿饭的配料' }).click();
@@ -64,7 +76,7 @@ test('手机点菜：先选餐次、分袋保存、查看详情、今日和月�
 });
 
 test('手机手动添加、编辑和移除菜品，支持新分类和图片上传', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: '添菜', exact: true }).click();
   await page.getByLabel('菜品名称').fill('家常番茄炒蛋');
   await page.getByLabel('菜品分类').fill('我的拿手菜');
@@ -108,7 +120,7 @@ test('手机手动添加、编辑和移除菜品，支持新分类和图片上�
 
 test('窄屏没有横向溢出，搜索和月历跨月可用', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('heading', { name: '好味菜单' })).toBeVisible();
   await page.getByRole('searchbox').fill('不存在的菜品');
   await expect(page.getByRole('heading', { name: '这里还没有菜品' })).toBeVisible();
@@ -127,7 +139,7 @@ test('窄屏没有横向溢出，搜索和月历跨月可用', async ({ page }) 
 });
 
 test('从月历选择其他日期点菜，记录只归属所选日期', async ({ page }) => {
-  await page.goto('/#/month');
+  await page.goto('./#/month');
   await expect(page.locator('.calendar-heading')).toBeVisible();
   await page.getByRole('button', { name: '下个月' }).click();
   const dateLabel = await page.locator('.calendar-day').first().getAttribute('aria-label');

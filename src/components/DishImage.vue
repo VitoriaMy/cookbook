@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import { AppIcon } from './ui';
+import { imageSource } from '../utils/assets';
 const props = defineProps({ dish: { type: Object, required: true } });
 const failed = ref(false);
 watch(
@@ -14,7 +15,7 @@ watch(
   <div class="dish-image">
     <img
       v-if="dish.image && !failed"
-      :src="dish.image"
+      :src="imageSource(dish.image)"
       :alt="dish.name"
       loading="lazy"
       @error="failed = true"

@@ -1,7 +1,8 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: loadEnv(mode, process.cwd(), 'VITE_').VITE_BASE_PATH || '/',
   plugins: [vue()],
   // External volumes do not always forward native filesystem change events.
   server: {
@@ -17,4 +18,4 @@ export default defineConfig({
     restoreMocks: true,
     env: { VITE_API_BASE_URL: 'http://localhost/api' },
   },
-});
+}));

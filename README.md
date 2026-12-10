@@ -23,6 +23,34 @@ npm run format:check
 
 CI 中执行浏览器测试前运行 `npx playwright install chromium`，并设置 `CI=1`。
 
+## GitHub Pages 自动部署
+
+工作流位于 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)。推送到 `main` 后自动安装依赖、检查格式、运行单元 / API 测试、构建站点，并对构建产物运行手机浏览器测试，全部通过才部署。PR 只检查和构建，不发布；也可在 Actions 页面手动触发。
+
+首次使用需要仓库管理员进行一次配置：
+
+1. 打开仓库 [Settings → Pages](https://github.com/VitoriaMy/cookbook/settings/pages)，在 **Build and deployment → Source** 选择 **GitHub Actions**。
+2. 确认 [Settings → Actions → General](https://github.com/VitoriaMy/cookbook/settings/actions) 已允许 GitHub Actions 及工作流中使用的官方 `actions/*`。工作流已声明 `contents: read`、部署任务的 `pages: write` 和 `id-token: write`，无需设置自定义 token 或 Secret，也无需把仓库默认 token 权限改成全部读写。
+3. 将代码推送到 `main`，在 [Actions](https://github.com/VitoriaMy/cookbook/actions) 查看 **Build and deploy to GitHub Pages**。如果代码已推送才开启 Pages，可手动运行工作流或重跑失败任务。
+4. 部署成功后访问 [https://vitoriamy.github.io/cookbook/](https://vitoriamy.github.io/cookbook/)。如果 `github-pages` 环境设置了审批或分支限制，需要允许 `main` 部署并按仓库规则审批。
+
+默认无需配置 Repository Variables。工作流根据仓库名生成 `/cookbook/` 路径，并显式启用 Mock API；线上没有真实后端，数据仍保存在每位访问者自己的浏览器中。GitHub Pages 使用 HTTPS，可运行 Mock Service Worker。
+
+| 可选变量         | 配置位置                                               | 默认值 / 用途                                                                        |
+| ---------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `VITE_BASE_PATH` | Settings → Secrets and variables → Actions → Variables | 默认为 `/仓库名/`；使用自定义域名或用户主页仓库时设置为 `/`。必须以 `/` 开头和结尾。 |
+
+Vite 资源、菜品图片、Mock API 请求和 Service Worker 的作用域都跟随部署路径；路由使用 Hash 模式，刷新 `/#/today` 等页面不需要服务器重写规则。
+
+本地复现 Pages 构建和浏览器测试：
+
+```sh
+VITE_BASE_PATH=/cookbook/ VITE_USE_MOCK=true VITE_API_BASE_URL= npm run build
+VITE_BASE_PATH=/cookbook/ PLAYWRIGHT_PREVIEW=true PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173/cookbook/ npm run test:e2e
+```
+
+部署依据：[GitHub Pages 自定义工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)、[Vite GitHub Pages 部署](https://vite.dev/guide/static-deploy.html#github-pages)。
+
 ## 功能
 
 - **点菜**：先选择日期和早 / 午 / 晚餐；左侧菜品大类、右侧图片和价格；按名称或配料搜索；增减份数；点击图片查看完整配料。
