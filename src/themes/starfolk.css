@@ -70,6 +70,8 @@
 }
 
 [data-theme='starfolk'] .brand-logo {
+  inline-size: 40px;
+  block-size: 44px;
   padding: 2px;
   border-radius: 10px;
   background: var(--accent-soft);
@@ -94,8 +96,8 @@
 }
 
 [data-theme='starfolk'] .category-sidebar .theme-icon-art {
-  inline-size: 26px;
-  block-size: 23px;
+  inline-size: 34px;
+  block-size: 34px;
 }
 
 [data-theme='starfolk'] .meal-tabs > button.active .theme-icon-art {
