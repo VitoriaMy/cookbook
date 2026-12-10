@@ -1,0 +1,107 @@
+# 三餐有味
+
+手机优先的三餐点菜与菜谱管理应用。使用 Vite、Vue 3 Composition API、Vue Router、Pinia、Vant 4 和 MSW Mock API。
+
+## 本地运行
+
+```sh
+npm ci
+npm run dev
+```
+
+默认地址为 `http://127.0.0.1:5173/`。推荐在浏览器移动设备模式查看，适配 320px 及以上屏幕；大屏居中展示移动端布局。Node.js 使用 Vite 支持的版本，当前项目已在 Node 24.13.0 下验证。
+
+开发和预览服务均监听 `0.0.0.0`，允许局域网访问。同一 Wi-Fi 下的手机可打开终端打印的 `Network` 地址，例如 `http://电脑局域网IP:5173/`；预览服务默认端口为 `4173`，具体以终端输出为准。修改配置后需重启服务。
+
+```sh
+npm test           # 业务规则、Mock HTTP API、Pinia 集成测试
+npm run test:e2e   # 手机浏览器操作测试，本机使用已安装的 Chrome
+npm run build     # 生产构建，输出 dist/
+npm run preview   # 预览构建结果
+npm run format:check
+```
+
+CI 中执行浏览器测试前运行 `npx playwright install chromium`，并设置 `CI=1`。
+
+## 功能
+
+- **点菜**：先选择日期和早 / 午 / 晚餐；左侧菜品大类、右侧图片和价格；按名称或配料搜索；增减份数；点击图片查看完整配料。
+- **菜单管理**：添加 / 编辑 / 删除菜品，自定义分类，填写价格、配料和介绍，上传 JPG / PNG / WebP 图片。图片在浏览器内压缩，最大接收 10 MB 原图。
+- **独立餐袋**：按“日期 + 餐次”隔离，草稿自动保留；点击保存才进入菜谱；重新调整时从已有菜谱继续编辑。
+- **今日菜谱**：展示全天或单独一餐，显示菜品、份数、单餐合计和全天合计；可追加、移除菜品，支持查看其他日期。
+- **本月菜谱**：切换月份，查看每天已安排的餐次和总价；点选日期查看三餐摘要，进入当日菜谱或为当天点菜。
+- 所有价格以整数“分”存储和计算，页面显示“元”。没有营养或能量字段。
+
+## 目录与分层
+
+```text
+src/
+  api/                 # 统一 fetch 客户端、菜单 API、菜谱 API
+  mocks/               # MSW 请求处理、Mock 数据持久化
+  stores/              # 模块化全局 Pinia store
+    menu.js            # 菜品、分类、菜单增删改
+    planner.js         # 已保存菜谱、餐袋草稿、统计、异步操作
+    ui.js              # 当前日期 / 餐次、菜单筛选、月历选择
+    index.js           # Pinia 实例及统一导出
+  domain/planner.js    # 纯业务规则、金额和日期工具、初始菜单
+  components/
+    ui/                # Vant 统一封装与主题入口
+    DishEditor.vue     # 手动新增 / 编辑菜单菜品
+    DishDetail.vue     # 图片及配料详情
+    MealPicker.vue     # 先选餐次
+    MealCard.vue       # 单餐菜谱卡片
+    QuantityControl.vue
+  views/               # 点菜、今日菜谱、本月菜谱
+  router.js
+  styles.css           # 移动布局、统一设计变量、Vant 主题
+test/
+  *.test.js            # Vitest 业务与 API 集成测试
+  e2e/mobile.spec.js   # Playwright 手机端操作测试
+```
+
+页面和业务组件通过 `components/ui` 使用基础组件，不直接导入 Vant；Pinia actions 通过 `api/` 访问数据，不直接读写 localStorage。基础组件包括按钮、输入框、搜索框、底部弹层、日期选择、空状态、底部导航与统一反馈。
+
+## Mock API 和后端替换
+
+默认在开发和构建预览中启用 MSW，先等待 Worker 就绪，再挂载 Vue。请求通过真实的 `fetch` 调用，由 MSW 在网络层拦截，模拟 160ms 延迟。Mock 数据库保存在当前浏览器当前站点的 localStorage，键为 `sancan-table-v1`；刷新保留数据，不会跨设备同步。删除该键可恢复初始菜单。
+
+MSW 浏览器模式需要安全上下文。`localhost` / `127.0.0.1` 可直接使用；真机通过局域网访问时应提供 HTTPS 地址，普通 `http://局域网IP` 不支持 Service Worker。
+
+成功响应为 `{ data: ... }`；失败返回对应 HTTP 状态和 `{ message: "..." }`。客户端统一处理超时、网络错误和服务端错误，失败时保留当前界面数据，可重试。
+
+| 方法   | 路径                                     | 用途                                           |
+| ------ | ---------------------------------------- | ---------------------------------------------- |
+| GET    | `/api/dishes`                            | 菜单列表                                       |
+| POST   | `/api/dishes`                            | 新建菜品                                       |
+| PUT    | `/api/dishes/:id`                        | 更新菜品                                       |
+| DELETE | `/api/dishes/:id`                        | 从菜单删除菜品                                 |
+| GET    | `/api/planner`                           | 获取 `plans` 和 `drafts`                       |
+| PATCH  | `/api/planner/:date/:meal/draft`         | 增减份数，body 为 `{ dishId, delta: 1 或 -1 }` |
+| DELETE | `/api/planner/:date/:meal/draft`         | 清空当前餐袋草稿                               |
+| PUT    | `/api/planner/:date/:meal`               | 将餐袋保存为这餐的菜谱                         |
+| DELETE | `/api/planner/:date/:meal/items/:dishId` | 从已保存菜谱中移除一道菜                       |
+
+`:date` 为 `YYYY-MM-DD`，`:meal` 为 `breakfast`、`lunch` 或 `dinner`。菜品字段为 `id`、`name`、`category`、`price`（分）、`ingredients`（字符串数组）、`image`、`description`；菜谱快照额外包含 `qty`。保存菜谱时保留当时的图片、名称、价格和配料，之后编辑 / 删除菜单不改写历史记录。
+
+连接真实后端时，将 `.env.example` 复制为 `.env.local`，设置：
+
+```dotenv
+VITE_USE_MOCK=false
+VITE_API_BASE_URL=https://your-backend.example/api
+```
+
+保持响应契约一致即可复用页面和 store。`GET /planner` 当前返回全部记录，后端数据量增长后可按日期 / 月份增加查询接口。
+
+## 示例图片
+
+初始菜单中的图片是演示素材，可在菜单编辑界面替换为真实菜品照片；不会自动创建任何已点菜记录。图片保存为本地静态资源，来源为以下 Unsplash 图片：
+
+- [餐碗示意](https://images.unsplash.com/photo-1547592180-85f173990554)
+- [面食示意](https://images.unsplash.com/photo-1569718212165-3a8278d5f624)
+- [蔬菜沙拉](https://images.unsplash.com/photo-1512621776951-a57141f2eefd)
+- [三文鱼](https://images.unsplash.com/photo-1467003909585-2f8a72700288)
+- [早餐示意](https://images.unsplash.com/photo-1525351484163-7529414344d8)
+- [汤品示意](https://images.unsplash.com/photo-1547592166-23ac45744acd)
+- [餐碗示意](https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38)
+
+参考：[Vant](https://vant-ui.github.io/vant/)、[Pinia store](https://pinia.vuejs.org/core-concepts/)、[MSW 浏览器集成](https://mswjs.io/docs/integrations/browser/)。

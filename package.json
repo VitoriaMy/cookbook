@@ -1,0 +1,41 @@
+{
+  "name": "cookbook",
+  "version": "1.0.0",
+  "description": "三餐有味：点菜、每日三餐与月度菜谱",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src test *.js index.html package.json README.md",
+    "format:check": "prettier --check src test *.js index.html package.json README.md"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@lucide/vue": "^1.89.0",
+    "pinia": "^4.1.0",
+    "vant": "^4.10.2",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "jsdom": "^26.1.0",
+    "msw": "^3.0.10",
+    "prettier": "^3.10.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}

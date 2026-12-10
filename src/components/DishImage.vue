@@ -1,0 +1,27 @@
+<script setup>
+import { ref, watch } from 'vue';
+import { AppIcon } from './ui';
+const props = defineProps({ dish: { type: Object, required: true } });
+const failed = ref(false);
+watch(
+  () => props.dish.image,
+  () => {
+    failed.value = false;
+  },
+);
+</script>
+<template>
+  <div class="dish-image">
+    <img
+      v-if="dish.image && !failed"
+      :src="dish.image"
+      :alt="dish.name"
+      loading="lazy"
+      @error="failed = true"
+    />
+    <div v-else class="dish-placeholder">
+      <AppIcon name="soup" :size="36" />
+      <span>家常好味</span>
+    </div>
+  </div>
+</template>

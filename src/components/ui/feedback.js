@@ -1,0 +1,18 @@
+import { showToast, showConfirmDialog } from 'vant';
+export const notify = (message) => showToast({ message, position: 'top', duration: 2400 });
+export const success = (message) => showToast({ message, position: 'top', duration: 1600 });
+export async function confirmAction(title, message) {
+  try {
+    await showConfirmDialog({
+      title,
+      message,
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      confirmButtonColor: '#365b45',
+      className: 'app-confirm',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}

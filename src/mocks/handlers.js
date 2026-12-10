@@ -1,0 +1,160 @@
+import { http, HttpResponse, delay } from 'msw';
+import { repository } from './repository';
+import { MEALS, validDate, setQuantity, saveMeal, mealItems } from '../domain/planner';
+
+class ValidationError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+function validateDish(body) {
+  if (!body || typeof body.name !== 'string' || !body.name.trim() || body.name.length > 40)
+    throw new ValidationError('请填写菜品名称（最多 40 个字）');
+  if (typeof body.category !== 'string' || !body.category.trim() || body.category.length > 16)
+    throw new ValidationError('请填写分类（最多 16 个字）');
+  if (!Number.isSafeInteger(body.price) || body.price < 0 || body.price > 9999999)
+    throw new ValidationError('菜品价格不正确');
+  if (
+    !Array.isArray(body.ingredients) ||
+    !body.ingredients.length ||
+    body.ingredients.length > 50 ||
+    body.ingredients.some((i) => typeof i !== 'string' || !i.trim() || i.length > 80)
+  )
+    throw new ValidationError('请填写具体配料，每项不超过 80 个字');
+  const image = body.image || '';
+  if (
+    typeof image !== 'string' ||
+    image.length > 1500000 ||
+    (image &&
+      !/^(https:\/\/|data:image\/(jpeg|png|webp);base64,|\/assets\/dishes\/[a-z0-9-]+\.jpg$)/.test(
+        image,
+      ))
+  )
+    throw new ValidationError('图片格式不正确或过大');
+  if (body.description && (typeof body.description !== 'string' || body.description.length > 160))
+    throw new ValidationError('菜品介绍最多 160 个字');
+  return {
+    name: body.name.trim(),
+    category: body.category.trim(),
+    price: body.price,
+    ingredients: body.ingredients.map((i) => i.trim()),
+    image,
+    description: body.description || '',
+    tag: '',
+  };
+}
+function validateMeal(params) {
+  if (!validDate(params.date) || !MEALS.some((m) => m.id === params.meal))
+    throw new ValidationError('日期或餐次不正确');
+}
+const plannerData = (state) => ({ plans: state.plans, drafts: state.drafts });
+const handle = (fn) => async (context) => {
+  if (import.meta.env.MODE !== 'test') await delay(160);
+  try {
+    return HttpResponse.json({ data: await fn(context) });
+  } catch (error) {
+    return HttpResponse.json(
+      { message: error.message || '服务暂时不可用' },
+      { status: error.status || 500 },
+    );
+  }
+};
+export const handlers = [
+  http.get(
+    '*/api/dishes',
+    handle(() => repository.read().dishes),
+  ),
+  http.post(
+    '*/api/dishes',
+    handle(async ({ request }) => {
+      const dish = { ...validateDish(await request.json()), id: crypto.randomUUID() };
+      return repository.mutate((state) => {
+        state.dishes.unshift(dish);
+        return dish;
+      });
+    }),
+  ),
+  http.put(
+    '*/api/dishes/:id',
+    handle(async ({ request, params }) => {
+      const dish = { ...validateDish(await request.json()), id: params.id };
+      return repository.mutate((state) => {
+        const index = state.dishes.findIndex((d) => d.id === params.id);
+        if (index < 0) throw new ValidationError('菜品已被移除', 404);
+        state.dishes[index] = dish;
+        return dish;
+      });
+    }),
+  ),
+  http.delete(
+    '*/api/dishes/:id',
+    handle(({ params }) =>
+      repository.mutate((state) => {
+        state.dishes = state.dishes.filter((d) => d.id !== params.id);
+        return { id: params.id };
+      }),
+    ),
+  ),
+  http.get(
+    '*/api/planner',
+    handle(() => plannerData(repository.read())),
+  ),
+  http.patch(
+    '*/api/planner/:date/:meal/draft',
+    handle(async ({ params, request }) => {
+      validateMeal(params);
+      const { dishId, delta } = await request.json();
+      if (typeof dishId !== 'string' || ![1, -1].includes(delta))
+        throw new ValidationError('菜品份数不正确');
+      return repository.mutate((state) => {
+        const dish =
+          mealItems(state, params.date, params.meal).find((d) => d.id === dishId) ||
+          state.dishes.find((d) => d.id === dishId);
+        if (!dish) throw new ValidationError('菜单中没有这道菜了', 404);
+        setQuantity(state, params.date, params.meal, dish, delta);
+        return plannerData(state);
+      });
+    }),
+  ),
+  http.delete(
+    '*/api/planner/:date/:meal/draft',
+    handle(({ params }) => {
+      validateMeal(params);
+      return repository.mutate((state) => {
+        state.drafts[params.date] ??= {};
+        state.drafts[params.date][params.meal] = [];
+        return plannerData(state);
+      });
+    }),
+  ),
+  http.put(
+    '*/api/planner/:date/:meal',
+    handle(({ params }) => {
+      validateMeal(params);
+      return repository.mutate((state) => {
+        saveMeal(state, params.date, params.meal);
+        return plannerData(state);
+      });
+    }),
+  ),
+  http.delete(
+    '*/api/planner/:date/:meal/items/:dishId',
+    handle(({ params }) => {
+      validateMeal(params);
+      return repository.mutate((state) => {
+        const plan = state.plans[params.date]?.[params.meal];
+        if (plan) {
+          plan.items = plan.items.filter((item) => item.id !== params.dishId);
+          if (!plan.items.length) delete state.plans[params.date][params.meal];
+          if (!Object.keys(state.plans[params.date]).length) delete state.plans[params.date];
+        }
+        if (state.drafts[params.date]?.[params.meal])
+          state.drafts[params.date][params.meal] = state.drafts[params.date][params.meal].filter(
+            (item) => item.id !== params.dishId,
+          );
+        return plannerData(state);
+      });
+    }),
+  ),
+];
