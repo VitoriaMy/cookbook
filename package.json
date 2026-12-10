@@ -1,7 +1,7 @@
 {
-  "name": "cookbook",
+  "name": "twinkle-cafe",
   "version": "1.0.0",
-  "description": "三餐有味：点菜、每日三餐与月度菜谱",
+  "description": "Twinkle café：点菜、每日三餐与月度菜谱",
   "scripts": {
     "dev": "vite",
     "start": "vite",

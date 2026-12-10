@@ -21,7 +21,7 @@ onMounted(load);
 <template>
   <div class="phone-shell">
     <header class="app-header">
-      <a href="#/order" class="brand" aria-label="三餐有味，返回点菜">
+      <a href="#/order" class="brand" aria-label="Twinkle café，返回点菜">
         <AppIcon theme-role="brand" name="brand" :size="35" class="brand-logo">
           <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
             <rect width="64" height="64" rx="18" fill="var(--accent)" />
@@ -38,8 +38,8 @@ onMounted(load);
           </svg>
         </AppIcon>
         <span>
-          三餐有味
-          <small>DAILY TABLE</small>
+          Twinkle café
+          <small>三餐与菜谱</small>
         </span>
       </a>
       <div class="header-actions">

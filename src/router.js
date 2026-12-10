@@ -19,5 +19,5 @@ export const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 });
 router.afterEach((to) => {
-  document.title = `${to.meta.title || '我的餐桌'} · 三餐有味`;
+  document.title = `${to.meta.title || '我的餐桌'} · Twinkle café`;
 });
