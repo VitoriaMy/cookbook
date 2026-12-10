@@ -9,13 +9,13 @@ npm ci
 npm run dev
 ```
 
-默认地址为 `http://127.0.0.1:5173/`。推荐在浏览器移动设备模式查看，适配 320px 及以上屏幕；大屏居中展示移动端布局。Node.js 使用 Vite 支持的版本，当前项目已在 Node 24.13.0 下验证。
+默认地址为 `http://127.0.0.1:5173/`。自适应 320px 及以上的手机和平板屏幕；768px 起使用多列菜品、并排三餐卡片及左右分栏的月历与当日菜谱，页面最大宽度为 1180px。支持横竖屏切换，底部餐袋和导航预留独立空间，表单弹层按可视高度滚动。Node.js 使用 Vite 支持的版本，当前项目已在 Node 24.13.0 下验证。
 
 开发和预览服务均监听 `0.0.0.0`，允许局域网访问。同一 Wi-Fi 下的手机可打开终端打印的 `Network` 地址，例如 `http://电脑局域网IP:5173/`；预览服务默认端口为 `4173`，具体以终端输出为准。修改配置后需重启服务。
 
 ```sh
 npm test           # 业务规则、Mock HTTP API、Pinia 集成测试
-npm run test:e2e   # 手机浏览器操作测试，本机使用已安装的 Chrome
+npm run test:e2e   # 手机和平板浏览器操作、布局测试，本机使用已安装的 Chrome
 npm run build     # 生产构建，输出 dist/
 npm run preview   # 预览构建结果
 npm run format:check
@@ -85,6 +85,7 @@ src/
 test/
   *.test.js            # Vitest 业务与 API 集成测试
   e2e/mobile.spec.js   # Playwright 手机端操作测试
+  e2e/layout.spec.js   # 小屏、横屏、平板、长文本及弹层布局测试
 ```
 
 页面和业务组件通过 `components/ui` 使用基础组件，不直接导入 Vant；Pinia actions 通过 `api/` 访问数据，不直接读写 localStorage。基础组件包括按钮、输入框、搜索框、底部弹层、日期选择、空状态、底部导航与统一反馈。

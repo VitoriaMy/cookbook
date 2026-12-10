@@ -15,8 +15,8 @@ watch(show, async (open) => {
   if (open) {
     trigger = document.activeElement;
     await nextTick();
-    section.value?.focus();
-  } else if (trigger?.isConnected) trigger.focus();
+    section.value?.focus({ preventScroll: true });
+  } else if (trigger?.isConnected) trigger.focus({ preventScroll: true });
 });
 function keydown(event) {
   if (event.key === 'Escape' && props.dismissible) show.value = false;

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useMenuStore, usePlannerStore, useUiStore } from '../stores';
 import { MEALS, money, total, count, validDate } from '../domain/planner';
@@ -32,7 +32,16 @@ const editor = ref(false);
 const detailDish = ref(null);
 const editDish = ref(null);
 const pendingDish = ref(null);
-const dishList = ref();
+const orderScroll = ref();
+const menuContent = ref();
+let resizeObserver;
+onMounted(() => {
+  resizeObserver = new ResizeObserver(([entry]) => {
+    orderScroll.value?.style.setProperty('--menu-viewport-height', `${entry.contentRect.height}px`);
+  });
+  resizeObserver.observe(orderScroll.value);
+});
+onBeforeUnmount(() => resizeObserver?.disconnect());
 watch(
   () => route.query,
   (query) => {
@@ -43,9 +52,14 @@ watch(
   { immediate: true },
 );
 watch(
-  () => [ui.category, ui.search],
-  () => {
-    if (dishList.value) dishList.value.scrollTop = 0;
+  () => ui.category,
+  async () => {
+    await nextTick();
+    if (orderScroll.value && menuContent.value) {
+      orderScroll.value.scrollTop +=
+        menuContent.value.getBoundingClientRect().top -
+        orderScroll.value.getBoundingClientRect().top;
+    }
   },
 );
 const activeMeal = computed(() => MEALS.find((meal) => meal.id === ui.meal));
@@ -132,162 +146,176 @@ function savedDish() {
 
 <template>
   <main class="order-page">
-    <section class="order-hero">
-      <div>
-        <span class="eyebrow">一日三餐 · 自有滋味</span>
-        <h1>今天，也要好好吃饭。</h1>
-        <p>把喜欢的味道，装进口袋。</p>
-      </div>
-      <svg
-        class="hero-art"
-        width="116"
-        height="106"
-        viewBox="0 0 116 106"
-        fill="none"
-        aria-hidden="true"
-      >
-        <ellipse cx="58" cy="88" rx="45" ry="8" fill="#cad1b9" opacity=".55" />
-        <path
-          d="M22 47h75c-3 26-15 38-38 38S26 73 22 47Z"
-          fill="#faf8e9"
-          stroke="#5e7857"
-          stroke-width="2"
-        />
-        <ellipse cx="59" cy="46" rx="38" ry="13" fill="#dee5c9" stroke="#5e7857" stroke-width="2" />
-        <path d="M31 44c0-14 13-26 29-26s29 12 29 26" fill="#fffdf4" />
-        <path
-          d="M35 40l5-2m4-9 4 3m9-9 1 4m12 0-2 5m9 4-4 2m-19-2 4 2m-13 6 4 1m17-4-3 3"
-          stroke="#d3d5bc"
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-        <path
-          d="M39 15C24 11 27 0 27 0s14 1 12 15Zm0 0 5 8"
-          fill="#638057"
-          stroke="#638057"
-          stroke-width="2"
-        />
-        <path
-          d="m80 22 24-18m-18 22 25-18"
-          stroke="#aa794f"
-          stroke-width="3"
-          stroke-linecap="round"
-        />
-        <path d="M39 61c11 9 29 11 42 0" stroke="#d5dcca" stroke-width="2" />
-        <path d="M47 85v5h24v-5" stroke="#5e7857" stroke-width="2" />
-      </svg>
-    </section>
-    <div class="order-date-row">
-      <BaseDatePicker v-model="ui.date" />
-      <span class="muted">
-        {{ activeMeal ? '正在为' + activeMeal.name + '选菜' : '先选一餐，再开始点菜' }}
-      </span>
-    </div>
-    <div class="meal-tabs" aria-label="选择点菜餐次">
-      <button
-        v-for="meal in MEALS"
-        :key="meal.id"
-        :class="{ active: ui.meal === meal.id }"
-        :aria-pressed="ui.meal === meal.id"
-        @click="chooseMeal(meal.id)"
-      >
-        <AppIcon :name="meal.icon" :size="19" />
-        {{ meal.name }}
-        <span v-if="planner.items(ui.date, meal.id).length" class="meal-count">
-          {{ count(planner.items(ui.date, meal.id)) }}
-        </span>
-      </button>
-    </div>
-    <div class="menu-toolbar">
-      <BaseSearch v-model="ui.search" />
-      <BaseButton
-        variant="ghost"
-        class="icon-button"
-        :aria-label="ui.managing ? '结束管理菜单' : '管理菜单'"
-        :aria-pressed="ui.managing"
-        @click="ui.managing = !ui.managing"
-      >
-        <AppIcon :name="ui.managing ? 'check' : 'settings'" :size="20" />
-      </BaseButton>
-      <BaseButton variant="secondary" class="add-dish-button" @click="openEditor()">
-        <AppIcon name="plus" :size="16" />
-        添菜
-      </BaseButton>
-    </div>
-    <div v-if="ui.managing" class="manage-hint">点击菜品旁的编辑按钮，可修改或删除菜单菜品。</div>
-    <div class="menu-content">
-      <nav class="category-sidebar" aria-label="菜品大类">
-        <button
-          v-for="category in ['全部', ...menu.categories]"
-          :key="category"
-          :class="{ active: ui.category === category }"
-          :aria-pressed="ui.category === category"
-          @click="ui.category = category"
-        >
-          <AppIcon v-if="category === '全部'" name="utensils" :size="17" />
-          {{ category === '全部' ? '全部菜品' : category }}
-          <span v-if="ui.category === category" class="category-indicator"></span>
-        </button>
-      </nav>
-      <section ref="dishList" class="dish-list" aria-label="菜品列表">
-        <div class="list-heading">
-          <h2>{{ ui.category === '全部' ? '好味菜单' : ui.category }}</h2>
-          <span>{{ filtered.length }} 道菜</span>
+    <div ref="orderScroll" class="order-scroll">
+      <section class="order-hero">
+        <div>
+          <span class="eyebrow">一日三餐 · 自有滋味</span>
+          <h1>今天，也要好好吃饭。</h1>
+          <p>把喜欢的味道，装进口袋。</p>
         </div>
-        <article v-for="dish in filtered" :key="dish.id" class="menu-dish">
-          <button
-            class="dish-image-button"
-            :aria-label="`查看${dish.name}的配料`"
-            @click="openDetail(dish)"
-          >
-            <DishImage :dish="dish" />
-          </button>
-          <div class="menu-dish-info">
-            <button class="dish-name" @click="openDetail(dish)">{{ dish.name }}</button>
-            <span class="dish-ingredients-preview">
-              {{ dish.ingredients.slice(0, 3).join(' · ') }}
-            </span>
-            <span v-if="dish.tag" class="dish-tag">{{ dish.tag }}</span>
-            <div class="dish-price-row">
-              <strong class="price">
-                <small>¥</small>
-                {{ money(dish.price) }}
-              </strong>
-              <BaseButton
-                v-if="ui.managing"
-                variant="secondary"
-                class="quantity-button"
-                :aria-label="`编辑${dish.name}`"
-                @click="openEditor(dish)"
-              >
-                <AppIcon name="edit" :size="16" />
-              </BaseButton>
-              <QuantityControl
-                v-else
-                :quantity="quantity(dish.id)"
-                :name="dish.name"
-                :disabled="planner.busy"
-                @change="adjust(dish, $event)"
-              />
-            </div>
-          </div>
-        </article>
-        <BaseEmpty
-          v-if="!filtered.length"
-          compact
-          title="这里还没有菜品"
-          :description="ui.search ? '换个菜名或配料搜搜看。' : '把你喜欢的菜加进来吧。'"
+        <svg
+          class="hero-art"
+          width="116"
+          height="106"
+          viewBox="0 0 116 106"
+          fill="none"
+          aria-hidden="true"
         >
-          <BaseButton
-            variant="secondary"
-            size="small"
-            @click="ui.search ? ui.resetMenuFilter() : openEditor()"
-          >
-            {{ ui.search ? '查看全部菜品' : '添加菜品' }}
-          </BaseButton>
-        </BaseEmpty>
-        <p v-if="filtered.length" class="list-end">用心选一餐，平常也有滋味</p>
+          <ellipse cx="58" cy="88" rx="45" ry="8" fill="#cad1b9" opacity=".55" />
+          <path
+            d="M22 47h75c-3 26-15 38-38 38S26 73 22 47Z"
+            fill="#faf8e9"
+            stroke="#5e7857"
+            stroke-width="2"
+          />
+          <ellipse
+            cx="59"
+            cy="46"
+            rx="38"
+            ry="13"
+            fill="#dee5c9"
+            stroke="#5e7857"
+            stroke-width="2"
+          />
+          <path d="M31 44c0-14 13-26 29-26s29 12 29 26" fill="#fffdf4" />
+          <path
+            d="M35 40l5-2m4-9 4 3m9-9 1 4m12 0-2 5m9 4-4 2m-19-2 4 2m-13 6 4 1m17-4-3 3"
+            stroke="#d3d5bc"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <path
+            d="M39 15C24 11 27 0 27 0s14 1 12 15Zm0 0 5 8"
+            fill="#638057"
+            stroke="#638057"
+            stroke-width="2"
+          />
+          <path
+            d="m80 22 24-18m-18 22 25-18"
+            stroke="#aa794f"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+          <path d="M39 61c11 9 29 11 42 0" stroke="#d5dcca" stroke-width="2" />
+          <path d="M47 85v5h24v-5" stroke="#5e7857" stroke-width="2" />
+        </svg>
       </section>
+      <div class="order-controls">
+        <div class="order-selection">
+          <div class="order-date-row">
+            <BaseDatePicker v-model="ui.date" />
+            <span class="muted">
+              {{ activeMeal ? '正在为' + activeMeal.name + '选菜' : '先选一餐，再开始点菜' }}
+            </span>
+          </div>
+          <div class="meal-tabs" aria-label="选择点菜餐次">
+            <button
+              v-for="meal in MEALS"
+              :key="meal.id"
+              :class="{ active: ui.meal === meal.id }"
+              :aria-pressed="ui.meal === meal.id"
+              @click="chooseMeal(meal.id)"
+            >
+              <AppIcon :name="meal.icon" :size="19" />
+              {{ meal.name }}
+              <span v-if="planner.items(ui.date, meal.id).length" class="meal-count">
+                {{ count(planner.items(ui.date, meal.id)) }}
+              </span>
+            </button>
+          </div>
+        </div>
+        <div class="menu-toolbar">
+          <BaseSearch v-model="ui.search" />
+          <BaseButton
+            variant="ghost"
+            class="icon-button"
+            :aria-label="ui.managing ? '结束管理菜单' : '管理菜单'"
+            :aria-pressed="ui.managing"
+            @click="ui.managing = !ui.managing"
+          >
+            <AppIcon :name="ui.managing ? 'check' : 'settings'" :size="20" />
+          </BaseButton>
+          <BaseButton variant="secondary" class="add-dish-button" @click="openEditor()">
+            <AppIcon name="plus" :size="16" />
+            添菜
+          </BaseButton>
+        </div>
+      </div>
+      <div v-if="ui.managing" class="manage-hint">点击菜品旁的编辑按钮，可修改或删除菜单菜品。</div>
+      <div ref="menuContent" class="menu-content">
+        <nav class="category-sidebar" aria-label="菜品大类">
+          <button
+            v-for="category in ['全部', ...menu.categories]"
+            :key="category"
+            :class="{ active: ui.category === category }"
+            :aria-pressed="ui.category === category"
+            @click="ui.category = category"
+          >
+            <AppIcon v-if="category === '全部'" name="utensils" :size="17" />
+            {{ category === '全部' ? '全部菜品' : category }}
+            <span v-if="ui.category === category" class="category-indicator"></span>
+          </button>
+        </nav>
+        <section class="dish-list" aria-label="菜品列表">
+          <div class="list-heading">
+            <h2>{{ ui.category === '全部' ? '好味菜单' : ui.category }}</h2>
+            <span>{{ filtered.length }} 道菜</span>
+          </div>
+          <article v-for="dish in filtered" :key="dish.id" class="menu-dish">
+            <button
+              class="dish-image-button"
+              :aria-label="`查看${dish.name}的配料`"
+              @click="openDetail(dish)"
+            >
+              <DishImage :dish="dish" />
+            </button>
+            <div class="menu-dish-info">
+              <button class="dish-name" @click="openDetail(dish)">{{ dish.name }}</button>
+              <span class="dish-ingredients-preview">
+                {{ dish.ingredients.slice(0, 3).join(' · ') }}
+              </span>
+              <span v-if="dish.tag" class="dish-tag">{{ dish.tag }}</span>
+              <div class="dish-price-row">
+                <strong class="price">
+                  <small>¥</small>
+                  {{ money(dish.price) }}
+                </strong>
+                <BaseButton
+                  v-if="ui.managing"
+                  variant="secondary"
+                  class="quantity-button"
+                  :aria-label="`编辑${dish.name}`"
+                  @click="openEditor(dish)"
+                >
+                  <AppIcon name="edit" :size="16" />
+                </BaseButton>
+                <QuantityControl
+                  v-else
+                  :quantity="quantity(dish.id)"
+                  :name="dish.name"
+                  :disabled="planner.busy"
+                  @change="adjust(dish, $event)"
+                />
+              </div>
+            </div>
+          </article>
+          <BaseEmpty
+            v-if="!filtered.length"
+            compact
+            title="这里还没有菜品"
+            :description="ui.search ? '换个菜名或配料搜搜看。' : '把你喜欢的菜加进来吧。'"
+          >
+            <BaseButton
+              variant="secondary"
+              size="small"
+              @click="ui.search ? ui.resetMenuFilter() : openEditor()"
+            >
+              {{ ui.search ? '查看全部菜品' : '添加菜品' }}
+            </BaseButton>
+          </BaseEmpty>
+          <p v-if="filtered.length" class="list-end">用心选一餐，平常也有滋味</p>
+        </section>
+      </div>
     </div>
     <div class="pocket-bar">
       <button class="pocket-summary" aria-label="查看当前餐袋" @click="showPocket">
