@@ -1,9 +1,12 @@
 import { createApp } from 'vue';
 import App from './App.vue';
-import { pinia } from './stores';
+import { pinia, useThemeStore } from './stores';
 import { router } from './router';
 import 'vant/lib/index.css';
 import './styles.css';
+
+// Restore appearance before waiting for the Mock API or mounting any page.
+useThemeStore(pinia).apply();
 
 async function bootstrap() {
   if (import.meta.env.VITE_USE_MOCK !== 'false') {

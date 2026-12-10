@@ -3,3 +3,4 @@ export const pinia = createPinia();
 export { useMenuStore } from './menu';
 export { usePlannerStore } from './planner';
 export { useUiStore } from './ui';
+export { useThemeStore } from './theme';

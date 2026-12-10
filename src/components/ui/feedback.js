@@ -8,7 +8,7 @@ export async function confirmAction(title, message) {
       message,
       confirmButtonText: '确认',
       cancelButtonText: '取消',
-      confirmButtonColor: '#365b45',
+      confirmButtonColor: 'var(--accent)',
       className: 'app-confirm',
     });
     return true;

@@ -2,8 +2,8 @@
 import { onMounted, ref } from 'vue';
 import { useMenuStore, usePlannerStore } from './stores';
 import { BaseTabbar, BaseButton, BaseEmpty, AppIcon } from './components/ui';
-import { publicAsset } from './utils/assets';
 import { useViewport } from './composables/useViewport';
+import ThemePicker from './components/ThemePicker.vue';
 useViewport();
 const menu = useMenuStore();
 const planner = usePlannerStore();
@@ -22,16 +22,31 @@ onMounted(load);
   <div class="phone-shell">
     <header class="app-header">
       <a href="#/order" class="brand" aria-label="三餐有味，返回点菜">
-        <img :src="publicAsset('assets/logo.svg')" alt="" />
+        <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="18" fill="var(--accent)" />
+          <g
+            fill="none"
+            stroke="var(--on-accent)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M15 30h34c-1 13-7 20-17 20S16 43 15 30Z" />
+            <path d="M24 54h16M26 23c-6-7 5-7 0-14M37 23c-6-7 5-7 0-14" />
+          </g>
+        </svg>
         <span>
           三餐有味
           <small>DAILY TABLE</small>
         </span>
       </a>
-      <span class="header-note">
-        <AppIcon name="leaf" :size="15" />
-        我的日常餐桌
-      </span>
+      <div class="header-actions">
+        <span class="header-note">
+          <AppIcon name="leaf" :size="15" />
+          我的日常餐桌
+        </span>
+        <ThemePicker />
+      </div>
     </header>
     <main v-if="loading" class="loading-page" aria-live="polite">
       <AppIcon name="loading" :size="30" class="spin" />

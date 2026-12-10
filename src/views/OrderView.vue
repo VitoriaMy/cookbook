@@ -161,11 +161,11 @@ function savedDish() {
           fill="none"
           aria-hidden="true"
         >
-          <ellipse cx="58" cy="88" rx="45" ry="8" fill="#cad1b9" opacity=".55" />
+          <ellipse cx="58" cy="88" rx="45" ry="8" fill="var(--line)" opacity=".55" />
           <path
             d="M22 47h75c-3 26-15 38-38 38S26 73 22 47Z"
-            fill="#faf8e9"
-            stroke="#5e7857"
+            fill="var(--surface)"
+            stroke="var(--accent)"
             stroke-width="2"
           />
           <ellipse
@@ -173,31 +173,31 @@ function savedDish() {
             cy="46"
             rx="38"
             ry="13"
-            fill="#dee5c9"
-            stroke="#5e7857"
+            fill="var(--accent-soft)"
+            stroke="var(--accent)"
             stroke-width="2"
           />
-          <path d="M31 44c0-14 13-26 29-26s29 12 29 26" fill="#fffdf4" />
+          <path d="M31 44c0-14 13-26 29-26s29 12 29 26" fill="var(--surface)" />
           <path
             d="M35 40l5-2m4-9 4 3m9-9 1 4m12 0-2 5m9 4-4 2m-19-2 4 2m-13 6 4 1m17-4-3 3"
-            stroke="#d3d5bc"
+            stroke="var(--line)"
             stroke-width="2"
             stroke-linecap="round"
           />
           <path
             d="M39 15C24 11 27 0 27 0s14 1 12 15Zm0 0 5 8"
-            fill="#638057"
-            stroke="#638057"
+            fill="var(--accent)"
+            stroke="var(--accent)"
             stroke-width="2"
           />
           <path
             d="m80 22 24-18m-18 22 25-18"
-            stroke="#aa794f"
+            stroke="var(--breakfast)"
             stroke-width="3"
             stroke-linecap="round"
           />
-          <path d="M39 61c11 9 29 11 42 0" stroke="#d5dcca" stroke-width="2" />
-          <path d="M47 85v5h24v-5" stroke="#5e7857" stroke-width="2" />
+          <path d="M39 61c11 9 29 11 42 0" stroke="var(--line)" stroke-width="2" />
+          <path d="M47 85v5h24v-5" stroke="var(--accent)" stroke-width="2" />
         </svg>
       </section>
       <div class="order-controls">

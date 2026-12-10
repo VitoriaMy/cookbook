@@ -1,0 +1,63 @@
+import { test, expect } from '@playwright/test';
+import { THEMES, getTheme, THEME_STORAGE_KEY } from '../../src/domain/themes.js';
+
+function rgb(hex) {
+  return `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
+}
+
+for (const item of THEMES) {
+  test(`内置主题 ${item.name}：切换、刷新恢复、跨页和弹层一致`, async ({ page }) => {
+    const palette = getTheme(item.id).colors;
+    await page.setViewportSize(
+      item.id === 'night' ? { width: 768, height: 1024 } : { width: 320, height: 568 },
+    );
+    await page.goto('./');
+    await page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
+    await page.locator('.meal-picker').getByRole('button', { name: /早餐/ }).click();
+    await expect(page.locator('.pocket-summary')).toContainText('1份');
+    await page.getByRole('button', { name: '切换页面主题' }).click();
+    const dialog = page.getByRole('dialog', { name: '选一种餐桌心情' });
+    await dialog.getByRole('button', { name: item.name, exact: true }).click();
+    await expect(dialog.getByRole('button', { name: item.name, exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.locator('html')).toHaveAttribute('data-theme', item.id);
+    await expect(page.locator('.app-sheet').last()).toHaveCSS(
+      'background-color',
+      rgb(palette.surface),
+    );
+    await page.screenshot({ path: `test-results/theme-${item.id}-picker.png` });
+    await dialog.getByRole('button', { name: '完成', exact: true }).click();
+    await expect(page.locator('.phone-shell')).toHaveCSS('background-color', rgb(palette.paper));
+    await expect(page.locator('.pocket-summary')).toContainText('1份');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', item.id);
+    await expect(page.locator('.menu-dish')).toHaveCount(8);
+    expect(await page.evaluate((key) => localStorage.getItem(key), THEME_STORAGE_KEY)).toBe(
+      item.id,
+    );
+    await page.locator('.meal-tabs').getByRole('button', { name: /早餐/ }).click();
+    await expect(page.locator('.pocket-summary')).toContainText('1份');
+    await page.getByRole('button', { name: '保存早餐', exact: true }).click();
+    await expect(page.locator('.meal-card.breakfast')).toContainText('香煎鸡腿饭');
+    await expect(page.locator('.meal-card-body').first()).toHaveCSS(
+      'background-color',
+      rgb(palette.surface),
+    );
+    await page.getByRole('button', { name: '选择菜谱日期' }).click();
+    await expect(page.locator('.van-calendar')).toBeVisible();
+    await expect(page.locator('.van-calendar')).toHaveCSS('background-color', rgb(palette.surface));
+    await page.locator('.van-popup__close-icon').click();
+    await page.getByRole('tab', { name: '本月菜谱' }).click();
+    await expect(page.locator('.calendar-card')).toHaveCSS(
+      'background-color',
+      rgb(palette.surface),
+    );
+    await expect(page.locator('.selected-day')).toContainText('香煎鸡腿饭');
+    await page.screenshot({ path: `test-results/theme-${item.id}-month.png` });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  });
+}

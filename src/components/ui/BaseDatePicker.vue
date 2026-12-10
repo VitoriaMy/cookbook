@@ -30,7 +30,7 @@ function choose(value) {
     :max-date="new Date(2100, 11, 31)"
     :show-confirm="false"
     :first-day-of-week="1"
-    color="#365b45"
+    color="var(--accent)"
     teleport="body"
     @confirm="choose"
   />

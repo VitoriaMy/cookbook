@@ -26,6 +26,7 @@ import {
   Wheat,
   Coffee,
   SlidersHorizontal,
+  Palette,
 } from '@lucide/vue';
 defineProps({
   name: { type: String, default: 'soup' },
@@ -58,6 +59,7 @@ const icons = {
   wheat: Wheat,
   coffee: Coffee,
   settings: SlidersHorizontal,
+  palette: Palette,
 };
 </script>
 <template>
