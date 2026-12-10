@@ -1,9 +1,8 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useMenuStore, usePlannerStore, useThemeStore, useUiStore } from '../stores';
+import { useMenuStore, usePlannerStore, useUiStore } from '../stores';
 import { MEALS, money, total, count, validDate } from '../domain/planner';
-import { publicAsset } from '../utils/assets';
 import {
   AppIcon,
   BaseButton,
@@ -23,7 +22,6 @@ import DishEditor from '../components/DishEditor.vue';
 
 const menu = useMenuStore();
 const planner = usePlannerStore();
-const theme = useThemeStore();
 const ui = useUiStore();
 const route = useRoute();
 const router = useRouter();
@@ -149,68 +147,6 @@ function savedDish() {
 <template>
   <main class="order-page">
     <div ref="orderScroll" class="order-scroll">
-      <section class="order-hero">
-        <div>
-          <span class="eyebrow">一日三餐 · 自有滋味</span>
-          <h1>今天，也要好好吃饭。</h1>
-          <p>把喜欢的味道，装进口袋。</p>
-        </div>
-        <img
-          v-if="theme.current.artwork"
-          class="theme-hero-art"
-          :src="publicAsset(theme.current.artwork)"
-          width="268"
-          height="448"
-          alt=""
-        />
-        <svg
-          v-else
-          class="hero-art"
-          width="116"
-          height="106"
-          viewBox="0 0 116 106"
-          fill="none"
-          aria-hidden="true"
-        >
-          <ellipse cx="58" cy="88" rx="45" ry="8" fill="var(--line)" opacity=".55" />
-          <path
-            d="M22 47h75c-3 26-15 38-38 38S26 73 22 47Z"
-            fill="var(--surface)"
-            stroke="var(--accent)"
-            stroke-width="2"
-          />
-          <ellipse
-            cx="59"
-            cy="46"
-            rx="38"
-            ry="13"
-            fill="var(--accent-soft)"
-            stroke="var(--accent)"
-            stroke-width="2"
-          />
-          <path d="M31 44c0-14 13-26 29-26s29 12 29 26" fill="var(--surface)" />
-          <path
-            d="M35 40l5-2m4-9 4 3m9-9 1 4m12 0-2 5m9 4-4 2m-19-2 4 2m-13 6 4 1m17-4-3 3"
-            stroke="var(--line)"
-            stroke-width="2"
-            stroke-linecap="round"
-          />
-          <path
-            d="M39 15C24 11 27 0 27 0s14 1 12 15Zm0 0 5 8"
-            fill="var(--accent)"
-            stroke="var(--accent)"
-            stroke-width="2"
-          />
-          <path
-            d="m80 22 24-18m-18 22 25-18"
-            stroke="var(--breakfast)"
-            stroke-width="3"
-            stroke-linecap="round"
-          />
-          <path d="M39 61c11 9 29 11 42 0" stroke="var(--line)" stroke-width="2" />
-          <path d="M47 85v5h24v-5" stroke="var(--accent)" stroke-width="2" />
-        </svg>
-      </section>
       <div class="order-controls">
         <div class="order-selection">
           <div class="order-date-row">
@@ -269,7 +205,7 @@ function savedDish() {
         </nav>
         <section class="dish-list" aria-label="菜品列表">
           <div class="list-heading">
-            <h2>{{ ui.category === '全部' ? '好味菜单' : ui.category }}</h2>
+            <h1>{{ ui.category === '全部' ? '好味菜单' : ui.category }}</h1>
             <span>{{ filtered.length }} 道菜</span>
           </div>
           <article v-for="dish in filtered" :key="dish.id" class="menu-dish">

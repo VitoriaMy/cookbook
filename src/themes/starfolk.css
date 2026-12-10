@@ -54,27 +54,6 @@
   background-position: bottom;
 }
 
-[data-theme='starfolk'] .order-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(84px, 28vw, 122px);
-  align-items: center;
-  column-gap: 8px;
-  padding-block: 12px;
-  border: 1px solid var(--line);
-  border-radius: 18px 18px 24px 24px;
-  background:
-    linear-gradient(105deg, var(--hero), #fff5cf) padding-box,
-    var(--hero);
-  box-shadow: inset 0 0 0 4px var(--paper);
-}
-
-.theme-hero-art {
-  display: block;
-  width: 100%;
-  height: clamp(106px, 30vw, 130px);
-  object-fit: contain;
-}
-
 .theme-icon-art {
   display: inline-grid;
   grid-template-columns: minmax(0, 1fr);
@@ -195,14 +174,4 @@
   background-image: var(--starfolk-gingham);
   background-size: 100% 6px;
   background-repeat: no-repeat;
-}
-
-@media (max-height: 500px) {
-  [data-theme='starfolk'] .order-hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .theme-hero-art {
-    display: none;
-  }
 }
