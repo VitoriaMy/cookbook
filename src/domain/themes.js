@@ -112,7 +112,6 @@ export const THEMES = [
     icons: {
       brand: 'assets/themes/starfolk-original/brand-boba.webp',
       themePicker: 'assets/themes/starfolk-original/theme.webp',
-      headerNote: 'assets/themes/starfolk-original/table.webp',
       orderNav: 'assets/themes/starfolk-original/order.webp',
       todayNav: 'assets/themes/starfolk-original/today.webp',
       monthNav: 'assets/themes/starfolk-original/month.webp',
@@ -124,7 +123,6 @@ export const THEMES = [
       empty: 'assets/themes/starfolk-original/empty.webp',
       dishPlaceholder: 'assets/themes/starfolk-original/dish.webp',
       monthHeading: 'assets/themes/starfolk-original/calendar.webp',
-      dayNote: 'assets/themes/starfolk-original/day-note.webp',
       ingredients: 'assets/themes/starfolk-original/ingredients.webp',
     },
     colors: {

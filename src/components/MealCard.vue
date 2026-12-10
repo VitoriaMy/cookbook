@@ -39,9 +39,7 @@ async function remove(item) {
           {{ meal.name }}
           <span>{{ meal.time }}</span>
         </h2>
-        <small>
-          {{ items.length ? `${items.length} 道菜 · ${count(items)} 份` : meal.subtitle }}
-        </small>
+        <small v-if="items.length">{{ items.length }} 道菜 · {{ count(items) }} 份</small>
       </div>
       <BaseButton variant="secondary" size="small" @click="edit">
         {{ items.length ? '调整' : '去点菜' }}
@@ -50,7 +48,7 @@ async function remove(item) {
     <div class="meal-card-body">
       <div v-if="!items.length" class="empty-meal">
         <AppIcon theme-role="empty" name="soup" :size="30" />
-        <p>{{ meal.name }}还没安排，留一点期待</p>
+        <p>暂无菜品</p>
       </div>
       <div v-for="item in items" :key="item.id" class="meal-dish">
         <button

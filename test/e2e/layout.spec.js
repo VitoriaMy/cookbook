@@ -111,11 +111,12 @@ test('320px 下长菜名、多菜品摘要和大金额完整换行，底部内�
   await page.getByRole('tab', { name: '今日菜谱' }).click();
   await expect(page.locator('.meal-dish')).toHaveCount(15);
   await expectFitsWidth(page.locator('.meal-dish, .meal-dish-label, .meal-dish-label small'));
-  await page.locator('.day-note').scrollIntoViewIfNeeded();
-  expect(
-    (await page.locator('.day-note').boundingBox()).y +
-      (await page.locator('.day-note').boundingBox()).height,
-  ).toBeLessThanOrEqual((await page.locator('.app-tabbar').boundingBox()).y + 1);
+  const lastMealTotal = page.locator('.meal-total').last();
+  await lastMealTotal.scrollIntoViewIfNeeded();
+  const total = await lastMealTotal.boundingBox();
+  expect(total.y + total.height).toBeLessThanOrEqual(
+    (await page.locator('.app-tabbar').boundingBox()).y + 1,
+  );
 });
 
 for (const viewport of [

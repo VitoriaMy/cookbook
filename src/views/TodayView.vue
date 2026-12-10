@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { usePlannerStore } from '../stores';
 import { MEALS, todayKey, validDate, total, money, count } from '../domain/planner';
-import { BaseDatePicker, BaseButton, AppIcon } from '../components/ui';
+import { BaseDatePicker, BaseButton } from '../components/ui';
 import MealCard from '../components/MealCard.vue';
 import DishDetail from '../components/DishDetail.vue';
 const planner = usePlannerStore();
@@ -43,12 +43,10 @@ function changeDate(value) {
 <template>
   <main class="scroll-page today-page">
     <section class="page-intro">
-      <span class="eyebrow">把日子，过成喜欢的味道</span>
       <div class="page-title-row">
         <h1>{{ title }}</h1>
         <BaseDatePicker :model-value="date" @update:model-value="changeDate" />
       </div>
-      <p>有饭吃，有期待，每一餐都值得认真。</p>
     </section>
     <section class="day-summary">
       <div>
@@ -100,11 +98,13 @@ function changeDate(value) {
         @detail="openDish"
       />
     </div>
-    <div class="day-note">
-      <AppIcon theme-role="dayNote" name="leaf" :size="15" />
-      <span>好好吃饭，是生活里最踏实的小事。</span>
-    </div>
-    <BaseButton v-if="date !== todayKey()" variant="text" block @click="changeDate(todayKey())">
+    <BaseButton
+      v-if="date !== todayKey()"
+      class="return-today"
+      variant="text"
+      block
+      @click="changeDate(todayKey())"
+    >
       回到今日菜谱
     </BaseButton>
     <DishDetail v-model="detail" :dish="dish" />

@@ -6,7 +6,7 @@ export const router = createRouter({
     {
       path: '/order',
       component: () => import('./views/OrderView.vue'),
-      meta: { title: '点菜', compactHeader: true },
+      meta: { title: '点菜' },
     },
     {
       path: '/today',

@@ -39,14 +39,12 @@ function order(meal) {
 <template>
   <main class="scroll-page month-page">
     <section class="page-intro">
-      <span class="eyebrow">餐桌上的日历</span>
       <div class="page-title-row">
         <h1>本月菜谱</h1>
         <span class="intro-icon">
           <AppIcon theme-role="monthHeading" name="calendar" :size="27" />
         </span>
       </div>
-      <p>把每天的小满足，连成一整月的好时光。</p>
     </section>
     <section class="day-summary month-summary">
       <div>
@@ -148,7 +146,6 @@ function order(meal) {
             查看全天
             <AppIcon name="right" :size="15" />
           </BaseButton>
-          <span v-else class="muted">给这一天安排点好吃的</span>
         </header>
         <div v-if="hasMeals" class="month-meal-list">
           <button
@@ -173,18 +170,13 @@ function order(meal) {
                   planner
                     .savedItems(ui.monthDate, meal.id)
                     .map((item) => item.name + (item.qty > 1 ? ` ×${item.qty}` : ''))
-                    .join('、') || '还没安排，去点菜'
+                    .join('、') || '未安排'
                 }}
               </small>
             </span>
           </button>
         </div>
-        <BaseEmpty
-          v-else
-          compact
-          title="这一天的餐桌，等你来安排"
-          description="选好三餐，这里就会留下美味记录。"
-        >
+        <BaseEmpty v-else compact title="该日暂无菜谱">
           <BaseButton variant="secondary" @click="order()">
             <AppIcon name="plus" :size="16" />
             为这一天点菜
