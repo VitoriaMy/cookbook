@@ -38,7 +38,7 @@ onMounted(load);
           </svg>
         </AppIcon>
         <span class="brand-wordmark">
-          Twinkle
+          <span class="brand-name">Twinkle</span>
           <em>café</em>
         </span>
       </a>
