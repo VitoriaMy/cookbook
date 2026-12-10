@@ -1,0 +1,112 @@
+/* Gingham follows the edges of the paper, leaving text on solid surfaces. */
+.theme-art-preview,
+[data-theme='starfolk'] {
+  --starfolk-check: 9px;
+}
+
+.theme-art-preview,
+[data-theme='starfolk'] .app-header,
+[data-theme='starfolk'] .pocket-bar,
+[data-theme='starfolk'] .app-tabbar {
+  --starfolk-gingham:
+    repeating-linear-gradient(
+      0deg,
+      #af492125 0 var(--starfolk-check),
+      transparent var(--starfolk-check) calc(var(--starfolk-check) * 2)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #af492125 0 var(--starfolk-check),
+      transparent var(--starfolk-check) calc(var(--starfolk-check) * 2)
+    );
+}
+
+.theme-option-illustrated {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(72px, 32%) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-option-illustrated .theme-option-heading {
+  margin-top: 0;
+}
+
+.theme-art-preview {
+  display: grid;
+  place-items: center;
+  height: 80px;
+  border: 1px solid var(--preview-line);
+  border-radius: 8px;
+  background: var(--starfolk-gingham), var(--preview-paper);
+}
+
+.theme-art-preview img {
+  display: block;
+  width: 100%;
+  height: 74px;
+  object-fit: contain;
+}
+
+[data-theme='starfolk'] .app-header {
+  background-color: var(--paper);
+  background-position: bottom;
+}
+
+[data-theme='starfolk'] .order-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(84px, 28vw, 122px);
+  align-items: center;
+  column-gap: 8px;
+  padding-block: 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px 18px 24px 24px;
+  background:
+    linear-gradient(105deg, var(--hero), #fff5cf) padding-box,
+    var(--hero);
+  box-shadow: inset 0 0 0 4px var(--paper);
+}
+
+.theme-hero-art {
+  display: block;
+  width: 100%;
+  height: clamp(106px, 30vw, 130px);
+  object-fit: contain;
+}
+
+[data-theme='starfolk'] .day-summary {
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 3px var(--paper);
+}
+
+[data-theme='starfolk'] .meal-card-body,
+[data-theme='starfolk'] .calendar-card,
+[data-theme='starfolk'] .month-meal-list {
+  border: 1px solid var(--line);
+}
+
+[data-theme='starfolk'] .pocket-bar,
+[data-theme='starfolk'] .app-tabbar {
+  background-color: var(--surface);
+  background-position: top;
+}
+
+[data-theme='starfolk'] .app-header,
+[data-theme='starfolk'] .pocket-bar,
+[data-theme='starfolk'] .app-tabbar {
+  --starfolk-check: 3px;
+  background-image: var(--starfolk-gingham);
+  background-size: 100% 6px;
+  background-repeat: no-repeat;
+}
+
+@media (max-height: 500px) {
+  [data-theme='starfolk'] .order-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .theme-hero-art {
+    display: none;
+  }
+}

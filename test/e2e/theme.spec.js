@@ -34,6 +34,17 @@ for (const item of THEMES) {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', item.id);
     await expect(page.locator('.menu-dish')).toHaveCount(8);
+    if (item.artwork) {
+      const art = page.locator('.theme-hero-art');
+      await expect(art).toBeVisible();
+      await expect.poll(() => art.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+      await expect(page.locator('.order-hero')).toHaveCSS('display', 'grid');
+      await page.screenshot({ path: 'test-results/theme-starfolk-order-phone.png' });
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await expect(art).toBeInViewport();
+      await page.screenshot({ path: 'test-results/theme-starfolk-order-tablet.png' });
+      await page.setViewportSize({ width: 320, height: 568 });
+    }
     expect(await page.evaluate((key) => localStorage.getItem(key), THEME_STORAGE_KEY)).toBe(
       item.id,
     );

@@ -1,8 +1,9 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useMenuStore, usePlannerStore, useUiStore } from '../stores';
+import { useMenuStore, usePlannerStore, useThemeStore, useUiStore } from '../stores';
 import { MEALS, money, total, count, validDate } from '../domain/planner';
+import { publicAsset } from '../utils/assets';
 import {
   AppIcon,
   BaseButton,
@@ -22,6 +23,7 @@ import DishEditor from '../components/DishEditor.vue';
 
 const menu = useMenuStore();
 const planner = usePlannerStore();
+const theme = useThemeStore();
 const ui = useUiStore();
 const route = useRoute();
 const router = useRouter();
@@ -153,7 +155,16 @@ function savedDish() {
           <h1>今天，也要好好吃饭。</h1>
           <p>把喜欢的味道，装进口袋。</p>
         </div>
+        <img
+          v-if="theme.current.artwork"
+          class="theme-hero-art"
+          :src="publicAsset(theme.current.artwork)"
+          width="268"
+          height="448"
+          alt=""
+        />
         <svg
+          v-else
           class="hero-art"
           width="116"
           height="106"
