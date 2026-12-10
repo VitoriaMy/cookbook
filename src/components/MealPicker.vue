@@ -19,7 +19,9 @@ defineEmits(['select']);
           show = false;
         "
       >
-        <span :class="['meal-icon', meal.id]"><AppIcon themed :name="meal.icon" :size="25" /></span>
+        <span :class="['meal-icon', meal.id]">
+          <AppIcon :theme-role="meal.id" :name="meal.icon" :size="25" />
+        </span>
         <span>
           <strong>{{ meal.name }}</strong>
           <small>{{ meal.subtitle }}</small>

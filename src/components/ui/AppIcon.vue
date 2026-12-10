@@ -36,10 +36,10 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps({
   name: { type: String, default: 'soup' },
   size: { type: [Number, String], default: 20 },
-  themed: Boolean,
+  themeRole: String,
 });
 const theme = useThemeStore();
-const artwork = computed(() => props.themed && theme.current.icons?.[props.name]);
+const artwork = computed(() => props.themeRole && theme.current.icons?.[props.themeRole]);
 const icons = {
   sunrise: Sunrise,
   sun: Sun,

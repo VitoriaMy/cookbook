@@ -43,6 +43,10 @@ for (const item of THEMES) {
       await expect
         .poll(() => navIcons.evaluateAll((icons) => icons.every((img) => img.naturalWidth > 0)))
         .toBe(true);
+      const orderIcons = await page
+        .locator('.theme-icon-art')
+        .evaluateAll((icons) => icons.map((icon) => icon.src));
+      expect(new Set(orderIcons).size).toBe(orderIcons.length);
       await expect(
         page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).locator('svg'),
       ).toBeVisible();

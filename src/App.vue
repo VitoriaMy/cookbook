@@ -22,7 +22,7 @@ onMounted(load);
   <div class="phone-shell">
     <header class="app-header">
       <a href="#/order" class="brand" aria-label="三餐有味，返回点菜">
-        <AppIcon themed name="brand" :size="35" class="brand-logo">
+        <AppIcon theme-role="brand" name="brand" :size="35" class="brand-logo">
           <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
             <rect width="64" height="64" rx="18" fill="var(--accent)" />
             <g
@@ -44,7 +44,7 @@ onMounted(load);
       </a>
       <div class="header-actions">
         <span class="header-note">
-          <AppIcon themed name="leaf" :size="15" />
+          <AppIcon theme-role="headerNote" name="leaf" :size="15" />
           我的日常餐桌
         </span>
         <ThemePicker />

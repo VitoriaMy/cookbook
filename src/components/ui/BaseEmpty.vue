@@ -9,7 +9,7 @@ defineProps({
 </script>
 <template>
   <div :class="['base-empty', { compact }]">
-    <span class="empty-icon"><AppIcon themed :name="icon" :size="34" /></span>
+    <span class="empty-icon"><AppIcon theme-role="empty" :name="icon" :size="34" /></span>
     <h3>{{ title }}</h3>
     <p v-if="description">{{ description }}</p>
     <slot />
