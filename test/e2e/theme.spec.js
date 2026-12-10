@@ -45,8 +45,13 @@ for (const item of THEMES) {
         .toBe(true);
       const orderIcons = await page
         .locator('.theme-icon-art')
-        .evaluateAll((icons) => icons.map((icon) => icon.src));
+        .evaluateAll((icons) => icons.map((icon) => icon.querySelector('img').src));
       expect(new Set(orderIcons).size).toBe(orderIcons.length);
+      const selectedIcon = page
+        .getByRole('tab', { name: '点菜', selected: true })
+        .locator('.van-tabbar-item__icon');
+      await expect(selectedIcon).toHaveCSS('background-color', rgb(palette.hero));
+      await expect(navIcons.first()).toHaveCSS('object-fit', 'contain');
       await expect(
         page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).locator('svg'),
       ).toBeVisible();
@@ -83,6 +88,17 @@ for (const item of THEMES) {
       true,
     );
     if (item.artwork) {
+      const selectedIcon = page
+        .getByRole('tab', { name: '本月菜谱', selected: true })
+        .locator('.van-tabbar-item__icon');
+      await expect(selectedIcon).toHaveCSS('background-color', rgb(palette.hero));
+      await expect(
+        page.getByRole('tab', { name: '点菜', selected: false }).locator('.van-tabbar-item__icon'),
+      ).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await selectedIcon.locator('img').dispatchEvent('error');
+      await expect(selectedIcon.locator('img')).toHaveCount(0);
+      await expect(selectedIcon.locator('svg')).toBeVisible();
+      await expect(selectedIcon).toHaveCSS('background-color', rgb(palette.hero));
       await page.getByRole('button', { name: '切换页面主题' }).click();
       await dialog.getByRole('button', { name: '松间绿', exact: true }).click();
       await dialog.getByRole('button', { name: '完成', exact: true }).click();

@@ -253,7 +253,7 @@ strong {
     display: none;
   }
 }
-.brand > span {
+.brand > span:not(.brand-logo) {
   display: flex;
   flex-direction: column;
   font-size: 19px;
@@ -1750,7 +1750,7 @@ strong {
     min-height: calc(76px + env(safe-area-inset-top));
     padding: calc(16px + env(safe-area-inset-top)) 28px 16px;
   }
-  .brand > span {
+  .brand > span:not(.brand-logo) {
     font-size: 22px;
   }
   .header-note {

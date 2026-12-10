@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
   Sunrise,
   Sun,
@@ -28,6 +28,7 @@ import {
   Coffee,
   SlidersHorizontal,
   Palette,
+  List,
 } from '@lucide/vue';
 import { useThemeStore } from '../../stores/theme';
 import { publicAsset } from '../../utils/assets';
@@ -40,6 +41,10 @@ const props = defineProps({
 });
 const theme = useThemeStore();
 const artwork = computed(() => props.themeRole && theme.current.icons?.[props.themeRole]);
+const artworkFailed = ref(false);
+watch(artwork, () => {
+  artworkFailed.value = false;
+});
 const icons = {
   sunrise: Sunrise,
   sun: Sun,
@@ -68,18 +73,28 @@ const icons = {
   coffee: Coffee,
   settings: SlidersHorizontal,
   palette: Palette,
+  list: List,
 };
 </script>
 <template>
-  <img
-    v-if="artwork"
+  <span
+    v-if="artwork && !artworkFailed"
     v-bind="$attrs"
     class="theme-icon-art"
-    :src="publicAsset(`assets/themes/${artwork}`)"
-    :width="size"
-    :height="size"
-    alt=""
-  />
+    :class="{ 'theme-icon-art--scene': artwork.badge }"
+    :style="{ '--theme-icon-size': `${size}px` }"
+    :data-icon-role="themeRole"
+    aria-hidden="true"
+  >
+    <img
+      :src="publicAsset(`assets/themes/${artwork.image}`)"
+      alt=""
+      @error="artworkFailed = true"
+    />
+    <span v-if="artwork.badge" class="theme-icon-badge">
+      <component :is="icons[artwork.badge]" :stroke-width="2" />
+    </span>
+  </span>
   <slot v-else>
     <component
       :is="icons[name] || Soup"

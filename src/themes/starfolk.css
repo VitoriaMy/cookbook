@@ -76,9 +76,41 @@
 }
 
 .theme-icon-art {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  inline-size: var(--theme-icon-size);
+  block-size: var(--theme-icon-size);
   flex-shrink: 0;
-  object-fit: contain;
   vertical-align: middle;
+}
+
+.theme-icon-art--scene {
+  grid-template-columns: minmax(0, 1fr) 36%;
+  gap: 1px;
+}
+
+.theme-icon-art > img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.theme-icon-badge {
+  display: grid;
+  place-items: center;
+  align-self: end;
+  aspect-ratio: 1;
+  border-radius: 30%;
+  color: var(--accent-strong);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.theme-icon-badge svg {
+  width: 74%;
+  height: 74%;
 }
 
 [data-theme='starfolk'] .brand-logo {
@@ -91,10 +123,52 @@
   background: var(--accent-soft);
 }
 
-[data-theme='starfolk'] .app-tabbar .theme-icon-art,
 [data-theme='starfolk'] .bag-icon .theme-icon-art {
-  width: 28px;
-  height: 28px;
+  inline-size: 32px;
+  block-size: 30px;
+}
+
+[data-theme='starfolk'] .meal-tabs > button {
+  gap: 5px;
+}
+
+[data-theme='starfolk'] .meal-tabs .theme-icon-art {
+  inline-size: 26px;
+  block-size: 23px;
+}
+
+[data-theme='starfolk'] .category-sidebar .theme-icon-art {
+  inline-size: 26px;
+  block-size: 23px;
+}
+
+[data-theme='starfolk'] .meal-tabs > button.active .theme-icon-art {
+  background: var(--hero);
+  border-radius: 5px;
+}
+
+[data-theme='starfolk'] .app-tabbar .van-tabbar-item__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 36px;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+}
+
+[data-theme='starfolk'] .app-tabbar .theme-icon-art {
+  inline-size: 38px;
+  block-size: 30px;
+}
+
+[data-theme='starfolk'] .app-tabbar .van-tabbar-item--active .van-tabbar-item__icon {
+  background: var(--hero);
+  border-color: var(--accent);
+}
+
+[data-theme='starfolk'] .app-tabbar .van-tabbar-item--active .van-tabbar-item__icon::before {
+  content: none;
 }
 
 [data-theme='starfolk'] .day-summary {
