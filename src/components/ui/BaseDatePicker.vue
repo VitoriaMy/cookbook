@@ -4,13 +4,17 @@ import { computed, ref } from 'vue';
 import BaseButton from './BaseButton.vue';
 import AppIcon from './AppIcon.vue';
 import { todayKey } from '../../domain/planner';
+const props = defineProps({ showWeekday: Boolean });
 const model = defineModel({ type: String, required: true });
 const show = ref(false);
 const date = computed(() => new Date(`${model.value}T12:00:00`));
-const label = computed(
-  () =>
-    `${Number(model.value.slice(5, 7))}月${Number(model.value.slice(8))}日${model.value === todayKey() ? ' · 今天' : ''}`,
-);
+const weekday = new Intl.DateTimeFormat('zh-CN', { weekday: 'long' });
+const label = computed(() => {
+  const monthDay = `${date.value.getMonth() + 1}月${date.value.getDate()}日`;
+  const weekdayText = props.showWeekday ? ` · ${weekday.format(date.value)}` : '';
+  const todayText = model.value === todayKey() ? ' · 今天' : '';
+  return `${monthDay}${weekdayText}${todayText}`;
+});
 function choose(value) {
   model.value = `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
   show.value = false;

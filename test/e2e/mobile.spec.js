@@ -139,6 +139,7 @@ test('窄屏没有横向溢出，搜索和月历跨月可用', async ({ page }) 
 });
 
 test('从月历选择其他日期点菜，记录只归属所选日期', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-18T10:00:00+08:00'));
   await page.goto('./#/month');
   await expect(page.locator('.calendar-heading')).toBeVisible();
   await page.getByRole('button', { name: '下个月' }).click();
@@ -146,6 +147,7 @@ test('从月历选择其他日期点菜，记录只归属所选日期', async ({
   const date = dateLabel.slice(0, 10);
   await page.locator('.calendar-day').first().click();
   await page.getByRole('button', { name: '为这一天点菜' }).click();
+  await expect(page.getByRole('button', { name: '选择菜谱日期' })).toHaveText('12月1日 · 星期二');
   await page.locator('.meal-picker').getByRole('button', { name: /晚餐/ }).click();
   await page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
   await page.getByRole('button', { name: '保存晚餐', exact: true }).click();

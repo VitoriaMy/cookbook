@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { useMenuStore, usePlannerStore } from './stores';
 import { BaseTabbar, BaseButton, BaseEmpty, AppIcon } from './components/ui';
 import { useViewport } from './composables/useViewport';
@@ -7,6 +8,8 @@ import ThemePicker from './components/ThemePicker.vue';
 useViewport();
 const menu = useMenuStore();
 const planner = usePlannerStore();
+const route = useRoute();
+const showHeaderNotes = computed(() => !route.meta.compactHeader);
 const loading = ref(true);
 const error = ref('');
 async function load() {
@@ -37,13 +40,16 @@ onMounted(load);
             </g>
           </svg>
         </AppIcon>
-        <span>
-          Twinkle café
-          <small>三餐与菜谱</small>
+        <span class="brand-copy">
+          <span class="brand-wordmark">
+            Twinkle
+            <em>café</em>
+          </span>
+          <small v-if="showHeaderNotes">三餐与菜谱</small>
         </span>
       </a>
       <div class="header-actions">
-        <span class="header-note">
+        <span v-if="showHeaderNotes" class="header-note">
           <AppIcon theme-role="headerNote" name="leaf" :size="15" />
           我的日常餐桌
         </span>

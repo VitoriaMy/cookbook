@@ -150,7 +150,7 @@ function savedDish() {
       <div class="order-controls">
         <div class="order-selection">
           <div class="order-date-row">
-            <BaseDatePicker v-model="ui.date" />
+            <BaseDatePicker v-model="ui.date" show-weekday />
             <span class="muted">
               {{ activeMeal ? '正在为' + activeMeal.name + '选菜' : '先选一餐，再开始点菜' }}
             </span>

@@ -3,7 +3,11 @@ export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', redirect: '/order' },
-    { path: '/order', component: () => import('./views/OrderView.vue'), meta: { title: '点菜' } },
+    {
+      path: '/order',
+      component: () => import('./views/OrderView.vue'),
+      meta: { title: '点菜', compactHeader: true },
+    },
     {
       path: '/today',
       component: () => import('./views/TodayView.vue'),
