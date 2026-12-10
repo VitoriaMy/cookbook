@@ -28,7 +28,6 @@ import {
   Coffee,
   SlidersHorizontal,
   Palette,
-  List,
 } from '@lucide/vue';
 import { useThemeStore } from '../../stores/theme';
 import { publicAsset } from '../../utils/assets';
@@ -73,7 +72,6 @@ const icons = {
   coffee: Coffee,
   settings: SlidersHorizontal,
   palette: Palette,
-  list: List,
 };
 </script>
 <template>
@@ -81,19 +79,11 @@ const icons = {
     v-if="artwork && !artworkFailed"
     v-bind="$attrs"
     class="theme-icon-art"
-    :class="{ 'theme-icon-art--scene': artwork.badge }"
     :style="{ '--theme-icon-size': `${size}px` }"
     :data-icon-role="themeRole"
     aria-hidden="true"
   >
-    <img
-      :src="publicAsset(`assets/themes/${artwork.image}`)"
-      alt=""
-      @error="artworkFailed = true"
-    />
-    <span v-if="artwork.badge" class="theme-icon-badge">
-      <component :is="icons[artwork.badge]" :stroke-width="2" />
-    </span>
+    <img :src="publicAsset(artwork)" alt="" @error="artworkFailed = true" />
   </span>
   <slot v-else>
     <component

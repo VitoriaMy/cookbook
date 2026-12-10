@@ -20,7 +20,7 @@ const show = defineModel({ type: Boolean });
       </div>
       <p class="dish-description">{{ dish.description || '用简单的食材，做一份喜欢的味道。' }}</p>
       <h3 class="ingredients-title">
-        <AppIcon name="leaf" :size="19" />
+        <AppIcon theme-role="ingredients" name="leaf" :size="19" />
         具体配料
       </h3>
       <div class="ingredient-tags">

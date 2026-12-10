@@ -55,18 +55,11 @@
 }
 
 .theme-icon-art {
-  display: inline-grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  display: inline-block;
   inline-size: var(--theme-icon-size);
   block-size: var(--theme-icon-size);
   flex-shrink: 0;
   vertical-align: middle;
-}
-
-.theme-icon-art--scene {
-  grid-template-columns: minmax(0, 1fr) 36%;
-  gap: 1px;
 }
 
 .theme-icon-art > img {
@@ -74,22 +67,6 @@
   height: 100%;
   display: block;
   object-fit: contain;
-}
-
-.theme-icon-badge {
-  display: grid;
-  place-items: center;
-  align-self: end;
-  aspect-ratio: 1;
-  border-radius: 30%;
-  color: var(--accent-strong);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.theme-icon-badge svg {
-  width: 74%;
-  height: 74%;
 }
 
 [data-theme='starfolk'] .brand-logo {

@@ -39,13 +39,13 @@ for (const item of THEMES) {
       await expect(menuHeading).toBeInViewport();
       const navIcons = page.getByRole('tablist').locator('img');
       await expect(navIcons).toHaveCount(3);
+      const orderImages = page.locator('.theme-icon-art > img');
       await expect
-        .poll(() => navIcons.evaluateAll((icons) => icons.every((img) => img.naturalWidth > 0)))
+        .poll(() => orderImages.evaluateAll((icons) => icons.every((img) => img.naturalWidth > 0)))
         .toBe(true);
-      const orderIcons = await page
-        .locator('.theme-icon-art')
-        .evaluateAll((icons) => icons.map((icon) => icon.querySelector('img').src));
+      const orderIcons = await orderImages.evaluateAll((icons) => icons.map((icon) => icon.src));
       expect(new Set(orderIcons).size).toBe(orderIcons.length);
+      await expect(page.locator('.theme-icon-art svg')).toHaveCount(0);
       const selectedIcon = page
         .getByRole('tab', { name: '点菜', selected: true })
         .locator('.van-tabbar-item__icon');
