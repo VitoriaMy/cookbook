@@ -6,7 +6,7 @@ const modes = [
   {
     id: 'twinkle',
     label: 'Twinkle 当前方案',
-    rule: 'height: 100vh; max-height: 100dvh',
+    rule: 'height: 100vh; height: 100dvh; display: grid',
     file: 'twinkle.html',
   },
 ];

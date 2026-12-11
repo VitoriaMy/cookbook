@@ -69,8 +69,6 @@
 
 .theme-icon-art {
   display: inline-block;
-  inline-size: var(--theme-icon-size);
-  block-size: var(--theme-icon-size);
   flex-shrink: 0;
   vertical-align: middle;
 }
@@ -83,8 +81,8 @@
 }
 
 [data-theme='starfolk'] .brand-logo {
-  inline-size: 40px;
-  block-size: 44px;
+  inline-size: 2.5rem;
+  block-size: 2.75rem;
   padding: 2px;
   border-radius: 10px;
   background: var(--accent-soft);
@@ -95,8 +93,8 @@
 }
 
 [data-theme='starfolk'] .bag-icon .theme-icon-art {
-  inline-size: 32px;
-  block-size: 30px;
+  inline-size: 2rem;
+  block-size: 1.875rem;
 }
 
 [data-theme='starfolk'] .meal-tabs > button {
@@ -104,13 +102,13 @@
 }
 
 [data-theme='starfolk'] .meal-tabs .theme-icon-art {
-  inline-size: 26px;
-  block-size: 23px;
+  inline-size: 1.625rem;
+  block-size: 1.4375rem;
 }
 
 [data-theme='starfolk'] .category-sidebar .theme-icon-art {
-  inline-size: 34px;
-  block-size: 34px;
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
 }
 
 [data-theme='starfolk'] .meal-tabs > button.active .theme-icon-art {
@@ -125,12 +123,12 @@
 }
 
 [data-theme='starfolk'] .app-tabbar .van-tabbar-item__icon {
-  height: 44px;
+  height: 2.75rem;
 }
 
 [data-theme='starfolk'] .app-tabbar .theme-icon-art {
-  inline-size: 40px;
-  block-size: 32px;
+  inline-size: 2.5rem;
+  block-size: 2rem;
 }
 
 [data-theme='starfolk'] .app-tabbar .van-tabbar-item--active .van-tabbar-item__icon {
@@ -144,25 +142,27 @@
 }
 
 [data-theme='starfolk'] .app-tabbar .van-tabbar-item--active .theme-icon-art {
-  inline-size: 49px;
-  block-size: 42px;
+  inline-size: 3.0625rem;
+  block-size: 2.625rem;
 }
 
-@container app (min-width: 30rem) and (max-height: 31.25rem) {
-  [data-theme='starfolk'] .brand-logo {
-    inline-size: 2.125rem;
-    block-size: 2.25rem;
-  }
-  [data-theme='starfolk'] .app-tabbar .van-tabbar-item__icon {
-    height: 2.375rem;
-  }
-  [data-theme='starfolk'] .app-tabbar .theme-icon-art {
-    inline-size: 2.125rem;
-    block-size: 1.75rem;
-  }
-  [data-theme='starfolk'] .app-tabbar .van-tabbar-item--active .theme-icon-art {
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
+@media (max-height: 31.25rem) {
+  @container app (min-width: 30rem) {
+    [data-theme='starfolk'] .brand-logo {
+      inline-size: 2.125rem;
+      block-size: 2.25rem;
+    }
+    [data-theme='starfolk'] .app-tabbar .van-tabbar-item__icon {
+      height: 2.375rem;
+    }
+    [data-theme='starfolk'] .app-tabbar .theme-icon-art {
+      inline-size: 2.125rem;
+      block-size: 1.75rem;
+    }
+    [data-theme='starfolk'] .app-tabbar .van-tabbar-item--active .theme-icon-art {
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+    }
   }
 }
 

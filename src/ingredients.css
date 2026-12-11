@@ -222,15 +222,17 @@
 .shopping-shortcut {
   margin: -0.4375rem 0 0.9375rem;
 }
-@container app (min-width: 50rem) and (min-aspect-ratio: 6/5) {
-  .ingredient-layout {
-    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-    gap: 1.25rem;
-  }
-  .shopping-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  }
-  .ingredient-card {
-    padding: 1.25rem;
+@media (orientation: landscape) and (min-aspect-ratio: 6/5) {
+  @container app (min-width: max(50rem, 120dvh)) {
+    .ingredient-layout {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    .shopping-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    }
+    .ingredient-card {
+      padding: 1.25rem;
+    }
   }
 }

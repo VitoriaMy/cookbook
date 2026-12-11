@@ -82,8 +82,8 @@ const icons = {
   <span
     v-if="artwork && !artworkFailed"
     v-bind="$attrs"
-    class="theme-icon-art"
-    :style="{ '--theme-icon-size': `${size}px` }"
+    class="app-icon theme-icon-art"
+    :data-icon-size="size"
     :data-icon-role="themeRole"
     aria-hidden="true"
   >
@@ -93,7 +93,8 @@ const icons = {
     <component
       :is="icons[name] || Soup"
       v-bind="$attrs"
-      :size="size"
+      class="app-icon"
+      :data-icon-size="size"
       :stroke-width="1.7"
       aria-hidden="true"
     />

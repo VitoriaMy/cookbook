@@ -43,9 +43,26 @@ body {
   height: 100vh;
   height: 100svh;
 }
-.height-twinkle {
+.probe-app {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%;
+  max-width: 100dvw;
   height: 100vh;
-  max-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  overflow: clip;
+}
+.height-twinkle {
+  min-width: 0;
+  min-height: 0;
+  max-width: 82.5rem;
+  container-type: inline-size;
+}
+@media (orientation: portrait) and (min-width: 48rem) {
+  .twinkle-probe {
+    font-size: clamp(100%, calc(94% + 0.18vw), 106.25%);
+  }
 }
 
 .probe-content {
@@ -118,12 +135,20 @@ h2 {
 }
 
 @container probe (min-width: 60rem) and (min-aspect-ratio: 6/5) {
-  .probe-layout {
+  .probe-shell:not(.height-twinkle) .probe-layout {
     --columns: 2;
   }
 }
 
-@supports not (container-type: size) {
+@media (orientation: landscape) and (min-aspect-ratio: 6/5) {
+  @container probe (min-width: max(60rem, 120dvh)) {
+    .height-twinkle .probe-layout {
+      --columns: 2;
+    }
+  }
+}
+
+@supports not (container-type: inline-size) {
   @media (min-width: 60rem) and (min-aspect-ratio: 6/5) {
     .probe-layout {
       --columns: 2;

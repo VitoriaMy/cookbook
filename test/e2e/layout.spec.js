@@ -189,7 +189,11 @@ for (const viewport of [
       await expect(page.locator('.meal-card.lunch')).toContainText('香煎鸡腿饭');
     } else {
       await expect(pocket).toBeHidden();
-      await expect(page.locator('.pocket-bar')).toBeInViewport({ ratio: 1 });
+      const bar = page.locator('.pocket-bar');
+      await expect(bar.getByRole('button', { name: '查看当前餐袋' })).toBeInViewport({ ratio: 1 });
+      await expect(bar.getByRole('button', { name: '选择餐次' })).toBeInViewport({ ratio: 1 });
+      const barBounds = await bar.boundingBox();
+      expect(barBounds.y + barBounds.height).toBeLessThanOrEqual(viewport.height + 1);
       const firstCategory = await categories.getByRole('button').nth(0).boundingBox();
       const secondCategory = await categories.getByRole('button').nth(1).boundingBox();
       expect(secondCategory.x).toBeGreaterThan(firstCategory.x + firstCategory.width);
@@ -268,13 +272,24 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   const shell = page.locator('.phone-shell');
   const pageWidths = page.locator('html, body, #app, .phone-shell, .order-scroll, .scroll-page');
   const categories = page.getByRole('navigation', { name: '菜品大类' });
-  await page.setViewportSize(portrait);
+  await page.setViewportSize(landscape);
   await page.goto('./');
   const pocket = page.getByRole('complementary', { name: '当前餐袋' });
   const bottomPocket = page.locator('.pocket-summary');
   const nav = page.getByRole('tablist', { name: '主导航' });
+  await expect(pocket).toBeInViewport({ ratio: 1 });
+  const landscapeRem = await page
+    .locator('html')
+    .evaluate((root) => parseFloat(getComputedStyle(root).fontSize));
+  await page.setViewportSize(portrait);
   await expect(bottomPocket).toBeInViewport({ ratio: 1 });
   await expect(pocket).toBeHidden();
+  await expect(shell).toHaveCSS('height', `${portrait.height}px`);
+  await expect
+    .poll(() =>
+      page.locator('html').evaluate((root) => parseFloat(getComputedStyle(root).fontSize)),
+    )
+    .toBeGreaterThan(landscapeRem);
   await expect(categories.getByRole('button')).toHaveCount(25);
   await expectFitsWidth(categories);
   await page.locator('.meal-tabs').getByRole('button', { name: /早餐/ }).click();
@@ -303,6 +318,11 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   await expect(bottomPocket).toContainText('1份');
   await expect(bottomPocket).toBeInViewport({ ratio: 1 });
   await expectFitsWidth(pageWidths);
+
+  const shortPortraitShell = await page.addStyleTag({ content: '#app { height: 50rem; }' });
+  await expect(pocket).toBeHidden();
+  await expect(bottomPocket).toBeInViewport({ ratio: 1 });
+  await shortPortraitShell.evaluate((style) => style.remove());
 
   await nav.getByRole('tab', { name: '菜谱', exact: true }).click();
   await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
