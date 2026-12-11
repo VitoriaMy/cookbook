@@ -18,6 +18,11 @@ export const router = createRouter({
       component: () => import('./views/MonthView.vue'),
       meta: { title: '本月菜谱' },
     },
+    {
+      path: '/ingredients',
+      component: () => import('./views/IngredientsView.vue'),
+      meta: { title: '食材' },
+    },
     { path: '/:pathMatch(.*)*', redirect: '/order' },
   ],
   scrollBehavior: () => ({ top: 0 }),

@@ -100,7 +100,7 @@ for (const item of THEMES) {
       await page.getByRole('button', { name: '切换页面主题' }).click();
       await dialog.getByRole('button', { name: '松间绿', exact: true }).click();
       await dialog.getByRole('button', { name: '完成', exact: true }).click();
-      await expect(page.getByRole('tablist').locator('svg')).toHaveCount(3);
+      await expect(page.getByRole('tablist').locator('svg')).toHaveCount(4);
       await expect(page.getByRole('tablist').locator('img')).toHaveCount(0);
     }
   });

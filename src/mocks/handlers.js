@@ -1,6 +1,14 @@
 import { http, HttpResponse, delay } from 'msw';
 import { repository } from './repository';
 import { MEALS, validDate, setQuantity, saveMeal, mealItems } from '../domain/planner';
+import {
+  INGREDIENT_GROUPS,
+  ingredientName,
+  ingredientKey,
+  setPantry,
+  addToShopping,
+  importIngredients,
+} from '../domain/ingredients';
 
 class ValidationError extends Error {
   constructor(message, status = 400) {
@@ -48,6 +56,11 @@ function validateMeal(params) {
   if (!validDate(params.date) || !MEALS.some((m) => m.id === params.meal))
     throw new ValidationError('日期或餐次不正确');
 }
+function validateIngredient(value) {
+  const name = typeof value === 'string' ? ingredientName(value) : '';
+  if (!name || name.length > 80) throw new ValidationError('请填写食材名称（最多 80 个字）');
+  return name;
+}
 const plannerData = (state) => ({ plans: state.plans, drafts: state.drafts });
 const handle = (fn) => async (context) => {
   if (import.meta.env.MODE !== 'test') await delay(160);
@@ -61,6 +74,75 @@ const handle = (fn) => async (context) => {
   }
 };
 export const handlers = [
+  http.get(
+    '*/api/ingredients',
+    handle(() => repository.read().ingredients),
+  ),
+  http.put(
+    '*/api/ingredients/pantry',
+    handle(async ({ request }) => {
+      const { name: value, category, present } = await request.json();
+      const name = validateIngredient(value);
+      if (
+        !INGREDIENT_GROUPS.some((group) => group.name === category) ||
+        typeof present !== 'boolean'
+      ) {
+        throw new ValidationError('食材分类或状态不正确');
+      }
+      return repository.mutate(({ ingredients }) => {
+        ingredients.pantry = setPantry(ingredients.pantry, name, category, present);
+        return ingredients;
+      });
+    }),
+  ),
+  http.post(
+    '*/api/ingredients/shopping',
+    handle(async ({ request }) => {
+      const name = validateIngredient((await request.json()).name);
+      return repository.mutate(({ ingredients }) => {
+        addToShopping(ingredients.shopping, name);
+        return ingredients;
+      });
+    }),
+  ),
+  http.patch(
+    '*/api/ingredients/shopping',
+    handle(async ({ request }) => {
+      const { name: value, checked } = await request.json();
+      const key = ingredientKey(validateIngredient(value));
+      if (typeof checked !== 'boolean') throw new ValidationError('清单状态不正确');
+      return repository.mutate(({ ingredients }) => {
+        const item = ingredients.shopping.find((item) => ingredientKey(item.name) === key);
+        if (item) item.checked = checked;
+        return ingredients;
+      });
+    }),
+  ),
+  http.delete(
+    '*/api/ingredients/shopping',
+    handle(async ({ request }) => {
+      const key = ingredientKey(validateIngredient((await request.json()).name));
+      return repository.mutate(({ ingredients }) => {
+        ingredients.shopping = ingredients.shopping.filter(
+          (item) => ingredientKey(item.name) !== key,
+        );
+        return ingredients;
+      });
+    }),
+  ),
+  http.post(
+    '*/api/ingredients/shopping/import',
+    handle(async ({ request }) => {
+      const { date, meal } = await request.json();
+      if (!validDate(date) || (meal !== 'all' && !MEALS.some((item) => item.id === meal))) {
+        throw new ValidationError('日期或餐次不正确');
+      }
+      return repository.mutate((state) => {
+        const importResult = importIngredients(state, date, meal);
+        return { ...state.ingredients, importResult };
+      });
+    }),
+  ),
   http.get(
     '*/api/dishes',
     handle(() => repository.read().dishes),

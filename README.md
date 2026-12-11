@@ -58,6 +58,7 @@ VITE_BASE_PATH=/cookbook/ PLAYWRIGHT_PREVIEW=true PLAYWRIGHT_BASE_URL=http://127
 - **独立餐袋**：按“日期 + 餐次”隔离，草稿自动保留；点击保存才进入菜谱；重新调整时从已有菜谱继续编辑。
 - **今日菜谱**：展示全天或单独一餐，显示菜品、份数、单餐合计和全天合计；可追加、移除菜品，支持查看其他日期。
 - **本月菜谱**：切换月份，查看每天已安排的餐次和总价；点选日期查看三餐摘要，进入当日菜谱或为当天点菜。
+- **现有食材和买菜清单**：在底部「食材」按 11 类勾选家里已有的食材，支持搜索和自定义添加。买菜清单可手动添加、勾选已买或移除，也可按日期导入一餐或全天的已保存菜谱配料。导入按食材名称去重，跳过已有食材和清单项目。今日菜谱可直接进入对应日期和餐次的导入界面。
 - **内置主题**：点击顶部「主题」切换松间绿、暖杏茶、海盐蓝、静夜、黑粉和星星人。主题即时应用于三个页面和弹层，刷新后保留选择。黑粉使用哑黑底色与玫瑰粉强调色。星星人使用柠檬奶油色、复古格纹，以及从指定参考图直接抠取的角色图标。
 - 所有价格以整数“分”存储和计算，页面显示“元”。没有营养或能量字段。
 
@@ -65,13 +66,14 @@ VITE_BASE_PATH=/cookbook/ PLAYWRIGHT_PREVIEW=true PLAYWRIGHT_BASE_URL=http://127
 
 ```text
 src/
-  api/                 # 统一 fetch 客户端、菜单 API、菜谱 API
+  api/                 # 统一 fetch 客户端与菜单、菜谱、食材 API
   mocks/               # MSW 请求处理、Mock 数据持久化
   stores/              # 模块化全局 Pinia store
     menu.js            # 菜品、分类、菜单增删改
     planner.js         # 已保存菜谱、餐袋草稿、统计、异步操作
     ui.js              # 当前日期 / 餐次、菜单筛选、月历选择
     theme.js           # 主题偏好、持久化与全局配色
+    ingredients.js     # 现有食材、买菜清单与导入操作
     index.js           # Pinia 实例及统一导出
   domain/planner.js    # 纯业务规则、金额和日期工具、初始菜单
   components/
@@ -81,7 +83,7 @@ src/
     MealPicker.vue     # 先选餐次
     MealCard.vue       # 单餐菜谱卡片
     QuantityControl.vue
-  views/               # 点菜、今日菜谱、本月菜谱
+  views/               # 点菜、今日菜谱、本月菜谱、食材
   router.js
   styles.css           # 移动布局、统一设计变量、Vant 主题
 test/
@@ -89,6 +91,7 @@ test/
   e2e/mobile.spec.js   # Playwright 手机端操作测试
   e2e/layout.spec.js   # 小屏、横屏、平板、长文本及弹层布局测试
   e2e/theme.spec.js    # 主题切换、刷新恢复、跨页与弹层一致性
+  e2e/ingredients.spec.js # 勾选已有食材、导入和管理清单
 ```
 
 页面和业务组件通过 `components/ui` 使用基础组件，不直接导入 Vant；Pinia actions 通过 `api/` 访问数据，不直接读写 localStorage。基础组件包括按钮、输入框、搜索框、底部弹层、日期选择、空状态、底部导航与统一反馈。
@@ -114,6 +117,19 @@ MSW 浏览器模式需要安全上下文。`localhost` / `127.0.0.1` 可直接�
 | DELETE | `/api/planner/:date/:meal/items/:dishId` | 从已保存菜谱中移除一道菜                       |
 
 `:date` 为 `YYYY-MM-DD`，`:meal` 为 `breakfast`、`lunch` 或 `dinner`。菜品字段为 `id`、`name`、`category`、`price`（分）、`ingredients`（字符串数组）、`image`、`description`；菜谱快照额外包含 `qty`。保存菜谱时保留当时的图片、名称、价格和配料，之后编辑 / 删除菜单不改写历史记录。
+
+食材接口返回 `{ pantry, shopping }`。`pantry` 项包含 `name`、`category`，`shopping` 项包含 `name`、`checked`。
+
+| 方法   | 路径                               | 请求内容                                     |
+| ------ | ---------------------------------- | -------------------------------------------- |
+| GET    | `/api/ingredients`                 | 读取现有食材与清单                           |
+| PUT    | `/api/ingredients/pantry`          | `{ name, category, present }`                |
+| POST   | `/api/ingredients/shopping`        | `{ name }`                                   |
+| PATCH  | `/api/ingredients/shopping`        | `{ name, checked }`                          |
+| DELETE | `/api/ingredients/shopping`        | `{ name }`                                   |
+| POST   | `/api/ingredients/shopping/import` | `{ date, meal }`，`meal` 可传 `all` 导入全天 |
+
+导入额外返回 `importResult`，包含 `added`、`owned`、`listed` 和 `dishes` 数量。
 
 连接真实后端时，将 `.env.example` 复制为 `.env.local`，设置：
 

@@ -1,0 +1,68 @@
+import { beforeEach, expect, test } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { ingredientsApi } from '../src/api/ingredients';
+import { initialState, SEED_DISHES, STORAGE_KEY } from '../src/domain/planner';
+import { useIngredientsStore } from '../src/stores/ingredients';
+
+beforeEach(() => setActivePinia(createPinia()));
+
+test('旧菜谱数据可导入指定餐次，排除已有食材、同名配料和草稿', async () => {
+  const date = '2026-12-11';
+  const state = initialState();
+  state.plans[date] = {
+    breakfast: { items: [{ ...SEED_DISHES[0], qty: 1 }] },
+    dinner: {
+      items: [
+        { ...SEED_DISHES[1], qty: 2, ingredients: ['西红柿', '鸡蛋', ' 鸡蛋 ', '面条', '食盐'] },
+      ],
+    },
+  };
+  state.drafts[date] = { lunch: [{ ...SEED_DISHES[3], qty: 1 }] };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const store = useIngredientsStore();
+  await store.load();
+  expect(store.pantry).toEqual([]);
+  await store.change('setPantry', '番茄', '蔬菜', true);
+  await store.change('setPantry', '西红柿', '蔬菜', true);
+  await store.change('add', '面条');
+  expect(await store.change('import', date, 'lunch')).toEqual({
+    added: 0,
+    owned: 0,
+    listed: 0,
+    dishes: 0,
+  });
+  expect(await store.change('import', date, 'dinner')).toEqual({
+    added: 2,
+    owned: 1,
+    listed: 1,
+    dishes: 1,
+  });
+  expect(store.shopping.map(({ name }) => name)).toEqual(['面条', '鸡蛋', '盐']);
+  expect(await store.change('import', date, 'all')).toEqual({
+    added: 5,
+    owned: 1,
+    listed: 3,
+    dishes: 2,
+  });
+  expect((await store.change('import', date, 'all')).added).toBe(0);
+  await store.change('check', '盐', true);
+  setActivePinia(createPinia());
+  const reloaded = useIngredientsStore();
+  await reloaded.load();
+  expect(reloaded.pantry).toEqual([{ name: '番茄', category: '蔬菜' }]);
+  expect(reloaded.shopping.find(({ name }) => name === '盐').checked).toBe(true);
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).plans).toEqual(state.plans);
+});
+
+test('验证导入范围与自定义食材，手动添加已买食材会重新标为待买', async () => {
+  await expect(ingredientsApi.import('2026-02-30', 'all')).rejects.toThrow('日期');
+  await expect(ingredientsApi.setPantry('香椿芽', '不存在的分类', true)).rejects.toThrow('分类');
+  await expect(ingredientsApi.add(' ')).rejects.toThrow('食材名称');
+  await ingredientsApi.setPantry('香椿芽', '蔬菜', true);
+  await ingredientsApi.add('苹果');
+  await ingredientsApi.check('苹果', true);
+  const data = await ingredientsApi.add(' 苹果 ');
+  expect(data.shopping).toEqual([{ name: '苹果', checked: false }]);
+  expect((await ingredientsApi.remove('苹果')).shopping).toEqual([]);
+  expect((await ingredientsApi.setPantry('香椿芽', '蔬菜', false)).pantry).toEqual([]);
+});

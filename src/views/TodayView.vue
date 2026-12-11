@@ -39,6 +39,12 @@ function openDish(item) {
 function changeDate(value) {
   router.replace({ path: '/today', query: { date: value } });
 }
+function openShopping() {
+  router.push({
+    path: '/ingredients',
+    query: { section: 'shopping', date: date.value, meal: filter.value },
+  });
+}
 </script>
 <template>
   <main class="scroll-page today-page">
@@ -89,6 +95,14 @@ function changeDate(value) {
         {{ meal.name }}
       </button>
     </nav>
+    <div
+      v-if="visibleMeals.some((meal) => planner.savedItems(date, meal.id).length)"
+      class="shopping-shortcut"
+    >
+      <BaseButton variant="secondary" size="small" @click="openShopping">
+        用这份菜谱生成买菜清单
+      </BaseButton>
+    </div>
     <div class="meal-cards">
       <MealCard
         v-for="meal in visibleMeals"
