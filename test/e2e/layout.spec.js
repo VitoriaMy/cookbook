@@ -99,6 +99,18 @@ test('320px 下长菜名、多菜品摘要和大金额完整换行，底部内�
   await page.setViewportSize({ width: 320, height: 568 });
   await seedLongContent(page);
   await page.goto('./#/month');
+  const brand = page.getByRole('link', { name: 'Twinkle，返回点菜' });
+  const wordmark = brand.locator('.brand-wordmark');
+  await expect(wordmark).toHaveText('Twinkle');
+  await expect(brand).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveTitle('本月菜谱 · Twinkle');
+  expect(
+    await wordmark.evaluate(async (element) => {
+      const { fontSize } = getComputedStyle(element);
+      const fonts = await document.fonts.load(`${fontSize} "Gochi Hand"`, element.textContent);
+      return fonts.some((font) => font.status === 'loaded');
+    }),
+  ).toBe(true);
   await expect(page.locator('.month-meal')).toHaveCount(3);
   await expectFitsWidth(
     page.locator('.month-meal-text small, .day-amount, .month-meal, .day-summary'),

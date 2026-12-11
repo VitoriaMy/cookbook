@@ -1,15 +1,8 @@
 @font-face {
-  font-family: 'Cormorant Wordmark';
-  src: url('./assets/fonts/cormorant-wordmark-normal.woff2') format('woff2');
+  font-family: 'Gochi Hand';
+  src: url('./assets/fonts/gochi-hand-latin.woff2') format('woff2');
   font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Cormorant Wordmark';
-  src: url('./assets/fonts/cormorant-wordmark-italic.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 600;
+  font-weight: 400;
   font-display: swap;
 }
 :root {
@@ -258,34 +251,11 @@ strong {
   font-size: 12px;
 }
 .brand-wordmark {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.16em;
-  font-family: 'Cormorant Wordmark', Baskerville, Georgia, serif;
-  font-size: clamp(31px, 4.5vw, 41px);
-  font-weight: 600;
+  color: var(--accent-strong);
+  font-family: 'Gochi Hand', 'Comic Sans MS', 'Marker Felt', cursive;
+  font-size: clamp(36px, 5.5vw, 44px);
   line-height: 1;
-  letter-spacing: -0.04em;
   white-space: nowrap;
-}
-.brand-name::first-letter {
-  font-size: 1.18em;
-}
-.brand-wordmark em {
-  position: relative;
-  padding-inline-end: 0.07em;
-  color: var(--accent);
-  font-size: 1.03em;
-}
-.brand-wordmark em::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -0.12em 0.08em;
-  height: 0.22em;
-  border-bottom: 1px solid currentColor;
-  border-radius: 50%;
-  transform: rotate(-7deg);
-  opacity: 0.65;
 }
 .muted {
   color: var(--muted);

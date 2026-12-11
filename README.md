@@ -1,4 +1,4 @@
-# Twinkle café
+# Twinkle
 
 手机优先的三餐点菜与菜谱管理应用。使用 Vite、Vue 3 Composition API、Vue Router、Pinia、Vant 4 和 MSW Mock API。
 
