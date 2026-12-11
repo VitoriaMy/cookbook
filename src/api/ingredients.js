@@ -8,6 +8,7 @@ export const ingredientsApi = {
   check: (name, checked) =>
     request('/ingredients/shopping', { method: 'PATCH', body: { name, checked } }),
   remove: (name) => request('/ingredients/shopping', { method: 'DELETE', body: { name } }),
-  import: (date, meal) =>
-    request('/ingredients/shopping/import', { method: 'POST', body: { date, meal } }),
+  clearPending: () => request('/ingredients/shopping/pending', { method: 'DELETE' }),
+  import: (date, meal, selected) =>
+    request('/ingredients/shopping/import', { method: 'POST', body: { date, meal, selected } }),
 };

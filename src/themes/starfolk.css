@@ -105,16 +105,6 @@
   border-radius: 5px;
 }
 
-[data-theme='starfolk'] .app-tabbar .van-tabbar-item__icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 36px;
-  margin-bottom: 2px;
-  border: 1px solid transparent;
-  border-radius: 13px;
-}
-
 [data-theme='starfolk'] .app-tabbar .theme-icon-art {
   inline-size: 38px;
   block-size: 30px;
@@ -123,10 +113,6 @@
 [data-theme='starfolk'] .app-tabbar .van-tabbar-item--active .van-tabbar-item__icon {
   background: var(--hero);
   border-color: var(--accent);
-}
-
-[data-theme='starfolk'] .app-tabbar .van-tabbar-item--active .van-tabbar-item__icon::before {
-  content: none;
 }
 
 [data-theme='starfolk'] .day-summary {

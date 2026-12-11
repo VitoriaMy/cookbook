@@ -116,6 +116,59 @@
 .shopping-import .date-button {
   max-width: 100%;
 }
+.shopping-import-actions {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 8px;
+  padding-block: 8px;
+  background: var(--surface);
+}
+.shopping-import-actions .base-button {
+  min-width: 0;
+  padding-inline: 5px;
+  font-size: 13px;
+}
+.shopping-import-actions .van-button__text {
+  gap: 0;
+}
+.shopping-import-actions .ingredient-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.recipe-import-group {
+  margin-top: 10px;
+}
+.recipe-import-group h3 {
+  color: var(--accent);
+  font-size: 13px;
+}
+.recipe-import-dish {
+  margin-block: 8px 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.recipe-import-dish h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.recipe-import-dish h4 span,
+.recipe-import-dish button small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.recipe-import-dish button:disabled {
+  background: var(--soft);
+  color: var(--muted);
+}
+.recipe-import-dish button small {
+  display: block;
+}
 .shopping-manual {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -124,6 +177,12 @@
 }
 .shopping-list + .shopping-list {
   margin-top: 20px;
+}
+.shopping-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .shopping-list ul {
   margin: 8px 0 0;

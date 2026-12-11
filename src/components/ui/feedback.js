@@ -6,6 +6,7 @@ export async function confirmAction(title, message) {
     await showConfirmDialog({
       title,
       message,
+      'aria-label': title,
       confirmButtonText: '确认',
       cancelButtonText: '取消',
       confirmButtonColor: 'var(--accent)',

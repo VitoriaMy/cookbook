@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { initialState, SEED_DISHES, STORAGE_KEY, todayKey } from '../../src/domain/planner.js';
 
-test('从已有食材筛掉配料，按餐次导入买菜清单并刷新恢复', async ({ page }) => {
+test('按餐次选择配料，清空待买项并保留已买项', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 650 });
   const state = initialState();
   state.plans[todayKey()] = {
@@ -41,15 +41,33 @@ test('从已有食材筛掉配料，按餐次导入买菜清单并刷新恢复',
   await page.getByRole('button', { name: '晚餐', exact: true }).click();
   await page.getByRole('button', { name: '用这份菜谱生成买菜清单' }).click();
   await expect(page.getByRole('heading', { name: '买菜清单' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '晚餐', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  const preview = page.getByRole('region', { name: '从菜谱导入' });
+  const breakfast = preview.getByRole('article', { name: '香煎鸡腿饭' });
+  const dinner = preview.getByRole('article', { name: '番茄鸡蛋面' });
+  const dinnerScope = preview.getByRole('button', { name: '晚餐', exact: true });
+  await expect(dinnerScope).toHaveAttribute('aria-pressed', 'true');
+  await expect(breakfast).toHaveCount(0);
+  await preview.getByRole('button', { name: '全天', exact: true }).click();
+  await expect(breakfast).toBeVisible();
+  await expect(dinner).toBeVisible();
+  await dinnerScope.click();
+  await expect(breakfast).toHaveCount(0);
+  await expect(dinner.getByRole('button', { name: '鸡蛋 家里已有' })).toBeDisabled();
   await page.getByLabel('手动添加待买食材').fill('鲜牛奶');
   await page.getByRole('button', { name: '添加', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: '鲜牛奶' })).toBeVisible();
+  const noodles = dinner.getByRole('button', { name: '面条', exact: true });
+  await noodles.click();
+  await expect(noodles).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'test-results/shopping-phone.png' });
+  await preview.getByRole('button', { name: /^添加所选/ }).click();
+  await expect(page.getByRole('status')).toContainText('已添加 1 种食材');
+  await expect(page.getByRole('checkbox', { name: '面条' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: '盐' })).toHaveCount(0);
+  await expect(dinner.getByRole('button', { name: '面条 已在清单' })).toBeDisabled();
   await page.getByRole('button', { name: '一键导入' }).click();
-  await expect(page.getByRole('status')).toContainText('已添加 4 种食材，跳过已有 2 种');
+  await expect(page.getByRole('status')).toContainText('已添加 3 种食材，跳过已有 2 种');
   await expect(page.getByRole('checkbox')).toHaveCount(5);
   await expect(page.getByRole('checkbox', { name: '鸡蛋' })).toHaveCount(0);
   await expect(page.getByRole('checkbox', { name: '番茄' })).toHaveCount(0);
@@ -64,8 +82,18 @@ test('从已有食材筛掉配料，按餐次导入买菜清单并刷新恢复',
   await expect(page.getByRole('checkbox', { name: '面条' })).toBeChecked();
   await page.getByRole('button', { name: '移除鲜牛奶' }).click();
   await expect(page.getByRole('checkbox', { name: '鲜牛奶' })).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: 'test-results/shopping-phone.png' });
+  const pending = page.getByRole('region', { name: '待买食材' });
+  const clear = pending.getByRole('button', { name: '全部删除' });
+  await clear.click();
+  const dialog = page.getByRole('dialog', { name: '删除全部待买食材？' });
+  await dialog.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(pending.getByRole('checkbox')).toHaveCount(3);
+  await clear.click();
+  await dialog.getByRole('button', { name: '确认', exact: true }).click();
+  await expect(pending).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: '面条' })).toBeChecked();
+  await expect(page.getByRole('checkbox')).toHaveCount(1);
   await page.setViewportSize({ width: 834, height: 1112 });
   await page.getByRole('button', { name: '现有食材' }).click();
   await page.getByRole('button', { name: '只看已有' }).click();

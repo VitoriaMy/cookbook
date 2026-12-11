@@ -132,18 +132,25 @@ export function addToShopping(shopping, name) {
   else shopping.push({ name, checked: false });
 }
 
-export function importIngredients(state, date, meal) {
+export function uniqueIngredients(values) {
+  const names = new Map();
+  for (const value of values) {
+    const name = ingredientName(value);
+    const key = name.toLowerCase();
+    if (key && !names.has(key)) names.set(key, name);
+  }
+  return names;
+}
+
+export function importIngredients(state, date, meal, selected) {
   const dishes = meal === 'all' ? dayItems(state, date) : state.plans[date]?.[meal]?.items || [];
   const { pantry, shopping } = state.ingredients;
   const owned = new Set(pantry.map((item) => ingredientKey(item.name)));
   const listed = new Set(shopping.map((item) => ingredientKey(item.name)));
-  const seen = new Set();
+  const selectedKeys = selected && new Set(selected.map(ingredientKey));
   const result = { added: 0, owned: 0, listed: 0, dishes: dishes.length };
-  for (const value of dishes.flatMap((dish) => dish.ingredients)) {
-    const name = ingredientName(value);
-    const key = ingredientKey(name);
-    if (!name || seen.has(key)) continue;
-    seen.add(key);
+  for (const [key, name] of uniqueIngredients(dishes.flatMap((dish) => dish.ingredients))) {
+    if (selectedKeys && !selectedKeys.has(key)) continue;
     if (owned.has(key)) result.owned++;
     else if (listed.has(key)) result.listed++;
     else {

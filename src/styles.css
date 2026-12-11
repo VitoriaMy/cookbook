@@ -364,30 +364,55 @@ strong {
   z-index: 10;
 }
 .app-tabbar .van-tabbar-item {
+  position: relative;
   background: transparent;
   font-size: 12px;
-  gap: 2px;
+  gap: 3px;
+  padding-block-end: 6px;
 }
 .app-tabbar .van-tabbar-item__icon {
-  margin-bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 36px;
+  margin-bottom: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
 }
 .app-tabbar .van-tabbar-item--active {
-  font-weight: 600;
+  font-weight: 700;
 }
 .app-tabbar .van-tabbar-item--active .van-tabbar-item__icon {
-  position: relative;
+  background: var(--accent-soft);
+  border-color: var(--line);
 }
-.app-tabbar .van-tabbar-item--active .van-tabbar-item__icon::before {
+.app-tabbar .van-tabbar-item--active::after {
   content: '';
   position: absolute;
-  width: 45px;
-  height: 27px;
-  background: var(--accent-soft);
-  border-radius: 18px;
-  top: -2px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: -1;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-tabbar .van-tabbar-item--active .van-tabbar-item__icon {
+    animation: tabbar-pop 360ms ease-out;
+  }
+}
+@keyframes tabbar-pop {
+  from {
+    transform: scale(0.92);
+  }
+  48% {
+    transform: translateY(-3px) scale(1.05);
+  }
+  76% {
+    transform: translateY(1px) scale(0.98);
+  }
+  to {
+    transform: none;
+  }
 }
 .loading-page {
   flex: 1;

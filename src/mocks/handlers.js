@@ -133,15 +133,28 @@ export const handlers = [
   http.post(
     '*/api/ingredients/shopping/import',
     handle(async ({ request }) => {
-      const { date, meal } = await request.json();
+      const { date, meal, selected } = await request.json();
       if (!validDate(date) || (meal !== 'all' && !MEALS.some((item) => item.id === meal))) {
         throw new ValidationError('日期或餐次不正确');
       }
+      if (selected !== undefined && !Array.isArray(selected)) {
+        throw new ValidationError('配料选择不正确');
+      }
+      const names = selected?.map(validateIngredient);
       return repository.mutate((state) => {
-        const importResult = importIngredients(state, date, meal);
+        const importResult = importIngredients(state, date, meal, names);
         return { ...state.ingredients, importResult };
       });
     }),
+  ),
+  http.delete(
+    '*/api/ingredients/shopping/pending',
+    handle(() =>
+      repository.mutate(({ ingredients }) => {
+        ingredients.shopping = ingredients.shopping.filter((item) => item.checked);
+        return ingredients;
+      }),
+    ),
   ),
   http.get(
     '*/api/dishes',

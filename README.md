@@ -57,7 +57,7 @@ VITE_BASE_PATH=/cookbook/ PLAYWRIGHT_PREVIEW=true PLAYWRIGHT_BASE_URL=http://127
 - **菜单管理**：添加 / 编辑 / 删除菜品，自定义分类，填写价格、配料和介绍，上传 JPG / PNG / WebP 图片。图片在浏览器内压缩，最大接收 10 MB 原图。
 - **独立餐袋**：按“日期 + 餐次”隔离，草稿自动保留；点击保存才进入菜谱；重新调整时从已有菜谱继续编辑。
 - **菜谱**：底部进入「菜谱」，页内切换今日和本月。今日可以按餐次查看菜品、份数和金额，追加或移除菜品。本月可以切换月份，查看每天的餐次与总价，并进入任一天的详细菜谱。
-- **现有食材和买菜清单**：在底部「食材」按 11 类勾选家里已有的食材，支持搜索和自定义添加。买菜清单可手动添加、勾选已买或移除，也可按日期导入一餐或全天的已保存菜谱配料。导入按食材名称去重，跳过已有食材和清单项目。今日菜谱可直接进入对应日期和餐次的导入界面。
+- **现有食材和买菜清单**：在底部「食材」按 11 类勾选家里已有的食材，支持搜索和自定义添加。买菜清单可手动添加、勾选已买和移除食材，也可确认后一次清空待买项。按日期和餐次预览已保存菜谱，可逐项勾选配料或一键导入。导入按食材名称去重，跳过已有食材和清单项目。今日菜谱可直接进入对应日期和餐次的导入界面。
 - **内置主题**：点击顶部「主题」切换松间绿、暖杏茶、海盐蓝、静夜、黑粉和星星人。主题即时应用于三个页面和弹层，刷新后保留选择。黑粉使用哑黑底色与玫瑰粉强调色。星星人使用柠檬奶油色、复古格纹，以及从指定参考图直接抠取的角色图标。
 - 所有价格以整数“分”存储和计算，页面显示“元”。没有营养或能量字段。
 
@@ -119,16 +119,17 @@ MSW 浏览器模式需要安全上下文。`localhost` / `127.0.0.1` 可直接�
 
 食材接口返回 `{ pantry, shopping }`。`pantry` 项包含 `name`、`category`，`shopping` 项包含 `name`、`checked`。
 
-| 方法   | 路径                               | 请求内容                                     |
-| ------ | ---------------------------------- | -------------------------------------------- |
-| GET    | `/api/ingredients`                 | 读取现有食材与清单                           |
-| PUT    | `/api/ingredients/pantry`          | `{ name, category, present }`                |
-| POST   | `/api/ingredients/shopping`        | `{ name }`                                   |
-| PATCH  | `/api/ingredients/shopping`        | `{ name, checked }`                          |
-| DELETE | `/api/ingredients/shopping`        | `{ name }`                                   |
-| POST   | `/api/ingredients/shopping/import` | `{ date, meal }`，`meal` 可传 `all` 导入全天 |
+| 方法   | 路径                                | 请求内容                      |
+| ------ | ----------------------------------- | ----------------------------- |
+| GET    | `/api/ingredients`                  | 读取现有食材与清单            |
+| PUT    | `/api/ingredients/pantry`           | `{ name, category, present }` |
+| POST   | `/api/ingredients/shopping`         | `{ name }`                    |
+| PATCH  | `/api/ingredients/shopping`         | `{ name, checked }`           |
+| DELETE | `/api/ingredients/shopping`         | `{ name }`                    |
+| DELETE | `/api/ingredients/shopping/pending` | 清空待买食材                  |
+| POST   | `/api/ingredients/shopping/import`  | `{ date, meal, selected? }`   |
 
-导入额外返回 `importResult`，包含 `added`、`owned`、`listed` 和 `dishes` 数量。
+导入时 `meal` 可传 `all` 查询全天，`selected` 可传食材名称数组。省略 `selected` 时导入范围内的全部缺少配料。导入额外返回 `importResult`，包含 `added`、`owned`、`listed` 和 `dishes` 数量。
 
 连接真实后端时，将 `.env.example` 复制为 `.env.local`，设置：
 
