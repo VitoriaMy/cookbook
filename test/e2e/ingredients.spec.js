@@ -63,6 +63,8 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
   await page.screenshot({ path: 'test-results/shopping-phone.png' });
   await page.setViewportSize({ width: 568, height: 320 });
   const list = page.getByRole('region', { name: '买菜清单明细' });
+  expect((await list.boundingBox()).y).toBeGreaterThan((await preview.boundingBox()).y);
+  await page.setViewportSize({ width: 844, height: 390 });
   await expect
     .poll(async () => (await list.boundingBox()).x)
     .toBeGreaterThan((await preview.boundingBox()).x + (await preview.boundingBox()).width);

@@ -148,7 +148,7 @@
   block-size: 42px;
 }
 
-@media (orientation: landscape) and (max-height: 500px) {
+@container app (min-width: 480px) and (max-height: 500px) {
   [data-theme='starfolk'] .brand-logo {
     inline-size: 34px;
     block-size: 36px;

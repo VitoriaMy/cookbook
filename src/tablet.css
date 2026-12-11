@@ -1,5 +1,4 @@
-@media (min-width: 640px) and (orientation: portrait),
-  (min-width: 960px) and (min-height: 600px) and (orientation: landscape) {
+@container app (min-width: 640px) and (height > 500px) {
   .order-controls {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -33,9 +32,13 @@
   .list-heading h1 {
     font-size: 17px;
   }
+  .calendar-day,
+  .calendar-blank {
+    min-height: 52px;
+  }
 }
 
-@media (min-width: 640px) and (orientation: portrait) {
+@container app (640px <= width < 960px) {
   .menu-content {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -72,19 +75,12 @@
     display: none;
   }
   .dish-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 24px;
     padding-inline: 22px;
   }
-  .dish-list > :is(.list-heading, .list-end, .base-empty) {
-    grid-column: 1 / -1;
-  }
-  .meal-cards,
-  .month-content,
-  .ingredient-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
+}
+
+@container meal (min-width: 440px) {
   .meal-dish {
     grid-template-columns: 56px minmax(0, 1fr) minmax(88px, auto) 36px;
     gap: 12px;
@@ -102,17 +98,9 @@
     grid-column: 4;
     justify-self: end;
   }
-  .month-content {
-    display: grid;
-    gap: 16px;
-  }
-  .selected-day {
-    margin-top: 0;
-  }
-  .calendar-day,
-  .calendar-blank {
-    min-height: 52px;
-  }
+}
+
+@container app (640px <= width < 800px) {
   .ingredient-custom {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: end;
@@ -130,13 +118,10 @@
   }
 }
 
-@media (min-width: 960px) and (min-height: 600px) and (orientation: landscape) {
-  .phone-shell {
-    max-width: 1320px;
-  }
+@container app (min-width: 960px) {
   .order-page {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(256px, 27vw, 320px);
+    grid-template-columns: minmax(0, 1fr) clamp(256px, 27%, 320px);
     grid-template-rows: minmax(0, 1fr);
   }
   .order-page > .pocket-bar {
@@ -150,7 +135,6 @@
     font-size: 14px;
   }
   .dish-list {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
     gap: 0 16px;
     padding-inline: 17px;
   }
@@ -219,6 +203,9 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+}
+
+@container app (min-width: 800px) {
   .today-page .day-actions {
     display: flex;
     align-items: center;
@@ -238,13 +225,9 @@
   .month-summary {
     padding-block: 15px;
   }
-  .month-content {
-    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
-  }
-  .calendar-day,
-  .calendar-blank {
-    min-height: 52px;
-  }
+}
+
+@container app (min-width: 800px) and (min-height: 600px) {
   .ingredients-page {
     display: flex;
     flex-direction: column;

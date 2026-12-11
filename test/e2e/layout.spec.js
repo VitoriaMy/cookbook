@@ -159,14 +159,15 @@ for (const viewport of [
   { width: 1024, height: 768 },
   { width: 1366, height: 1024 },
 ]) {
-  const landscape = viewport.width > viewport.height;
+  const sidePocket = viewport.width >= 960;
+  const split = viewport.width >= 800;
   const size = `${viewport.width}x${viewport.height}`;
-  test(`平板 ${size} ${landscape ? '横屏分栏' : '竖屏纵排'}布局`, async ({ page }) => {
+  test(`平板 ${size} 根据可用宽度安排分栏`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('./');
     await expect(page.locator('.menu-dish')).toHaveCount(8);
     const shell = await page.locator('.phone-shell').boundingBox();
-    expect(shell.width).toBe(Math.min(viewport.width, landscape ? 1320 : 1180));
+    expect(shell.width).toBe(Math.min(viewport.width, 1320));
     const first = await page.locator('.menu-dish').nth(0).boundingBox();
     const second = await page.locator('.menu-dish').nth(1).boundingBox();
     expect(Math.abs(first.y - second.y)).toBeLessThan(1);
@@ -174,7 +175,7 @@ for (const viewport of [
     await expectFitsWidth(page.locator('.menu-dish, .dish-list, .order-controls'));
     const pocket = page.getByRole('complementary', { name: '当前餐袋' });
     const categories = page.getByRole('navigation', { name: '菜品大类' });
-    if (landscape) {
+    if (sidePocket) {
       await expect(pocket).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.pocket-bar')).toBeHidden();
       const menu = page.getByRole('region', { name: '菜品列表' });
@@ -207,13 +208,11 @@ for (const viewport of [
     await expect(page.locator('.meal-dish')).toHaveCount(15);
     const breakfast = await page.locator('.meal-card.breakfast').boundingBox();
     const lunch = await page.locator('.meal-card.lunch').boundingBox();
-    if (landscape) {
-      expect(breakfast.y).toBe(lunch.y);
-      expect(lunch.x).toBeGreaterThan(breakfast.x + breakfast.width);
-    } else {
-      expect(breakfast.x).toBe(lunch.x);
-      expect(lunch.y).toBeGreaterThan(breakfast.y + breakfast.height);
-    }
+    const dinner = await page.locator('.meal-card.dinner').boundingBox();
+    expect(breakfast.y).toBe(lunch.y);
+    expect(lunch.x).toBeGreaterThan(breakfast.x + breakfast.width);
+    if (sidePocket) expect(dinner.y).toBe(breakfast.y);
+    else expect(dinner.y).toBeGreaterThan(breakfast.y + breakfast.height);
     await expectFitsWidth(
       page.locator('.meal-card, .meal-card-heading, .meal-dish, .meal-total, .day-summary'),
     );
@@ -222,7 +221,7 @@ for (const viewport of [
     await expect(page.locator('.calendar-card')).toBeVisible();
     const calendar = await page.locator('.calendar-card').boundingBox();
     const selected = await page.locator('.selected-day').boundingBox();
-    if (landscape) expect(selected.x).toBeGreaterThan(calendar.x + calendar.width);
+    if (split) expect(selected.x).toBeGreaterThan(calendar.x + calendar.width);
     else expect(selected.y).toBeGreaterThan(calendar.y + calendar.height);
     await page.screenshot({ path: `test-results/layout-tablet-${size}-month.png` });
     await expect(page.locator('.month-note')).toHaveCount(1);
@@ -235,7 +234,7 @@ for (const viewport of [
     await expect(preview.getByRole('article')).toHaveCount(15);
     const previewBox = await preview.boundingBox();
     const listBox = await list.boundingBox();
-    if (landscape) {
+    if (split) {
       expect(listBox.x).toBeGreaterThan(previewBox.x + previewBox.width);
       await preview.evaluate((element) => element.scrollTo(0, element.scrollHeight));
       expect(await preview.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
@@ -248,8 +247,47 @@ for (const viewport of [
     await page.getByLabel('手动添加待买食材').fill('鲜牛奶');
     await page.getByRole('button', { name: '添加', exact: true }).click();
     const addedItem = list.getByRole('checkbox', { name: '鲜牛奶' });
-    if (!landscape) await addedItem.scrollIntoViewIfNeeded();
+    if (!split) await addedItem.scrollIntoViewIfNeeded();
     await expect(addedItem).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: `test-results/layout-tablet-${size}-shopping.png` });
   });
 }
+
+test('保持横向视窗时，窗口和嵌入可视区变窄也会重新排版', async ({ page }) => {
+  await page.setViewportSize({ width: 1120, height: 700 });
+  await page.goto('./');
+  const shell = page.locator('.phone-shell');
+  const pocket = page.getByRole('complementary', { name: '当前餐袋' });
+  await expect(pocket).toBeVisible();
+  await page.locator('.meal-tabs').getByRole('button', { name: /早餐/ }).click();
+  const menu = page.getByRole('region', { name: '菜品列表' });
+  await menu.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
+  await expect(pocket.locator('.order-pocket-total')).toContainText('¥28');
+  await page.screenshot({ path: 'test-results/responsive-order-wide.png' });
+
+  await page.setViewportSize({ width: 860, height: 700 });
+  await expect(pocket).toBeHidden();
+  await expect(page.locator('.pocket-summary')).toContainText('早餐 · 1道菜 1份');
+  const dishes = menu.locator('.menu-dish');
+  expect((await dishes.nth(1).boundingBox()).y).toBe((await dishes.first().boundingBox()).y);
+  expect(await page.evaluate(() => matchMedia('(orientation: landscape)').matches)).toBe(true);
+  await page.screenshot({ path: 'test-results/responsive-order-narrower.png' });
+
+  await page.evaluate(() => {
+    Object.defineProperty(window.visualViewport, 'width', { value: 540, configurable: true });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await expect(shell).toHaveCSS('width', '540px');
+  expect(await page.evaluate(() => innerWidth)).toBe(860);
+  const first = await dishes.first().boundingBox();
+  const second = await dishes.nth(1).boundingBox();
+  expect(second.x).toBe(first.x);
+  expect(second.y).toBeGreaterThan(first.y);
+  await menu.getByRole('button', { name: '查看香煎鸡腿饭的配料' }).click();
+  const sheet = page.getByRole('dialog', { name: '香煎鸡腿饭' });
+  await expect(sheet).toBeVisible();
+  const bounds = await sheet.boundingBox();
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(540);
+  await sheet.getByRole('button', { name: '关闭弹窗' }).click();
+  await expect(page.locator('.pocket-summary')).toContainText('早餐 · 1道菜 1份');
+});
