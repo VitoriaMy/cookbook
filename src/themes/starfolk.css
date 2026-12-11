@@ -105,14 +105,34 @@
   border-radius: 5px;
 }
 
+[data-theme='starfolk'] .app-tabbar .van-tabbar-item {
+  padding-block-end: 0;
+  color: var(--van-tabbar-item-text-color);
+  font-weight: 400;
+}
+
+[data-theme='starfolk'] .app-tabbar .van-tabbar-item__icon {
+  height: 44px;
+}
+
 [data-theme='starfolk'] .app-tabbar .theme-icon-art {
-  inline-size: 38px;
-  block-size: 30px;
+  inline-size: 40px;
+  block-size: 32px;
 }
 
 [data-theme='starfolk'] .app-tabbar .van-tabbar-item--active .van-tabbar-item__icon {
-  background: var(--hero);
-  border-color: var(--accent);
+  background: transparent;
+  border-color: transparent;
+  animation: none;
+}
+
+[data-theme='starfolk'] .app-tabbar .van-tabbar-item--active::after {
+  content: none;
+}
+
+[data-theme='starfolk'] .app-tabbar .van-tabbar-item--active .theme-icon-art {
+  inline-size: 49px;
+  block-size: 42px;
 }
 
 [data-theme='starfolk'] .day-summary {

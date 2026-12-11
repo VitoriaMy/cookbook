@@ -1,5 +1,6 @@
 export const THEME_STORAGE_KEY = 'sancan-theme-v1';
 export const DEFAULT_THEME = 'forest';
+const starfolkMascot = 'assets/themes/starfolk-original/brand-boba.webp';
 
 // Semantic tokens are shared by page layouts, Vant wrappers and theme previews.
 export const THEMES = [
@@ -137,12 +138,14 @@ export const THEMES = [
     name: '星星人',
     description: '柠檬奶油、焦糖格纹与手绘星星',
     scheme: 'light',
-    artwork: 'assets/themes/starfolk-original/brand-boba.webp',
+    artwork: starfolkMascot,
     icons: {
-      brand: 'assets/themes/starfolk-original/brand-boba.webp',
+      brand: starfolkMascot,
       themePicker: 'assets/themes/starfolk-original/theme.webp',
-      orderNav: 'assets/themes/starfolk-original/order.webp',
-      recipeNav: 'assets/themes/starfolk-original/today.webp',
+      activeNav: starfolkMascot,
+      orderNav: 'assets/themes/starfolk-original/nav-order-idle.webp',
+      recipeNav: 'assets/themes/starfolk-original/nav-recipes-idle.webp',
+      ingredientsNav: 'assets/themes/starfolk-original/nav-ingredients-idle.webp',
       breakfast: 'assets/themes/starfolk-original/breakfast.webp',
       lunch: 'assets/themes/starfolk-original/lunch.webp',
       dinner: 'assets/themes/starfolk-original/dinner.webp',

@@ -38,18 +38,33 @@ for (const item of THEMES) {
       const menuHeading = page.getByRole('heading', { name: '好味菜单', level: 1 });
       await expect(menuHeading).toBeInViewport();
       const navIcons = page.getByRole('tablist').locator('img');
-      await expect(navIcons).toHaveCount(2);
+      await expect(navIcons).toHaveCount(3);
+      await expect(navIcons.nth(0)).toHaveAttribute('src', /brand-boba\.webp$/);
+      await expect(navIcons.nth(1)).toHaveAttribute('src', /nav-recipes-idle\.webp$/);
+      await expect(navIcons.nth(2)).toHaveAttribute('src', /nav-ingredients-idle\.webp$/);
       const orderImages = page.locator('.theme-icon-art > img');
       await expect
         .poll(() => orderImages.evaluateAll((icons) => icons.every((img) => img.naturalWidth > 0)))
         .toBe(true);
-      const orderIcons = await orderImages.evaluateAll((icons) => icons.map((icon) => icon.src));
+      const orderIcons = await page
+        .locator('main .theme-icon-art > img')
+        .evaluateAll((icons) => icons.map((icon) => icon.src));
       expect(new Set(orderIcons).size).toBe(orderIcons.length);
       await expect(page.locator('.theme-icon-art svg')).toHaveCount(0);
-      const selectedIcon = page
-        .getByRole('tab', { name: '点菜', selected: true })
-        .locator('.van-tabbar-item__icon');
-      await expect(selectedIcon).toHaveCSS('background-color', rgb(palette.hero));
+      const selectedTab = page.getByRole('tab', { name: '点菜', selected: true });
+      const selectedIcon = selectedTab.locator('.van-tabbar-item__icon');
+      const inactiveIcon = page.getByRole('tab', { name: '菜谱', selected: false });
+      const activeSize = await selectedIcon.locator('img').boundingBox();
+      const idleSize = await inactiveIcon.locator('img').boundingBox();
+      expect(activeSize.height).toBeGreaterThan(idleSize.height);
+      await expect(selectedIcon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(selectedIcon).toHaveCSS('animation-name', 'none');
+      expect(await selectedTab.evaluate((tab) => getComputedStyle(tab, '::after').content)).toBe(
+        'none',
+      );
+      expect(await selectedTab.evaluate((tab) => getComputedStyle(tab).color)).toBe(
+        await inactiveIcon.evaluate((tab) => getComputedStyle(tab).color),
+      );
       await expect(navIcons.first()).toHaveCSS('object-fit', 'contain');
       await expect(
         page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).locator('svg'),
@@ -89,14 +104,18 @@ for (const item of THEMES) {
       const selectedIcon = page
         .getByRole('tab', { name: '菜谱', exact: true, selected: true })
         .locator('.van-tabbar-item__icon');
-      await expect(selectedIcon).toHaveCSS('background-color', rgb(palette.hero));
-      await expect(
-        page.getByRole('tab', { name: '点菜', selected: false }).locator('.van-tabbar-item__icon'),
-      ).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(selectedIcon.locator('img')).toHaveAttribute('src', /brand-boba\.webp$/);
+      const idleOrder = page.getByRole('tab', { name: '点菜', selected: false }).locator('img');
+      await expect(idleOrder).toHaveAttribute('src', /nav-order-idle\.webp$/);
+      await expect.poll(() => idleOrder.evaluate((icon) => icon.naturalWidth)).toBeGreaterThan(0);
       await selectedIcon.locator('img').dispatchEvent('error');
       await expect(selectedIcon.locator('img')).toHaveCount(0);
       await expect(selectedIcon.locator('svg')).toBeVisible();
-      await expect(selectedIcon).toHaveCSS('background-color', rgb(palette.hero));
+      await expect(selectedIcon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await page.getByRole('tab', { name: '食材', exact: true }).click();
+      await expect(
+        page.getByRole('tab', { name: '食材', selected: true }).locator('img'),
+      ).toHaveAttribute('src', /brand-boba\.webp$/);
       await page.getByRole('button', { name: '切换页面主题' }).click();
       await dialog.getByRole('button', { name: '松间绿', exact: true }).click();
       await dialog.getByRole('button', { name: '完成', exact: true }).click();
