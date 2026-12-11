@@ -118,7 +118,7 @@
 }
 
 /* The viewport selects landscape; the shell must still be wide enough to fit the rail. */
-@media (orientation: landscape) and (min-aspect-ratio: 6/5) {
+@media (orientation: landscape) and (min-width: 60rem) and (min-aspect-ratio: 6/5) {
   @container app (min-width: max(60rem, 120dvh)) {
     .order-page {
       display: grid;

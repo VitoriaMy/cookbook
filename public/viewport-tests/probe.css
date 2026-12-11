@@ -64,6 +64,11 @@ body {
     font-size: clamp(100%, calc(94% + 0.18vw), 106.25%);
   }
 }
+@media (orientation: landscape) and (max-width: 64rem) and (max-height: 31.25rem) {
+  .twinkle-probe {
+    font-size: clamp(87.5%, calc(80% + 0.45vh), 93.75%);
+  }
+}
 
 .probe-content {
   flex: 1;

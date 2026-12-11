@@ -78,6 +78,7 @@ function measure() {
   const panelLayout = columns === '2' ? '双列' : '单列';
   const layoutSize = size(root.clientWidth, root.clientHeight);
   const frameSize = size(shell.clientWidth, shell.clientHeight);
+  const rem = rounded(parseFloat(getComputedStyle(root).fontSize));
   const visualSize = size(viewport?.width ?? window.innerWidth, viewportHeight);
   const scale = viewport ? String(Math.round(viewport.scale * 100) / 100) : '不可用';
   const browserOrientation = screen.orientation?.type ?? window.orientation ?? '不可用';
@@ -92,6 +93,7 @@ function measure() {
     `布局视口  ${layoutSize} px · ${orientation}`,
     `可视视口  ${visualSize} px · 缩放 ${scale}`,
     `测试页面  ${frameSize} px · ${panelLayout}`,
+    `根字号    1 rem = ${rem} px`,
     `底栏      ${footerStatus} · ${footerPosition}`,
     `横向溢出  ${overflow} px`,
     `浏览器方向值  ${browserOrientation}`,
@@ -100,7 +102,7 @@ function measure() {
 
   const snapshot =
     `${orientation} · 布局 ${layoutSize} · 可视 ${visualSize}\n` +
-    `页面 ${frameSize} · ${panelLayout} · 底栏${footerStatus} · 横溢 ${overflow} px`;
+    `页面 ${frameSize} · ${panelLayout} · 1 rem = ${rem} px · 底栏${footerStatus} · 横溢 ${overflow} px`;
   if (snapshots.at(-1) !== snapshot) {
     snapshots.push(snapshot);
     if (snapshots.length > 5) snapshots.shift();

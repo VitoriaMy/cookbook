@@ -42,9 +42,8 @@
   --van-danger-color: var(--danger);
   --van-button-primary-background: var(--accent);
   --van-button-primary-border-color: var(--accent);
-  --van-button-border-radius: 12px;
-  --van-button-normal-font-size: 15px;
-  --van-font-size-md: 0.9375rem;
+  --van-button-border-radius: 0.75rem;
+  --van-button-normal-font-size: 0.9375rem;
   --van-tabbar-height: 4.25rem;
   --van-tabbar-item-active-color: var(--accent);
   --van-tabbar-item-text-color: var(--muted);
@@ -77,6 +76,53 @@
   --van-dialog-confirm-button-color: var(--accent);
   --van-popup-background: var(--surface);
 }
+/* Keep shared Vant controls in the same scale as the app's components. */
+:root {
+  --van-padding-base: 0.25rem;
+  --van-padding-xs: 0.5rem;
+  --van-padding-sm: 0.75rem;
+  --van-padding-md: 1rem;
+  --van-padding-lg: 1.5rem;
+  --van-padding-xl: 2rem;
+  --van-font-size-xs: 0.625rem;
+  --van-font-size-sm: 0.75rem;
+  --van-font-size-md: 0.9375rem;
+  --van-font-size-lg: 1rem;
+  --van-line-height-xs: 0.875rem;
+  --van-line-height-sm: 1.125rem;
+  --van-line-height-md: 1.25rem;
+  --van-line-height-lg: 1.375rem;
+  --van-radius-sm: 0.125rem;
+  --van-radius-md: 0.25rem;
+  --van-radius-lg: 0.5rem;
+  --van-cell-line-height: 1.5rem;
+  --van-cell-vertical-padding: 0.625rem;
+  --van-cell-icon-size: 1rem;
+  --van-field-icon-size: 1.125rem;
+  --van-field-clear-icon-size: 1.125rem;
+  --van-field-text-area-min-height: 3.75rem;
+  --van-search-input-height: 2.125rem;
+  --van-popup-round-radius: 1rem;
+  --van-popup-close-icon-size: 1.375rem;
+  --van-popup-close-icon-margin: 1rem;
+  --van-calendar-header-title-height: 2.75rem;
+  --van-calendar-header-action-width: 1.75rem;
+  --van-calendar-weekdays-height: 1.875rem;
+  --van-calendar-month-mark-font-size: 10rem;
+  --van-calendar-day-height: 4rem;
+  --van-calendar-day-margin-bottom: 0.25rem;
+  --van-calendar-selected-day-size: 3.375rem;
+  --van-calendar-confirm-button-height: 2.25rem;
+  --van-dialog-width: 20rem;
+  --van-dialog-radius: 1rem;
+  --van-dialog-header-line-height: 1.5rem;
+  --van-dialog-header-padding-top: 1.625rem;
+  --van-dialog-button-height: 3rem;
+  --van-toast-icon-size: 2.25rem;
+  --van-toast-text-min-width: 6rem;
+  --van-toast-default-width: 5.5rem;
+  --van-toast-default-min-height: 5.5rem;
+}
 * {
   box-sizing: border-box;
 }
@@ -92,6 +138,9 @@ body {
   height: 100%;
   overscroll-behavior-x: none;
 }
+html {
+  font-size: 100%;
+}
 /* A definite viewport-sized grid gives the shell one shrinkable track in each axis. */
 #app {
   display: grid;
@@ -101,8 +150,17 @@ body {
   max-width: 100dvw;
 }
 @media (orientation: portrait) and (min-width: 48rem) {
-  :root {
+  html {
     font-size: clamp(100%, calc(94% + 0.18vw), 106.25%);
+  }
+}
+@media (orientation: landscape) and (max-width: 64rem) and (max-height: 31.25rem) {
+  html {
+    font-size: clamp(87.5%, calc(80% + 0.45vh), 93.75%);
+  }
+  .detail-image {
+    max-height: 40vh;
+    max-height: 40dvh;
   }
 }
 body {
@@ -222,7 +280,7 @@ strong {
   flex-direction: column;
   background: var(--paper);
   overflow: hidden;
-  box-shadow: 0 0 70px #31402d0c;
+  box-shadow: 0 0 4.375rem #31402d0c;
 }
 .app-header {
   flex-shrink: 0;
@@ -252,14 +310,14 @@ strong {
 .theme-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 0.75rem;
 }
 .theme-option {
   min-width: 0;
-  padding: 10px;
+  padding: 0.625rem;
   text-align: left;
   border: 2px solid var(--line);
-  border-radius: 14px;
+  border-radius: 0.875rem;
   background: var(--surface);
 }
 .theme-option.selected {
@@ -269,57 +327,57 @@ strong {
 .theme-preview {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  height: 96px;
-  border-radius: 8px;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  height: 6rem;
+  border-radius: 0.5rem;
   background: var(--preview-paper);
   border: 1px solid var(--preview-line);
 }
 .theme-preview-header {
   width: 50%;
-  height: 7px;
-  border-radius: 4px;
+  height: 0.4375rem;
+  border-radius: 0.25rem;
   background: var(--preview-accent);
 }
 .theme-preview-card {
   display: flex;
-  gap: 5px;
+  gap: 0.3125rem;
   flex: 1;
-  padding: 6px;
+  padding: 0.375rem;
   background: var(--preview-surface);
-  border-radius: 4px;
+  border-radius: 0.25rem;
 }
 .theme-preview-card i {
   flex: 1;
-  border-radius: 3px;
+  border-radius: 0.1875rem;
   background: var(--preview-soft);
 }
 .theme-preview-bar {
-  height: 8px;
+  height: 0.5rem;
   width: 32%;
   align-self: end;
-  border-radius: 4px;
+  border-radius: 0.25rem;
   background: var(--preview-accent);
 }
 .theme-option-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
-  margin: 10px 0 5px;
+  gap: 0.375rem;
+  margin: 0.625rem 0 0.3125rem;
   color: var(--accent-strong);
 }
 .theme-option small {
   display: block;
   color: var(--muted);
   line-height: 1.6;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .theme-status {
-  margin-top: 16px;
+  margin-top: 1rem;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .brand-wordmark {
   color: var(--accent-strong);
@@ -339,33 +397,33 @@ strong {
   white-space: nowrap;
 }
 .price small {
-  font-size: 13px;
-  margin-right: 2px;
+  font-size: 0.8125rem;
+  margin-right: 0.125rem;
   font-weight: 500;
 }
 .unit {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 400;
   color: var(--muted);
 }
 .base-button {
   font-weight: 500;
-  height: 43px;
-  padding: 0 18px;
+  height: 2.6875rem;
+  padding: 0 1.125rem;
   flex-shrink: 0;
 }
 .base-button .van-button__text {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
+  gap: 0.375rem;
   min-width: 0;
 }
 .base-button.van-button--small {
-  height: 31px;
-  padding: 0 12px;
-  font-size: 12px;
-  border-radius: 8px;
+  height: 1.9375rem;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
+  border-radius: 0.5rem;
 }
 .base-button.button-secondary {
   color: var(--accent);
@@ -377,7 +435,7 @@ strong {
   color: var(--accent);
   background: transparent;
   border: 0;
-  padding: 0 6px;
+  padding: 0 0.375rem;
 }
 .base-button.button-danger {
   background: var(--danger-soft);
@@ -385,8 +443,8 @@ strong {
   color: var(--danger);
 }
 .base-button.icon-button {
-  width: 36px;
-  height: 36px;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
   border-radius: 50%;
 }
@@ -446,10 +504,10 @@ strong {
     transform: scale(0.92);
   }
   48% {
-    transform: translateY(-3px) scale(1.05);
+    transform: translateY(-0.1875rem) scale(1.05);
   }
   76% {
-    transform: translateY(1px) scale(0.98);
+    transform: translateY(0.0625rem) scale(0.98);
   }
   to {
     transform: none;
@@ -459,11 +517,11 @@ strong {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1rem;
   align-items: center;
   justify-content: center;
   color: var(--muted);
-  padding: 30px 20px 120px;
+  padding: 1.875rem 1.25rem 7.5rem;
 }
 .spin {
   animation: spin 1.4s linear infinite;
@@ -475,15 +533,15 @@ strong {
 }
 .startup-error {
   margin: 20vh auto;
-  max-width: 360px;
-  padding: 32px;
+  max-width: 22.5rem;
+  padding: 2rem;
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: 1.25rem;
   text-align: center;
 }
 .startup-error button {
   display: block;
-  margin: 22px auto 0;
+  margin: 1.375rem auto 0;
   color: var(--accent);
   font-weight: 600;
 }
@@ -691,7 +749,7 @@ strong {
   overflow-wrap: anywhere;
   font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.03125rem;
 }
 .list-heading > span {
   flex-shrink: 0;
@@ -767,7 +825,7 @@ strong {
   background: var(--breakfast-soft);
   color: var(--breakfast);
   border-radius: 0.1875rem;
-  padding: 1px 0.3125rem;
+  padding: 0.0625rem 0.3125rem;
   align-self: flex-start;
   margin-top: 0.3125rem;
 }
@@ -808,8 +866,8 @@ strong {
   background: var(--surface);
 }
 .list-end {
-  padding: 20px 0 25px;
-  font-size: 10px;
+  padding: 1.25rem 0 1.5625rem;
+  font-size: 0.625rem;
   color: var(--muted);
   text-align: center;
 }
@@ -938,7 +996,7 @@ strong {
   scrollbar-width: thin;
 }
 .page-intro {
-  padding: 0.4375rem 1px 1.3125rem;
+  padding: 0.4375rem 0.0625rem 1.3125rem;
 }
 .page-title-row {
   display: flex;
@@ -950,7 +1008,7 @@ strong {
 .page-title-row h1 {
   font-size: 1.6875rem;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 0.0625rem;
 }
 .intro-icon {
   width: 2.6875rem;
@@ -1035,7 +1093,7 @@ strong {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0 1px 0.75rem;
+  padding: 0 0.0625rem 0.75rem;
 }
 .meal-icon {
   display: flex;
@@ -1219,7 +1277,7 @@ strong {
   align-items: center;
   flex-direction: column;
   border-radius: 0.625rem;
-  padding: 0.5rem 1px 0.3125rem;
+  padding: 0.5rem 0.0625rem 0.3125rem;
   gap: 0.1875rem;
 }
 .calendar-day > strong {
@@ -1499,102 +1557,102 @@ strong {
 }
 .base-empty {
   text-align: center;
-  padding: 38px 15px;
+  padding: 2.375rem 0.9375rem;
 }
 .base-empty.compact {
-  padding: 26px 7px;
+  padding: 1.625rem 0.4375rem;
 }
 .empty-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 67px;
-  width: 67px;
+  height: 4.1875rem;
+  width: 4.1875rem;
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--muted);
-  margin-bottom: 15px;
+  margin-bottom: 0.9375rem;
 }
 .base-empty h3 {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--muted);
   line-height: 1.7;
 }
 .base-empty p {
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.8;
-  margin-top: 7px;
+  margin-top: 0.4375rem;
   color: var(--muted);
 }
 .base-empty > .base-button {
-  margin-top: 19px;
+  margin-top: 1.1875rem;
 }
 .meal-picker {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 5px 0 15px;
+  gap: 0.75rem;
+  padding: 0.3125rem 0 0.9375rem;
 }
 .meal-picker > button {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 0.9375rem;
   text-align: left;
   background: var(--soft);
-  border-radius: 13px;
-  padding: 16px;
+  border-radius: 0.8125rem;
+  padding: 1rem;
 }
 .meal-picker > button > span:nth-child(2) {
   flex: 1;
 }
 .meal-picker strong {
   display: block;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .meal-picker small {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
-  margin-top: 6px;
+  margin-top: 0.375rem;
 }
 .meal-picker > button > svg {
   color: var(--muted);
 }
 .detail-image {
-  height: 220px;
-  border-radius: 14px;
+  height: 13.75rem;
+  border-radius: 0.875rem;
 }
 .detail-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 19px;
+  margin-top: 1.1875rem;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0.75rem;
 }
 .detail-meta .price {
-  font-size: 26px;
+  font-size: 1.625rem;
 }
 .category-tag {
   background: var(--accent-soft);
-  padding: 5px 10px;
-  border-radius: 6px;
-  font-size: 12px;
+  padding: 0.3125rem 0.625rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .dish-description {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.9;
   color: var(--muted);
-  margin-top: 14px;
+  margin-top: 0.875rem;
 }
 .ingredients-title {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 24px;
-  font-size: 16px;
+  gap: 0.4375rem;
+  margin-top: 1.5rem;
+  font-size: 1rem;
   font-weight: 500;
 }
 .ingredients-title svg {
@@ -1603,15 +1661,15 @@ strong {
 .ingredient-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 14px;
-  padding-bottom: 10px;
+  gap: 0.5625rem;
+  margin-top: 0.875rem;
+  padding-bottom: 0.625rem;
 }
 .ingredient-tags span {
   background: var(--soft);
-  padding: 8px 12px;
-  border-radius: 7px;
-  font-size: 13px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.4375rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -1619,18 +1677,18 @@ strong {
 .detail-actions,
 .editor-actions {
   display: flex;
-  gap: 10px;
+  gap: 0.625rem;
 }
 .dish-form {
   display: flex;
   flex-direction: column;
-  gap: 17px;
-  padding-bottom: 8px;
+  gap: 1.0625rem;
+  padding-bottom: 0.5rem;
 }
 .base-field > label {
   display: block;
-  margin-bottom: 9px;
-  font-size: 14px;
+  margin-bottom: 0.5625rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .required {
@@ -1638,36 +1696,36 @@ strong {
 }
 .base-field .van-field {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 0.625rem;
   background: var(--soft);
-  padding: 11px 13px;
+  padding: 0.6875rem 0.8125rem;
 }
 .base-field .van-cell::after {
   display: none;
 }
 .base-field .van-field__control {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .base-field .van-field__control::placeholder {
   color: var(--muted);
 }
 .base-field > small {
   display: block;
-  margin-top: 8px;
+  margin-top: 0.5rem;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .image-upload {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 0 0 6px;
+  gap: 1rem;
+  padding: 0 0 0.375rem;
 }
 .upload-preview {
-  height: 82px;
-  width: 82px;
+  height: 5.125rem;
+  width: 5.125rem;
   border: 1px dashed var(--line);
-  border-radius: 12px;
+  border-radius: 0.75rem;
   flex-shrink: 0;
   overflow: hidden;
   background: var(--soft);
@@ -1677,20 +1735,20 @@ strong {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.5rem;
   color: var(--muted);
 }
 .upload-preview small {
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .image-upload > div > strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 .image-upload p {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--muted);
-  margin-top: 8px;
+  margin-top: 0.5rem;
 }
 .image-upload .button-text {
   padding: 0;
@@ -1698,15 +1756,15 @@ strong {
 .category-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: -8px;
+  gap: 0.375rem;
+  margin-top: -0.5rem;
 }
 .category-options button {
-  padding: 6px 10px;
+  padding: 0.375rem 0.625rem;
   background: var(--accent-soft);
   color: var(--muted);
-  font-size: 11px;
-  border-radius: 6px;
+  font-size: 0.6875rem;
+  border-radius: 0.375rem;
 }
 .category-options button.selected {
   background: var(--accent);
