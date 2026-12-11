@@ -528,6 +528,11 @@ strong {
   font-size: 13px;
 }
 .manage-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
   font-size: 12px;
   color: var(--accent);
   background: var(--accent-soft);
@@ -1361,6 +1366,40 @@ strong {
   padding: 14px 22px 18px;
   border-top: 1px solid var(--line);
   background: var(--surface);
+}
+.category-form {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+.category-form .base-field {
+  flex: 1;
+  min-width: 0;
+}
+.managed-categories {
+  margin-top: 14px;
+}
+.managed-categories > li {
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
+}
+.managed-category-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.managed-category-name {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.managed-category-name > small {
+  color: var(--muted);
+}
+.managed-category-actions {
+  display: flex;
+  gap: 3px;
 }
 .van-dialog {
   max-width: calc(100% - 48px);

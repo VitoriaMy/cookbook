@@ -19,6 +19,7 @@ import QuantityControl from '../components/QuantityControl.vue';
 import MealPicker from '../components/MealPicker.vue';
 import DishDetail from '../components/DishDetail.vue';
 import DishEditor from '../components/DishEditor.vue';
+import CategoryManager from '../components/CategoryManager.vue';
 
 const menu = useMenuStore();
 const planner = usePlannerStore();
@@ -29,6 +30,7 @@ const mealPicker = ref(false);
 const pocket = ref(false);
 const detail = ref(false);
 const editor = ref(false);
+const categoryManager = ref(false);
 const detailDish = ref(null);
 const editDish = ref(null);
 const pendingDish = ref(null);
@@ -71,7 +73,7 @@ const filtered = computed(() => {
   const keyword = ui.search.trim().toLowerCase();
   return menu.dishes.filter(
     (dish) =>
-      (ui.category === '全部' || dish.category === ui.category) &&
+      (ui.category === null || dish.category === ui.category) &&
       (!keyword ||
         [dish.name, ...dish.ingredients].some((text) => text.toLowerCase().includes(keyword))),
   );
@@ -188,24 +190,29 @@ function savedDish() {
           </BaseButton>
         </div>
       </div>
-      <div v-if="ui.managing" class="manage-hint">点击菜品旁的编辑按钮，可修改或删除菜单菜品。</div>
+      <div v-if="ui.managing" class="manage-hint">
+        <span>点击菜品旁的编辑按钮修改菜品。</span>
+        <BaseButton variant="secondary" size="small" @click="categoryManager = true">
+          管理分类
+        </BaseButton>
+      </div>
       <div ref="menuContent" class="menu-content">
         <nav class="category-sidebar" aria-label="菜品大类">
           <button
-            v-for="category in ['全部', ...menu.categories]"
-            :key="category"
+            v-for="category in [null, ...menu.categories]"
+            :key="category === null ? 0 : category"
             :class="{ active: ui.category === category }"
             :aria-pressed="ui.category === category"
             @click="ui.category = category"
           >
-            <AppIcon theme-role="category" v-if="category === '全部'" name="utensils" :size="17" />
-            {{ category === '全部' ? '全部菜品' : category }}
+            <AppIcon theme-role="category" v-if="category === null" name="utensils" :size="17" />
+            {{ category ?? '全部菜品' }}
             <span v-if="ui.category === category" class="category-indicator"></span>
           </button>
         </nav>
         <section class="dish-list" aria-label="菜品列表">
           <div class="list-heading">
-            <h1>{{ ui.category === '全部' ? '好味菜单' : ui.category }}</h1>
+            <h1>{{ ui.category ?? '好味菜单' }}</h1>
             <span>{{ filtered.length }} 道菜</span>
           </div>
           <article v-for="dish in filtered" :key="dish.id" class="menu-dish">
@@ -320,6 +327,7 @@ function savedDish() {
       @saved="savedDish"
       @deleted="ui.resetMenuFilter()"
     />
+    <CategoryManager v-model="categoryManager" />
     <BaseSheet
       v-model="pocket"
       :title="(activeMeal?.name || '') + '餐袋'"

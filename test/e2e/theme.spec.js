@@ -37,6 +37,13 @@ for (const item of THEMES) {
     if (item.artwork) {
       const menuHeading = page.getByRole('heading', { name: '好味菜单', level: 1 });
       await expect(menuHeading).toBeInViewport();
+      await expect(menuHeading).toHaveCSS('font-family', /ZCOOL KuaiLe/);
+      expect(
+        await menuHeading.evaluate(async (heading) => {
+          const fonts = await document.fonts.load('16px "ZCOOL KuaiLe"', heading.textContent);
+          return fonts.some((font) => font.status === 'loaded');
+        }),
+      ).toBe(true);
       const navIcons = page.getByRole('tablist').locator('img');
       await expect(navIcons).toHaveCount(3);
       await expect(navIcons.nth(0)).toHaveAttribute('src', /brand-boba\.webp$/);
@@ -125,6 +132,7 @@ for (const item of THEMES) {
       await dialog.getByRole('button', { name: '完成', exact: true }).click();
       await expect(page.getByRole('tablist').locator('svg')).toHaveCount(3);
       await expect(page.getByRole('tablist').locator('img')).toHaveCount(0);
+      await expect(page.locator('body')).not.toHaveCSS('font-family', /ZCOOL KuaiLe/);
     }
   });
 }

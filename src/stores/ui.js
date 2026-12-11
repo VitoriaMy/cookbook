@@ -5,7 +5,7 @@ export const useUiStore = defineStore('ui', {
   state: () => ({
     date: todayKey(),
     meal: null,
-    category: '全部',
+    category: null,
     search: '',
     managing: false,
     month: todayKey().slice(0, 7),
@@ -17,7 +17,7 @@ export const useUiStore = defineStore('ui', {
       this.meal = meal;
     },
     resetMenuFilter() {
-      this.category = '全部';
+      this.category = null;
       this.search = '';
     },
   },

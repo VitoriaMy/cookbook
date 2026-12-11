@@ -11,6 +11,7 @@ export const MEALS = [
   { id: 'dinner', name: '晚餐', time: '18:30', subtitle: '用一顿好饭，收尾今天', icon: 'moon' },
 ];
 export const CATEGORIES = ['主食饭面', '家常荤菜', '时蔬素食', '暖心汤羹', '早餐小食', '饮品甜点'];
+export const UNCATEGORIZED = '未分类';
 const photo = (id) => `/assets/dishes/${id}.jpg`;
 export const SEED_DISHES = [
   {
@@ -125,7 +126,9 @@ export function parsePrice(value) {
   return Number(whole) * 100 + Number(decimal.padEnd(2, '0'));
 }
 export function categories(state) {
-  return [...new Set([...CATEGORIES, ...state.dishes.map((d) => d.category)])];
+  return [
+    ...new Set([...(state.categories ?? CATEGORIES), ...state.dishes.map((d) => d.category)]),
+  ];
 }
 export function mealItems(state, date, meal) {
   return state.drafts[date]?.[meal] ?? state.plans[date]?.[meal]?.items ?? [];
@@ -218,6 +221,9 @@ export function decodeState(raw) {
   if (
     !state ||
     state.version !== 1 ||
+    (state.categories !== undefined &&
+      (!Array.isArray(state.categories) ||
+        !state.categories.every((name) => typeof name === 'string'))) ||
     !Array.isArray(state.dishes) ||
     !state.dishes.every(validDish) ||
     !record(state.plans) ||

@@ -51,6 +51,38 @@ describe('Mock HTTP API 与模块化 Pinia 集成', () => {
     expect(planner.savedItems('2026-12-10', 'lunch')[0].price).toBe(2800);
     expect(planner.savedItems('2026-12-10', 'lunch')[0].ingredients[0]).toBe('鸡腿肉');
   });
+  it('分类操作保留排序和旧菜单数据，删除分类会保留菜品和已保存菜谱', async () => {
+    const menu = useMenuStore();
+    const planner = usePlannerStore();
+    await menu.load();
+    await planner.adjust('2026-12-10', 'lunch', 'd1', 1);
+    await planner.save('2026-12-10', 'lunch');
+    await menu.changeCategory({ type: 'add', name: '下午茶' });
+    await menu.changeCategory({ type: 'move', name: '家常荤菜', offset: -1 });
+    await menu.changeCategory({ type: 'rename', name: '主食饭面', target: '米饭面点' });
+    expect(menu.categories.slice(0, 2)).toEqual(['家常荤菜', '米饭面点']);
+    expect(menu.dishes.find(({ id }) => id === 'd1').category).toBe('米饭面点');
+    await expect(
+      menu.changeCategory({ type: 'rename', name: '米饭面点', target: '下午茶' }),
+    ).rejects.toThrow('分类名称已存在');
+    await menu.changeCategory({ type: 'remove', name: '米饭面点' });
+    await menu.changeCategory({ type: 'remove', name: '早餐小食' });
+    setActivePinia(createPinia());
+    const reloaded = useMenuStore();
+    await reloaded.load();
+    expect(reloaded.categories[0]).toBe('家常荤菜');
+    expect(reloaded.categories).toContain('下午茶');
+    expect(reloaded.categories).not.toContain('主食饭面');
+    expect(reloaded.categories).not.toContain('米饭面点');
+    expect(reloaded.categories).not.toContain('早餐小食');
+    expect(reloaded.dishes.filter(({ category }) => category === '未分类')).toHaveLength(4);
+    expect(reloaded.dishes).toHaveLength(8);
+    await reloaded.changeCategory({ type: 'remove', name: '未分类', target: '下午茶' });
+    expect(reloaded.categories).not.toContain('未分类');
+    expect(reloaded.dishes.filter(({ category }) => category === '下午茶')).toHaveLength(4);
+    const history = await plannerApi.list();
+    expect(history.plans['2026-12-10'].lunch.items[0].category).toBe('主食饭面');
+  });
   it('草稿刷新后保留，清空需保存才更新菜谱，其他餐次不变', async () => {
     const planner = usePlannerStore();
     await planner.adjust('2026-12-10', 'lunch', 'd1', 1);

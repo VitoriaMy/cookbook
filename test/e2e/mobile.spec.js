@@ -5,7 +5,7 @@ test('手机点菜：先选餐次、分袋保存、查看详情、今日和月�
   const menuRequestPaths = [];
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname;
-    if (path.endsWith('/api/dishes')) menuRequestPaths.push(path);
+    if (path.endsWith('/api/menu')) menuRequestPaths.push(path);
   });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -24,7 +24,7 @@ test('手机点菜：先选餐次、分袋保存、查看详情、今日和月�
       .first()
       .evaluate((img) => img.naturalWidth),
   ).toBeGreaterThan(0);
-  expect(menuRequestPaths).toContain(new URL('./api/dishes', page.url()).pathname);
+  expect(menuRequestPaths).toContain(new URL('./api/menu', page.url()).pathname);
   await page.screenshot({ path: 'test-results/order-mobile.png', fullPage: true });
 
   await page.getByRole('button', { name: '查看香煎鸡腿饭的配料' }).click();
@@ -118,6 +118,49 @@ test('手机手动添加、编辑和移除菜品，支持新分类和图片上�
   await page.getByRole('button', { name: '删除菜品' }).click();
   await page.getByRole('button', { name: '确认', exact: true }).click();
   await expect(page.getByRole('button', { name: '家常番茄炒蛋', exact: true })).toHaveCount(0);
+});
+
+test('手机管理分类，顺序可保存并安全迁移被删除分类的菜品', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./');
+  const sidebar = page.getByRole('navigation', { name: '菜品大类' });
+  const category = (name) => sidebar.getByRole('button', { name, exact: true });
+  const manager = page.getByRole('dialog', { name: '管理菜品分类' });
+  await category('主食饭面').click();
+  await page.getByRole('button', { name: '管理菜单', exact: true }).click();
+  await page.getByRole('button', { name: '管理分类', exact: true }).click();
+  await expect(manager).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: 'test-results/category-management-phone.png' });
+  await manager.getByLabel('新增分类名称').fill('晚茶');
+  await manager.getByRole('button', { name: '添加', exact: true }).click();
+  await expect(manager.getByRole('listitem', { name: '晚茶', exact: true })).toBeVisible();
+  await manager.getByRole('button', { name: '上移家常荤菜' }).click();
+  await expect(manager.getByRole('listitem').first()).toHaveAccessibleName('家常荤菜');
+  await manager.getByRole('button', { name: '重命名主食饭面' }).click();
+  await manager.getByLabel('新的分类名称').fill('饭团面点');
+  await manager.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(manager.getByRole('listitem', { name: '饭团面点', exact: true })).toContainText(
+    '3 道菜',
+  );
+  await manager.getByRole('button', { name: '关闭弹窗' }).click();
+  await expect(category('饭团面点')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.menu-dish')).toHaveCount(3);
+  await page.reload();
+  await expect(sidebar.getByRole('button').nth(1)).toHaveText('家常荤菜');
+  await expect(category('晚茶')).toBeVisible();
+  await page.getByRole('button', { name: '管理菜单', exact: true }).click();
+  await page.getByRole('button', { name: '管理分类', exact: true }).click();
+  await manager.getByRole('button', { name: '删除分类饭团面点' }).click();
+  const confirmation = page.getByRole('dialog', { name: '删除「饭团面点」分类？' });
+  await expect(confirmation).toContainText('3 道菜会移到「未分类」');
+  await confirmation.getByRole('button', { name: '确认', exact: true }).click();
+  await expect(manager.getByRole('listitem', { name: '未分类', exact: true })).toContainText(
+    '3 道菜',
+  );
+  await page.reload();
+  await expect(category('饭团面点')).toHaveCount(0);
+  await category('未分类').click();
+  await expect(page.locator('.menu-dish')).toHaveCount(3);
 });
 
 test('窄屏没有横向溢出，搜索和月历跨月可用', async ({ page }) => {

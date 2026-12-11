@@ -1,4 +1,4 @@
-import { decodeState, initialState, STORAGE_KEY } from '../domain/planner';
+import { categories, decodeState, initialState, STORAGE_KEY } from '../domain/planner';
 import { emptyIngredients } from '../domain/ingredients';
 
 // Persistence belongs to the Mock backend. Views/stores only communicate through HTTP.
@@ -6,12 +6,14 @@ export const repository = {
   read() {
     const raw = localStorage.getItem(STORAGE_KEY);
     const state = raw ? decodeState(raw) : initialState();
+    state.categories = categories(state);
     state.ingredients ??= emptyIngredients();
     return state;
   },
   mutate(callback) {
     const state = this.read();
     const result = callback(state);
+    state.categories = categories(state);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {

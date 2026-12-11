@@ -1,6 +1,13 @@
 import { http, HttpResponse, delay } from 'msw';
 import { repository } from './repository';
-import { MEALS, validDate, setQuantity, saveMeal, mealItems } from '../domain/planner';
+import {
+  MEALS,
+  UNCATEGORIZED,
+  validDate,
+  setQuantity,
+  saveMeal,
+  mealItems,
+} from '../domain/planner';
 import {
   INGREDIENT_GROUPS,
   ingredientName,
@@ -16,11 +23,15 @@ class ValidationError extends Error {
     this.status = status;
   }
 }
+function validateCategory(value) {
+  const name = typeof value === 'string' ? value.trim() : '';
+  if (!name || name.length > 16) throw new ValidationError('请填写分类名称（最多 16 个字）');
+  return name;
+}
 function validateDish(body) {
   if (!body || typeof body.name !== 'string' || !body.name.trim() || body.name.length > 40)
     throw new ValidationError('请填写菜品名称（最多 40 个字）');
-  if (typeof body.category !== 'string' || !body.category.trim() || body.category.length > 16)
-    throw new ValidationError('请填写分类（最多 16 个字）');
+  const category = validateCategory(body.category);
   if (!Number.isSafeInteger(body.price) || body.price < 0 || body.price > 9999999)
     throw new ValidationError('菜品价格不正确');
   if (
@@ -44,7 +55,7 @@ function validateDish(body) {
     throw new ValidationError('菜品介绍最多 160 个字');
   return {
     name: body.name.trim(),
-    category: body.category.trim(),
+    category,
     price: body.price,
     ingredients: body.ingredients.map((i) => i.trim()),
     image,
@@ -62,6 +73,54 @@ function validateIngredient(value) {
   return name;
 }
 const plannerData = (state) => ({ plans: state.plans, drafts: state.drafts });
+const menuData = ({ categories, dishes }) => ({ categories, dishes });
+function changeCategory(state, operation) {
+  const { type } = operation ?? {};
+  const name = validateCategory(operation?.name);
+  const { categories, dishes } = state;
+  const index = categories.indexOf(name);
+  if (type === 'add') {
+    if (index !== -1) throw new ValidationError('分类名称已存在', 409);
+    categories.push(name);
+    return;
+  }
+  if (index === -1) throw new ValidationError('该分类已不存在', 404);
+  switch (type) {
+    case 'rename': {
+      const target = validateCategory(operation.target);
+      if (target === name) return;
+      if (categories.includes(target)) throw new ValidationError('分类名称已存在', 409);
+      categories[index] = target;
+      for (const dish of dishes) if (dish.category === name) dish.category = target;
+      break;
+    }
+    case 'move': {
+      const { offset } = operation;
+      if (offset !== -1 && offset !== 1) throw new ValidationError('排序方向不正确');
+      const position = index + offset;
+      if (position >= 0 && position < categories.length) {
+        categories[index] = categories[position];
+        categories[position] = name;
+      }
+      break;
+    }
+    case 'remove': {
+      const assigned = dishes.filter((dish) => dish.category === name);
+      if (assigned.length) {
+        const target = validateCategory(operation.target ?? UNCATEGORIZED);
+        if (target === name || (target !== UNCATEGORIZED && !categories.includes(target))) {
+          throw new ValidationError('请选择仍存在的分类来接收这些菜品', 409);
+        }
+        if (!categories.includes(target)) categories.push(target);
+        for (const dish of assigned) dish.category = target;
+      }
+      categories.splice(index, 1);
+      break;
+    }
+    default:
+      throw new ValidationError('不支持的分类操作');
+  }
+}
 const handle = (fn) => async (context) => {
   if (import.meta.env.MODE !== 'test') await delay(160);
   try {
@@ -155,6 +214,20 @@ export const handlers = [
         return ingredients;
       }),
     ),
+  ),
+  http.get(
+    '*/api/menu',
+    handle(() => menuData(repository.read())),
+  ),
+  http.patch(
+    '*/api/menu/categories',
+    handle(async ({ request }) => {
+      const operation = await request.json();
+      return repository.mutate((state) => {
+        changeCategory(state, operation);
+        return menuData(state);
+      });
+    }),
   ),
   http.get(
     '*/api/dishes',

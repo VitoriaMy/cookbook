@@ -1,3 +1,16 @@
+@font-face {
+  font-family: 'ZCOOL KuaiLe';
+  src: url('../assets/fonts/zcool-kuaile.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3400-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+
+[data-theme='starfolk'] body {
+  font-family: 'ZCOOL KuaiLe', var(--van-base-font);
+}
+
 /* Gingham follows the edges of the paper, leaving text on solid surfaces. */
 .theme-art-preview,
 [data-theme='starfolk'] {
