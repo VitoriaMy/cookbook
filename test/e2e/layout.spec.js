@@ -153,8 +153,9 @@ for (const viewport of [
   { width: 1024, height: 768 },
   { width: 1366, height: 1024 },
 ]) {
-  const sidePocket = viewport.width >= 960;
-  const split = viewport.width >= 800;
+  const wide = viewport.width / viewport.height >= 6 / 5;
+  const sidePocket = wide && viewport.width >= 960;
+  const split = wide && viewport.width >= 800;
   const size = `${viewport.width}x${viewport.height}`;
   test(`平板 ${size} 根据可用宽度安排分栏`, async ({ page }) => {
     await page.setViewportSize(viewport);
@@ -203,9 +204,13 @@ for (const viewport of [
     const breakfast = await page.locator('.meal-card.breakfast').boundingBox();
     const lunch = await page.locator('.meal-card.lunch').boundingBox();
     const dinner = await page.locator('.meal-card.dinner').boundingBox();
-    expect(breakfast.y).toBe(lunch.y);
-    expect(lunch.x).toBeGreaterThan(breakfast.x + breakfast.width);
-    if (sidePocket) expect(dinner.y).toBe(breakfast.y);
+    if (viewport.width >= 1024) {
+      expect(breakfast.y).toBe(lunch.y);
+      expect(lunch.x).toBeGreaterThan(breakfast.x + breakfast.width);
+    } else {
+      expect(lunch.y).toBeGreaterThan(breakfast.y + breakfast.height);
+    }
+    if (wide) expect(dinner.y).toBe(breakfast.y);
     else expect(dinner.y).toBeGreaterThan(breakfast.y + breakfast.height);
     await expectFitsWidth(
       page.locator('.meal-card, .meal-card-heading, .meal-dish, .meal-total, .day-summary'),
@@ -246,6 +251,55 @@ for (const viewport of [
     await page.screenshot({ path: `test-results/layout-tablet-${size}-shopping.png` });
   });
 }
+
+test('大平板连续转屏时，点菜、月历和清单会在同一页面重新排版', async ({ page }) => {
+  const portrait = { width: 1024, height: 1366 };
+  const landscape = { width: 1366, height: 1024 };
+  await page.setViewportSize(portrait);
+  await page.goto('./');
+  const pocket = page.getByRole('complementary', { name: '当前餐袋' });
+  const bottomPocket = page.locator('.pocket-summary');
+  const nav = page.getByRole('tablist', { name: '主导航' });
+  await expect(bottomPocket).toBeInViewport({ ratio: 1 });
+  await expect(pocket).toBeHidden();
+  await page.locator('.meal-tabs').getByRole('button', { name: /早餐/ }).click();
+  await page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
+  await expect(bottomPocket).toContainText('1份');
+  await page.setViewportSize(landscape);
+  await expect(pocket.locator('.order-pocket-total')).toContainText('¥28');
+  await expect(pocket).toBeInViewport({ ratio: 1 });
+  await expect(bottomPocket).toBeHidden();
+  await expect(nav).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize(portrait);
+  await expect(bottomPocket).toContainText('1份');
+  await expect(bottomPocket).toBeInViewport({ ratio: 1 });
+
+  await nav.getByRole('tab', { name: '菜谱', exact: true }).click();
+  await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
+  const calendar = page.getByRole('region', { name: '月度菜谱日历' });
+  const selected = page.locator('.selected-day');
+  const calendarBox = await calendar.boundingBox();
+  expect((await selected.boundingBox()).y).toBeGreaterThan(calendarBox.y + calendarBox.height);
+  await page.setViewportSize(landscape);
+  await expect
+    .poll(async () => (await selected.boundingBox()).x)
+    .toBeGreaterThan((await calendar.boundingBox()).x + (await calendar.boundingBox()).width);
+  await expect(nav).toBeInViewport({ ratio: 1 });
+
+  await nav.getByRole('tab', { name: '食材', exact: true }).click();
+  await page.getByRole('button', { name: '买菜清单', exact: true }).click();
+  const preview = page.getByRole('region', { name: '从菜谱导入' });
+  const list = page.getByRole('region', { name: '买菜清单明细' });
+  await expect(list).toBeInViewport({ ratio: 1 });
+  const previewBox = await preview.boundingBox();
+  expect((await list.boundingBox()).x).toBeGreaterThan(previewBox.x + previewBox.width);
+  await page.setViewportSize(portrait);
+  const portraitPreview = await preview.boundingBox();
+  await expect
+    .poll(async () => (await list.boundingBox()).y)
+    .toBeGreaterThan(portraitPreview.y + portraitPreview.height);
+  await expect(nav).toBeInViewport({ ratio: 1 });
+});
 
 test('保持横向视窗时，窗口和容器变窄或根字号增大也会重新排版', async ({ page }) => {
   await page.setViewportSize({ width: 1120, height: 700 });

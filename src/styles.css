@@ -1866,19 +1866,29 @@ strong {
     max-width: 30rem;
   }
 }
-@container app (min-width: 50rem) {
+@media (max-aspect-ratio: 6/5) {
+  .meal-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  }
+}
+@media (min-width: 50rem) and (min-aspect-ratio: 6/5) {
   .month-content {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     align-items: start;
     gap: 1.5rem;
   }
   .calendar-card {
     padding: 1.125rem 0.875rem;
   }
-  .selected-day {
-    margin-top: 0;
-    min-width: 0;
+  @container app (min-width: 50rem) {
+    .month-content {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+    .selected-day {
+      margin-top: 0;
+      min-width: 0;
+    }
   }
 }
 @container app (max-height: 46.25rem) {

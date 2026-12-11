@@ -38,7 +38,7 @@
   }
 }
 
-@container app (40rem <= width < 60rem) {
+@container app (min-width: 40rem) {
   .menu-content {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -118,7 +118,7 @@
   }
 }
 
-@container app (min-width: 60rem) {
+@media (min-width: 60rem) and (min-aspect-ratio: 6/5) {
   .order-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(16rem, 27%, 20rem);
@@ -127,12 +127,36 @@
   .order-page > .pocket-bar {
     display: none;
   }
-  .menu-content {
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-  }
-  .category-sidebar > button {
-    min-height: 3.5rem;
-    font-size: 0.875rem;
+  @container app (min-width: 60rem) {
+    .menu-content {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+    }
+    .category-sidebar {
+      display: block;
+      max-height: 100cqh;
+      overflow-x: hidden;
+      padding: 0.625rem 0 0;
+      scrollbar-width: none;
+      background: var(--soft);
+      border: 0;
+    }
+    .category-sidebar > button {
+      flex-direction: column;
+      width: 100%;
+      min-height: 3.5rem;
+      padding: 0.625rem 0.5rem;
+      border-radius: 0;
+      background: transparent;
+      white-space: normal;
+      font-size: 0.875rem;
+    }
+    .category-sidebar > button.active {
+      background: var(--surface);
+      color: var(--accent);
+    }
+    .category-indicator {
+      display: block;
+    }
   }
   .dish-list {
     gap: 0 1rem;
@@ -203,9 +227,20 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  @container app (width < 60rem) {
+    .order-page {
+      display: flex;
+    }
+    .order-page > .pocket-bar {
+      display: grid;
+    }
+    .order-pocket {
+      display: none;
+    }
+  }
 }
 
-@container app (min-width: 50rem) {
+@media (min-width: 50rem) and (min-aspect-ratio: 6/5) {
   .today-page .day-actions {
     display: flex;
     align-items: center;
@@ -225,45 +260,44 @@
   .month-summary {
     padding-block: 0.9375rem;
   }
-}
-
-@container app (min-width: 50rem) and (min-height: 37.5rem) {
-  .ingredients-page {
-    display: flex;
-    flex-direction: column;
-    overflow-y: hidden;
-  }
-  .ingredient-page-header {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.125rem;
-  }
-  .ingredient-modes {
-    width: min(48%, 26.25rem);
-    margin: 0;
-  }
-  .ingredients-page > .ingredient-layout {
-    flex: 1;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-  }
-  .ingredients-page .ingredient-layout > *,
-  .shopping-list-card {
-    max-height: 100%;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    scrollbar-width: thin;
-  }
-  .shopping-layout > .ingredient-tools {
-    height: 100%;
-    grid-template-rows: auto minmax(0, 1fr);
-    align-items: stretch;
-    overflow: hidden;
-  }
-  .shopping-list-card {
-    min-height: 0;
+  @container app (min-width: 50rem) and (min-height: 37.5rem) {
+    .ingredients-page {
+      display: flex;
+      flex-direction: column;
+      overflow-y: hidden;
+    }
+    .ingredient-page-header {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.125rem;
+    }
+    .ingredient-modes {
+      width: min(48%, 26.25rem);
+      margin: 0;
+    }
+    .ingredients-page > .ingredient-layout {
+      flex: 1;
+      min-height: 0;
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .ingredients-page .ingredient-layout > *,
+    .shopping-list-card {
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-width: thin;
+    }
+    .shopping-layout > .ingredient-tools {
+      height: 100%;
+      grid-template-rows: auto minmax(0, 1fr);
+      align-items: stretch;
+      overflow: hidden;
+    }
+    .shopping-list-card {
+      min-height: 0;
+    }
   }
 }
