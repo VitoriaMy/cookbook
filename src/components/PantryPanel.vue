@@ -60,7 +60,7 @@ async function addCustom() {
 
 <template>
   <div class="ingredient-layout pantry-layout">
-    <section class="ingredient-card" aria-label="选择现有食材">
+    <section class="ingredient-card ingredient-list-card" aria-label="选择现有食材">
       <header class="ingredient-card-heading">
         <h2>
           家中已有
@@ -87,32 +87,34 @@ async function addCustom() {
           {{ group.name }}
         </button>
       </nav>
-      <section
-        v-for="group in visibleGroups"
-        :key="group.name"
-        class="ingredient-group"
-        :aria-label="group.name"
-      >
-        <h3>{{ group.name }}</h3>
-        <div class="ingredient-choices">
-          <button
-            v-for="name in group.items"
-            :key="ingredientKey(name)"
-            type="button"
-            :aria-pressed="owned.has(ingredientKey(name))"
-            :disabled="ingredients.busy"
-            @click="setItem(name, group.name, !owned.has(ingredientKey(name)))"
-          >
-            <AppIcon v-if="!owned.has(ingredientKey(name))" name="plus" :size="14" />
-            {{ name }}
-          </button>
-        </div>
-      </section>
-      <BaseEmpty
-        v-if="!visibleGroups.length"
-        compact
-        :title="search.trim() ? '没有匹配的食材' : '还没有选择现有食材'"
-      />
+      <div class="ingredient-list-content">
+        <section
+          v-for="group in visibleGroups"
+          :key="group.name"
+          class="ingredient-group"
+          :aria-label="group.name"
+        >
+          <h3>{{ group.name }}</h3>
+          <div class="ingredient-choices">
+            <button
+              v-for="name in group.items"
+              :key="ingredientKey(name)"
+              type="button"
+              :aria-pressed="owned.has(ingredientKey(name))"
+              :disabled="ingredients.busy"
+              @click="setItem(name, group.name, !owned.has(ingredientKey(name)))"
+            >
+              <AppIcon v-if="!owned.has(ingredientKey(name))" name="plus" :size="14" />
+              {{ name }}
+            </button>
+          </div>
+        </section>
+        <BaseEmpty
+          v-if="!visibleGroups.length"
+          compact
+          :title="search.trim() ? '没有匹配的食材' : '还没有选择现有食材'"
+        />
+      </div>
     </section>
     <form class="ingredient-card ingredient-custom" @submit.prevent="addCustom">
       <h2>添加自定义食材</h2>

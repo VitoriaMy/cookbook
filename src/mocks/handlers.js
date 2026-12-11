@@ -150,6 +150,12 @@ export const handlers = [
       }
       return repository.mutate(({ ingredients }) => {
         ingredients.pantry = setPantry(ingredients.pantry, name, category, present);
+        if (present) {
+          const key = ingredientKey(name);
+          ingredients.shopping = ingredients.shopping.filter(
+            (item) => item.checked || ingredientKey(item.name) !== key,
+          );
+        }
         return ingredients;
       });
     }),

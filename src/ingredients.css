@@ -31,6 +31,26 @@
   border-radius: 1rem;
   background: var(--surface);
 }
+.ingredient-list-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: max(18rem, 65vh);
+  max-height: max(18rem, 65dvh);
+  overflow: hidden;
+}
+.ingredient-list-card > :not(.ingredient-list-content) {
+  flex: none;
+}
+.ingredient-list-content {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
 .ingredient-card h2 {
   font-size: 1rem;
   font-weight: 600;
@@ -131,9 +151,6 @@
   max-width: 100%;
 }
 .shopping-import-actions {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   gap: 0.5rem;
@@ -220,6 +237,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  min-height: 2.25rem;
 }
 .shopping-list ul {
   margin: 0.5rem 0 0;
@@ -309,6 +327,7 @@
     gap: 0.625rem;
   }
   .pantry-layout {
+    grid-auto-rows: max-content;
     align-content: start;
     overflow-y: auto;
   }
@@ -345,14 +364,10 @@
   .shopping-import,
   .shopping-list-card {
     align-self: start;
-    min-height: 0;
     max-height: 100%;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    scrollbar-width: thin;
   }
-  .shopping-import {
-    scroll-padding-block-start: 4rem;
+  .shopping-layout .ingredient-list-content {
+    overscroll-behavior-y: contain;
   }
   .shopping-manual .base-button {
     min-width: 3.75rem;
@@ -371,7 +386,10 @@
       align-content: stretch;
       overflow: hidden;
     }
-    .pantry-layout > .ingredient-card {
+    .pantry-layout > .ingredient-list-card {
+      max-height: 100%;
+    }
+    .pantry-layout > .ingredient-custom {
       max-height: 100%;
       overflow-y: auto;
     }
@@ -379,11 +397,31 @@
       display: none;
     }
     .shopping-layout[data-panel] > .shopping-import {
-      display: block;
+      display: flex;
     }
     .shopping-layout[data-panel] > .ingredient-tools {
       display: grid;
     }
+  }
+}
+@media (orientation: portrait) and (max-height: 34rem) {
+  .shopping-import {
+    padding: 0.625rem;
+  }
+  .shopping-import .ingredient-card-heading {
+    gap: 0.25rem 0.375rem;
+    margin-bottom: 0.375rem;
+  }
+  .shopping-panel-switcher button,
+  .shopping-scopes button {
+    min-height: 2rem;
+    padding-block: 0.25rem;
+  }
+  .shopping-import-actions {
+    padding-block: 0.375rem;
+  }
+  .shopping-import-actions .base-button {
+    height: 2.375rem;
   }
 }
 @media (orientation: landscape) and (min-aspect-ratio: 6/5) {

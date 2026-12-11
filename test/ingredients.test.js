@@ -67,6 +67,33 @@ test('验证导入范围与自定义食材，手动添加已买食材会重新�
   expect((await ingredientsApi.setPantry('香椿芽', '蔬菜', false)).pantry).toEqual([]);
 });
 
+test('加入现有食材时同步移除同名待买项，保留已买和其他食材', async () => {
+  const state = initialState();
+  state.ingredients = {
+    pantry: [],
+    shopping: [
+      { name: '西红柿', checked: false },
+      { name: '鸡蛋', checked: true },
+      { name: '面条', checked: false },
+    ],
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const store = useIngredientsStore();
+
+  await store.change('setPantry', '番茄', '蔬菜', true);
+  await store.change('setPantry', '鸡蛋', '蛋奶', true);
+  expect(store.pantry).toEqual([
+    { name: '番茄', category: '蔬菜' },
+    { name: '鸡蛋', category: '蛋奶' },
+  ]);
+  expect(store.shopping).toEqual([
+    { name: '鸡蛋', checked: true },
+    { name: '面条', checked: false },
+  ]);
+  await store.change('setPantry', '番茄', '蔬菜', false);
+  expect((await ingredientsApi.list()).shopping).toEqual(store.shopping);
+});
+
 test('只导入当前餐次选中的缺少配料，清空待买时保留已买和现有食材', async () => {
   const date = '2026-12-11';
   const state = initialState();

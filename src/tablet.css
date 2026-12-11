@@ -281,22 +281,21 @@
       min-height: 0;
       grid-template-rows: minmax(0, 1fr);
     }
-    .ingredients-page .ingredient-layout > *,
-    .shopping-list-card {
+    .ingredient-list-card {
       max-height: 100%;
-      overflow-x: hidden;
+    }
+    .ingredient-custom {
+      max-height: 100%;
       overflow-y: auto;
+    }
+    .ingredient-list-content {
       overscroll-behavior-y: contain;
-      scrollbar-width: thin;
     }
     .shopping-layout > .ingredient-tools {
       height: 100%;
       grid-template-rows: auto minmax(0, 1fr);
       align-items: stretch;
       overflow: hidden;
-    }
-    .shopping-list-card {
-      min-height: 0;
     }
   }
 }
