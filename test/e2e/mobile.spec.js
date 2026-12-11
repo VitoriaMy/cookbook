@@ -60,7 +60,9 @@ test('手机点菜：先选餐次、分袋保存、查看详情、今日和月�
   await page.locator('.scroll-page').evaluate((el) => el.scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/today-mobile.png', fullPage: true });
 
-  await page.getByRole('tab', { name: '本月菜谱' }).click();
+  await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
+  await expect(page.getByRole('tablist', { name: '主导航' }).getByRole('tab')).toHaveCount(3);
+  await expect(page.getByRole('tab', { name: '菜谱', exact: true, selected: true })).toBeVisible();
   await expect(page.locator('.month-summary')).toContainText('68');
   await expect(page.locator('.selected-day')).toContainText('香煎鸡腿饭');
   await expect(page.locator('.selected-day')).toContainText('番茄鸡蛋面');
@@ -127,9 +129,9 @@ test('窄屏没有横向溢出，搜索和月历跨月可用', async ({ page }) 
   await page.getByRole('button', { name: '查看全部菜品' }).click();
   await expect(page.locator('.menu-dish')).toHaveCount(8);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('tab', { name: '今日菜谱' }).click();
+  await page.getByRole('tab', { name: '菜谱', exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('tab', { name: '本月菜谱' }).click();
+  await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
   const previousHeading = await page.locator('.calendar-heading h2').textContent();
   await page.getByRole('button', { name: '下个月' }).click();
   await expect(page.locator('.calendar-heading h2')).not.toHaveText(previousHeading);
@@ -141,6 +143,7 @@ test('窄屏没有横向溢出，搜索和月历跨月可用', async ({ page }) 
 test('从月历选择其他日期点菜，记录只归属所选日期', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-18T10:00:00+08:00'));
   await page.goto('./#/month');
+  await expect(page).toHaveURL(/#\/recipes\/month$/);
   await expect(page.locator('.calendar-heading')).toBeVisible();
   await page.getByRole('button', { name: '下个月' }).click();
   const dateLabel = await page.locator('.calendar-day').first().getAttribute('aria-label');
@@ -156,6 +159,6 @@ test('从月历选择其他日期点菜，记录只归属所选日期', async ({
   await expect(page.locator('.day-summary')).toContainText('当日安排');
   await page.getByRole('button', { name: '回到今日菜谱' }).click();
   await expect(page.locator('.day-summary')).toContainText('0 / 3 餐');
-  await page.getByRole('tab', { name: '本月菜谱' }).click();
+  await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
   await expect(page.locator('.month-summary')).toContainText('28');
 });

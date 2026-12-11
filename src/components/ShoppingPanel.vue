@@ -65,7 +65,7 @@ async function importRecipe() {
           <h2 id="shopping-import-title">从菜谱导入</h2>
           <BaseDatePicker v-model="date" show-weekday @update:model-value="feedback = ''" />
         </header>
-        <nav class="shopping-scopes" aria-label="导入餐次">
+        <nav class="view-switcher shopping-scopes" aria-label="导入餐次">
           <button
             v-for="scope in scopes"
             :key="scope.id"

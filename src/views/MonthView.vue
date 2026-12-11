@@ -27,7 +27,7 @@ function currentMonth() {
   ui.monthDate = todayKey();
 }
 function viewDay() {
-  router.push({ path: '/today', query: { date: ui.monthDate } });
+  router.push({ name: 'recipe-today', query: { date: ui.monthDate } });
 }
 function order(meal) {
   router.push({

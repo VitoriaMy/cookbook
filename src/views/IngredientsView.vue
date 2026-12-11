@@ -27,7 +27,7 @@ onMounted(() => ingredients.load());
 <template>
   <main ref="page" class="scroll-page ingredients-page">
     <h1>{{ shopping ? '买菜清单' : '现有食材' }}</h1>
-    <nav class="ingredient-modes" aria-label="食材功能">
+    <nav class="view-switcher ingredient-modes" aria-label="食材功能">
       <button type="button" :aria-pressed="!shopping" @click="select('pantry')">现有食材</button>
       <button type="button" :aria-pressed="shopping" @click="select('shopping')">
         买菜清单

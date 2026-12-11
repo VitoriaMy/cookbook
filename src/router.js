@@ -9,15 +9,26 @@ export const router = createRouter({
       meta: { title: '点菜' },
     },
     {
-      path: '/today',
-      component: () => import('./views/TodayView.vue'),
-      meta: { title: '今日菜谱' },
+      path: '/recipes',
+      component: () => import('./views/RecipeView.vue'),
+      children: [
+        { path: '', redirect: { name: 'recipe-today' } },
+        {
+          path: 'today',
+          name: 'recipe-today',
+          component: () => import('./views/TodayView.vue'),
+          meta: { title: '今日菜谱' },
+        },
+        {
+          path: 'month',
+          name: 'recipe-month',
+          component: () => import('./views/MonthView.vue'),
+          meta: { title: '本月菜谱' },
+        },
+      ],
     },
-    {
-      path: '/month',
-      component: () => import('./views/MonthView.vue'),
-      meta: { title: '本月菜谱' },
-    },
+    { path: '/today', redirect: { name: 'recipe-today' } },
+    { path: '/month', redirect: { name: 'recipe-month' } },
     {
       path: '/ingredients',
       component: () => import('./views/IngredientsView.vue'),

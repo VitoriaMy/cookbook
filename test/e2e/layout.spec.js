@@ -108,7 +108,7 @@ test('320px 下长菜名、多菜品摘要和大金额完整换行，底部内�
   const nav = await page.locator('.app-tabbar').boundingBox();
   expect(note.y + note.height).toBeLessThanOrEqual(nav.y + 1);
   await page.screenshot({ path: 'test-results/layout-month-long.png' });
-  await page.getByRole('tab', { name: '今日菜谱' }).click();
+  await page.getByRole('link', { name: '今日菜谱', exact: true }).click();
   await expect(page.locator('.meal-dish')).toHaveCount(15);
   await expectFitsWidth(page.locator('.meal-dish, .meal-dish-label, .meal-dish-label small'));
   const lastMealTotal = page.locator('.meal-total').last();
@@ -149,7 +149,7 @@ for (const viewport of [
       page.locator('.meal-card, .meal-card-heading, .meal-dish, .meal-total, .day-summary'),
     );
     await page.screenshot({ path: `test-results/layout-tablet-${viewport.width}-today.png` });
-    await page.getByRole('tab', { name: '本月菜谱' }).click();
+    await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
     await expect(page.locator('.calendar-card')).toBeVisible();
     const calendar = await page.locator('.calendar-card').boundingBox();
     const selected = await page.locator('.selected-day').boundingBox();

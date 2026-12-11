@@ -37,7 +37,7 @@ test('从已有食材筛掉配料，按餐次导入买菜清单并刷新恢复',
   await expect(
     page.getByRole('region', { name: '调料', exact: true }).getByRole('button', { name: '紫苏' }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('tab', { name: '今日菜谱' }).click();
+  await page.getByRole('tab', { name: '菜谱', exact: true }).click();
   await page.getByRole('button', { name: '晚餐', exact: true }).click();
   await page.getByRole('button', { name: '用这份菜谱生成买菜清单' }).click();
   await expect(page.getByRole('heading', { name: '买菜清单' })).toBeVisible();

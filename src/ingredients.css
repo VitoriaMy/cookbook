@@ -2,35 +2,12 @@
   font-size: 27px;
   font-weight: 600;
 }
-.ingredient-modes,
-.shopping-scopes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--soft);
-}
 .ingredient-modes {
   margin-block: 14px 18px;
   max-width: 420px;
 }
 .shopping-scopes {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.ingredient-modes button,
-.shopping-scopes button {
-  min-height: 38px;
-  padding: 6px 4px;
-  border-radius: 9px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.ingredient-modes button[aria-pressed='true'],
-.shopping-scopes button[aria-pressed='true'] {
-  background: var(--surface);
-  color: var(--accent-strong);
-  font-weight: 600;
 }
 .ingredient-count {
   display: inline-block;

@@ -38,7 +38,7 @@ for (const item of THEMES) {
       const menuHeading = page.getByRole('heading', { name: '好味菜单', level: 1 });
       await expect(menuHeading).toBeInViewport();
       const navIcons = page.getByRole('tablist').locator('img');
-      await expect(navIcons).toHaveCount(3);
+      await expect(navIcons).toHaveCount(2);
       const orderImages = page.locator('.theme-icon-art > img');
       await expect
         .poll(() => orderImages.evaluateAll((icons) => icons.every((img) => img.naturalWidth > 0)))
@@ -75,7 +75,7 @@ for (const item of THEMES) {
     await expect(page.locator('.van-calendar')).toBeVisible();
     await expect(page.locator('.van-calendar')).toHaveCSS('background-color', rgb(palette.surface));
     await page.locator('.van-popup__close-icon').click();
-    await page.getByRole('tab', { name: '本月菜谱' }).click();
+    await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
     await expect(page.locator('.calendar-card')).toHaveCSS(
       'background-color',
       rgb(palette.surface),
@@ -87,7 +87,7 @@ for (const item of THEMES) {
     );
     if (item.artwork) {
       const selectedIcon = page
-        .getByRole('tab', { name: '本月菜谱', selected: true })
+        .getByRole('tab', { name: '菜谱', exact: true, selected: true })
         .locator('.van-tabbar-item__icon');
       await expect(selectedIcon).toHaveCSS('background-color', rgb(palette.hero));
       await expect(
@@ -100,7 +100,7 @@ for (const item of THEMES) {
       await page.getByRole('button', { name: '切换页面主题' }).click();
       await dialog.getByRole('button', { name: '松间绿', exact: true }).click();
       await dialog.getByRole('button', { name: '完成', exact: true }).click();
-      await expect(page.getByRole('tablist').locator('svg')).toHaveCount(4);
+      await expect(page.getByRole('tablist').locator('svg')).toHaveCount(3);
       await expect(page.getByRole('tablist').locator('img')).toHaveCount(0);
     }
   });

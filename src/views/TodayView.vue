@@ -37,7 +37,7 @@ function openDish(item) {
   detail.value = true;
 }
 function changeDate(value) {
-  router.replace({ path: '/today', query: { date: value } });
+  router.replace({ name: 'recipe-today', query: { date: value } });
 }
 function openShopping() {
   router.push({

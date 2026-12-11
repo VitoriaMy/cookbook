@@ -124,7 +124,7 @@ async function save() {
     if (await planner.save(date, ui.meal)) {
       pocket.value = false;
       success(`${name}菜谱已保存`);
-      router.push({ path: '/today', query: { date } });
+      router.push({ name: 'recipe-today', query: { date } });
     }
   } catch (error) {
     notify(error.message);
