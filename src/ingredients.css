@@ -222,6 +222,11 @@
 .shopping-shortcut {
   margin: -7px 0 15px;
 }
+@media (min-width: 560px) and (orientation: landscape) {
+  .ingredient-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (min-width: 768px) {
   .ingredient-layout {
     grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);

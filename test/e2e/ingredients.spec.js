@@ -61,8 +61,15 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
   await expect(noodles).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/shopping-phone.png' });
+  await page.setViewportSize({ width: 568, height: 320 });
+  const list = page.getByRole('region', { name: '买菜清单明细' });
+  await expect
+    .poll(async () => (await list.boundingBox()).x)
+    .toBeGreaterThan((await preview.boundingBox()).x + (await preview.boundingBox()).width);
+  await expect(noodles).toHaveAttribute('aria-pressed', 'true');
   await preview.getByRole('button', { name: /^添加所选/ }).click();
   await expect(page.getByRole('status')).toContainText('已添加 1 种食材');
+  await page.setViewportSize({ width: 320, height: 650 });
   await expect(page.getByRole('checkbox', { name: '面条' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: '盐' })).toHaveCount(0);
   await expect(dinner.getByRole('button', { name: '面条 已在清单' })).toBeDisabled();

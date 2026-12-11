@@ -32,20 +32,37 @@ async function expectFitsWidth(locator) {
   expect(sizes.filter((size) => size.overflow > 1)).toEqual([]);
 }
 
-test('横屏仍可滚动到最后一道菜，餐袋与导航不遮挡内容', async ({ page }) => {
-  await page.setViewportSize({ width: 844, height: 390 });
+test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道菜', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./');
   await expect(page.getByRole('heading', { name: '好味菜单' })).toBeVisible();
-  const lastDish = page.locator('.menu-dish').last();
+  const lunch = page.locator('.meal-tabs').getByRole('button', { name: /午餐/ });
+  await lunch.click();
+  await page.setViewportSize({ width: 568, height: 320 });
+  const nav = page.getByRole('tablist', { name: '主导航' });
+  await expect(nav.getByRole('tab', { name: '点菜' })).toHaveCSS('flex-direction', 'row');
+  await expect(nav).toBeInViewport({ ratio: 1 });
+  const date = await page.locator('.order-selection').boundingBox();
+  const toolbar = await page.locator('.menu-toolbar').boundingBox();
+  expect(toolbar.x).toBeGreaterThanOrEqual(date.x + date.width);
+  await expect(page.locator('.menu-dish').first()).toBeInViewport();
+  await page.getByRole('button', { name: '选择菜谱日期' }).click();
+  const calendar = page.locator('.van-calendar__popup');
+  await expect(calendar).toBeInViewport({ ratio: 1 });
+  await calendar.locator('.van-popup__close-icon').click();
+  const lastDish = page.getByRole('button', { name: '添加家常白米饭一份' });
   await lastDish.scrollIntoViewIfNeeded();
-  const dish = await lastDish.boundingBox();
-  const pocket = await page.locator('.pocket-bar').boundingBox();
-  expect(dish.y + dish.height).toBeLessThanOrEqual(pocket.y + 1);
-  expect(dish.y).toBeGreaterThanOrEqual(0);
-  await page.getByRole('button', { name: '添加家常白米饭一份' }).click();
-  await page.locator('.meal-picker').getByRole('button', { name: /午餐/ }).click();
+  await expect(lastDish).toBeInViewport({ ratio: 1 });
+  await lastDish.click();
   await expect(page.locator('.pocket-summary')).toContainText('1份');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(nav).toBeInViewport({ ratio: 1 });
+  await page.locator('.order-scroll').evaluate((element) => element.scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/layout-landscape.png' });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(nav.getByRole('tab', { name: '点菜' })).toHaveCSS('flex-direction', 'column');
+  await expect(lunch).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pocket-summary')).toContainText('1份');
 });
 
 test('小屏编辑弹层的保存按钮固定可见，表单可滚动到底', async ({ page }) => {
@@ -59,9 +76,14 @@ test('小屏编辑弹层的保存按钮固定可见，表单可滚动到底', as
     .poll(async () => (await save.boundingBox())?.y + (await save.boundingBox())?.height)
     .toBeLessThanOrEqual(480);
   await page.getByLabel('菜品介绍（选填）').fill('最后一个输入框也可以完整操作');
-  const field = await page.getByLabel('菜品介绍（选填）').boundingBox();
+  await page.setViewportSize({ width: 568, height: 320 });
+  const description = page.getByLabel('菜品介绍（选填）');
+  await expect(description).toHaveValue('最后一个输入框也可以完整操作');
+  await description.scrollIntoViewIfNeeded();
+  const field = await description.boundingBox();
   const footer = await dialog.locator('.sheet-footer').boundingBox();
   expect(field.y + field.height).toBeLessThanOrEqual(footer.y + 1);
+  await expect(save).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: 'test-results/layout-editor.png' });
 });
 
@@ -167,6 +189,11 @@ for (const viewport of [
     const selected = await page.locator('.selected-day').boundingBox();
     expect(selected.x).toBeGreaterThan(calendar.x + calendar.width);
     await page.screenshot({ path: `test-results/layout-tablet-${viewport.width}-month.png` });
+    const chosenDate = page.locator('.calendar-day').first();
+    await chosenDate.click();
+    await page.setViewportSize({ width: viewport.height, height: viewport.width });
+    await expect(chosenDate).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('navigation', { name: '菜谱视图' })).toBeInViewport({ ratio: 1 });
     await page.setViewportSize({ width: 390, height: 844 });
     await expect
       .poll(async () => (await page.locator('.phone-shell').boundingBox()).width)

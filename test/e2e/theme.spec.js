@@ -73,6 +73,10 @@ for (const item of THEMES) {
       await page.setViewportSize({ width: 768, height: 1024 });
       await expect(menuHeading).toBeInViewport();
       await page.screenshot({ path: 'test-results/theme-starfolk-order-tablet.png' });
+      await page.setViewportSize({ width: 568, height: 320 });
+      await expect(selectedTab).toHaveCSS('flex-direction', 'row');
+      await expect(selectedIcon.locator('img')).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: 'test-results/theme-starfolk-order-landscape.png' });
       await page.setViewportSize({ width: 320, height: 568 });
     }
     expect(await page.evaluate((key) => localStorage.getItem(key), THEME_STORAGE_KEY)).toBe(

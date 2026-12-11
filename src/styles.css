@@ -37,7 +37,6 @@
   --dinner: #756785;
   --dinner-soft: #e8e7ee;
   --line: #eeeee7;
-  --nav-height: 68px;
   --van-primary-color: var(--accent);
   --van-success-color: var(--accent);
   --van-danger-color: var(--danger);
@@ -922,12 +921,19 @@ strong {
   font-weight: 500;
 }
 .meal-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 218px), 1fr));
+  align-items: start;
+  gap: 16px;
 }
 .meal-card {
+  min-width: 0;
   border-radius: 15px;
+}
+.meal-card:only-child {
+  width: 100%;
+  max-width: 720px;
+  justify-self: center;
 }
 .meal-card-heading {
   display: flex;
@@ -1280,15 +1286,22 @@ strong {
   margin: 23px 0 5px;
 }
 
-/* Reusable sheets and form controls wrap Vant, keeping product views library-independent. */
-.app-sheet.van-popup {
-  width: min(100%, 520px);
-  left: 50%;
-  translate: -50% 0;
+/* Teleported popups need the side insets that the app shell already applies. */
+.app-sheet.van-popup,
+.van-calendar__popup.van-popup {
+  width: min(
+    calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)),
+    var(--sheet-width, 520px)
+  );
+  left: env(safe-area-inset-left);
+  right: env(safe-area-inset-right);
+  margin-inline: auto;
   bottom: var(--viewport-bottom, 0px);
+  max-height: calc(var(--app-height, 100dvh) - env(safe-area-inset-top) - 12px);
+}
+.app-sheet.van-popup {
   display: flex;
   flex-direction: column;
-  max-height: calc(var(--app-height, 100dvh) - env(safe-area-inset-top) - 12px);
   overflow: hidden;
   background: var(--surface);
   border-radius: 24px 24px 0 0;
@@ -1348,13 +1361,6 @@ strong {
   padding: 14px 22px 18px;
   border-top: 1px solid var(--line);
   background: var(--surface);
-}
-.van-calendar__popup.van-popup {
-  max-width: 520px;
-  left: 50%;
-  translate: -50% 0;
-  bottom: var(--viewport-bottom, 0px);
-  max-height: calc(var(--app-height, 100dvh) - 12px);
 }
 .van-dialog {
   max-width: calc(100% - 48px);
@@ -1809,18 +1815,12 @@ strong {
   .day-filters {
     max-width: 480px;
   }
-  .meal-cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: 16px;
+  .app-sheet.van-popup,
+  .van-calendar__popup.van-popup {
+    --sheet-width: 640px;
   }
-  .meal-card:only-child {
-    grid-column: 1 / -1;
-    width: 100%;
-    max-width: 720px;
-    justify-self: center;
-  }
+}
+@media (min-width: 768px), (min-width: 560px) and (orientation: landscape) {
   .month-content {
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -1833,11 +1833,6 @@ strong {
   .selected-day {
     margin-top: 0;
     min-width: 0;
-  }
-  .app-sheet.van-popup,
-  .van-calendar__popup.van-popup {
-    width: min(100%, 640px);
-    max-width: 640px;
   }
 }
 @media (min-width: 1100px) {
@@ -1869,6 +1864,117 @@ strong {
   }
   .sheet-footer {
     padding-block: 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .app-header {
+    min-height: calc(46px + env(safe-area-inset-top));
+    padding-block: calc(4px + env(safe-area-inset-top)) 4px;
+  }
+  .brand-wordmark {
+    font-size: 34px;
+  }
+  .app-tabbar {
+    --van-tabbar-height: 48px;
+  }
+  .app-tabbar .van-tabbar-item {
+    flex-direction: row;
+    gap: 5px;
+    padding-block-end: 0;
+  }
+  .app-tabbar .van-tabbar-item__icon {
+    width: 38px;
+    height: 30px;
+  }
+  .app-tabbar .van-tabbar-item--active::after {
+    bottom: 3px;
+  }
+  .order-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr));
+    align-items: end;
+    gap: 5px 12px;
+    padding: 5px 16px 8px;
+  }
+  .order-date-row {
+    padding: 0;
+    margin-bottom: 3px;
+  }
+  .meal-tabs,
+  .menu-toolbar {
+    padding: 0;
+  }
+  .menu-toolbar {
+    min-width: 0;
+    border-top: 0;
+    background: transparent;
+  }
+  .menu-toolbar .base-search .van-field {
+    padding-block: 5px;
+  }
+  .category-sidebar > button {
+    min-height: 46px;
+    padding-block: 7px;
+  }
+  .list-heading {
+    padding-block: 8px 3px;
+  }
+  .menu-dish {
+    min-height: 0;
+    padding-block: 10px;
+  }
+  .dish-image-button {
+    width: 68px;
+    flex-basis: 68px;
+    height: 70px;
+  }
+  .pocket-bar {
+    padding-block: 6px;
+  }
+  .pocket-bar > .base-button {
+    height: 40px;
+  }
+  .pocket-bar .bag-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .scroll-page {
+    padding-block: 10px 18px;
+  }
+  .recipe-modes {
+    margin-top: 5px;
+  }
+  .page-intro {
+    padding-block: 0 12px;
+  }
+  .day-summary {
+    padding-block: 12px;
+  }
+  .day-filters {
+    margin-block: 12px 16px;
+  }
+  .calendar-day,
+  .calendar-blank {
+    min-height: 44px;
+    padding-block: 4px;
+    gap: 2px;
+  }
+}
+@media (min-width: 768px) and (orientation: landscape) and (max-height: 500px) {
+  .order-controls {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+  .order-selection {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+  .order-date-row {
+    margin: 0;
+  }
+  .order-date-row > .muted {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
