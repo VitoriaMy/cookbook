@@ -2,9 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useMenuStore, usePlannerStore } from './stores';
 import { BaseTabbar, BaseButton, BaseEmpty, AppIcon } from './components/ui';
-import { useViewport } from './composables/useViewport';
 import ThemePicker from './components/ThemePicker.vue';
-useViewport();
 const menu = useMenuStore();
 const planner = usePlannerStore();
 const loading = ref(true);

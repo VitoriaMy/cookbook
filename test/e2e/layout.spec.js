@@ -87,15 +87,13 @@ test('小屏编辑弹层的保存按钮固定可见，表单可滚动到底', as
   await page.screenshot({ path: 'test-results/layout-editor.png' });
 });
 
-test('模拟软键盘缩小可视区域时，弹层按钮仍可见且表单可滚动', async ({ page }) => {
+test('视口高度变短时，页面、表单与保存按钮仍随 CSS 重排', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: '添菜', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '添加我的拿手菜' });
   await expect(dialog).toBeVisible();
-  await page.evaluate(() => {
-    Object.defineProperty(window.visualViewport, 'height', { value: 380, configurable: true });
-    window.visualViewport.dispatchEvent(new Event('resize'));
-  });
+  await page.setViewportSize({ width: 390, height: 380 });
+  await expect(page.locator('.phone-shell')).toHaveCSS('height', '380px');
   const save = dialog.getByRole('button', { name: '加入菜单', exact: true });
   await expect
     .poll(async () => {
@@ -108,13 +106,9 @@ test('模拟软键盘缩小可视区域时，弹层按钮仍可见且表单可�
   const fieldBox = await field.boundingBox();
   const footer = await dialog.locator('.sheet-footer').boundingBox();
   expect(fieldBox.y + fieldBox.height).toBeLessThanOrEqual(footer.y + 1);
-  await page.evaluate(() => {
-    delete window.visualViewport.height;
-    window.visualViewport.dispatchEvent(new Event('resize'));
-  });
-  await expect
-    .poll(async () => (await page.locator('.phone-shell').boundingBox()).height)
-    .toBe(844);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.phone-shell')).toHaveCSS('height', '844px');
+  await expect(field).toHaveValue('输入时也能看到保存按钮');
 });
 
 test('320px 下长菜名、多菜品摘要和大金额完整换行，底部内容可达', async ({ page }) => {
@@ -253,7 +247,7 @@ for (const viewport of [
   });
 }
 
-test('保持横向视窗时，窗口和嵌入可视区变窄也会重新排版', async ({ page }) => {
+test('保持横向视窗时，窗口和容器变窄或根字号增大也会重新排版', async ({ page }) => {
   await page.setViewportSize({ width: 1120, height: 700 });
   await page.goto('./');
   const shell = page.locator('.phone-shell');
@@ -265,6 +259,12 @@ test('保持横向视窗时，窗口和嵌入可视区变窄也会重新排版',
   await expect(pocket.locator('.order-pocket-total')).toContainText('¥28');
   await page.screenshot({ path: 'test-results/responsive-order-wide.png' });
 
+  const largerText = await page.addStyleTag({ content: 'html { font-size: 125%; }' });
+  await expect(pocket).toBeHidden();
+  await expect(page.locator('.pocket-summary')).toContainText('早餐 · 1道菜 1份');
+  await largerText.evaluate((style) => style.remove());
+  await expect(pocket).toBeVisible();
+
   await page.setViewportSize({ width: 860, height: 700 });
   await expect(pocket).toBeHidden();
   await expect(page.locator('.pocket-summary')).toContainText('早餐 · 1道菜 1份');
@@ -273,16 +273,14 @@ test('保持横向视窗时，窗口和嵌入可视区变窄也会重新排版',
   expect(await page.evaluate(() => matchMedia('(orientation: landscape)').matches)).toBe(true);
   await page.screenshot({ path: 'test-results/responsive-order-narrower.png' });
 
-  await page.evaluate(() => {
-    Object.defineProperty(window.visualViewport, 'width', { value: 540, configurable: true });
-    window.visualViewport.dispatchEvent(new Event('resize'));
-  });
+  await page.addStyleTag({ content: '#app { max-width: 33.75rem; }' });
   await expect(shell).toHaveCSS('width', '540px');
   expect(await page.evaluate(() => innerWidth)).toBe(860);
   const first = await dishes.first().boundingBox();
   const second = await dishes.nth(1).boundingBox();
   expect(second.x).toBe(first.x);
   expect(second.y).toBeGreaterThan(first.y);
+  await page.setViewportSize({ width: 540, height: 700 });
   await menu.getByRole('button', { name: '查看香煎鸡腿饭的配料' }).click();
   const sheet = page.getByRole('dialog', { name: '香煎鸡腿饭' });
   await expect(sheet).toBeVisible();

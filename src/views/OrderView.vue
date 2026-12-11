@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useMenuStore, usePlannerStore, useUiStore } from '../stores';
 import { MEALS, money, total, count, validDate } from '../domain/planner';
@@ -35,16 +35,7 @@ const categoryManager = ref(false);
 const detailDish = ref(null);
 const editDish = ref(null);
 const pendingDish = ref(null);
-const orderScroll = ref();
 const menuContent = ref();
-let resizeObserver;
-onMounted(() => {
-  resizeObserver = new ResizeObserver(([entry]) => {
-    orderScroll.value?.style.setProperty('--menu-viewport-height', `${entry.contentRect.height}px`);
-  });
-  resizeObserver.observe(orderScroll.value);
-});
-onBeforeUnmount(() => resizeObserver?.disconnect());
 watch(
   () => route.query,
   (query) => {
@@ -56,14 +47,8 @@ watch(
 );
 watch(
   () => ui.category,
-  async () => {
-    await nextTick();
-    if (orderScroll.value && menuContent.value) {
-      orderScroll.value.scrollTop +=
-        menuContent.value.getBoundingClientRect().top -
-        orderScroll.value.getBoundingClientRect().top;
-    }
-  },
+  () => menuContent.value?.scrollIntoView({ block: 'start', inline: 'nearest' }),
+  { flush: 'post' },
 );
 const activeMeal = computed(() => MEALS.find((meal) => meal.id === ui.meal));
 const items = computed(() => (ui.meal ? planner.items(ui.date, ui.meal) : []));
@@ -154,7 +139,7 @@ function savedDish() {
 
 <template>
   <main class="order-page">
-    <div ref="orderScroll" class="order-scroll">
+    <div class="order-scroll">
       <div class="order-controls">
         <div class="order-selection">
           <div class="order-date-row">

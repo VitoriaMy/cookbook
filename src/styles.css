@@ -44,8 +44,8 @@
   --van-button-primary-border-color: var(--accent);
   --van-button-border-radius: 12px;
   --van-button-normal-font-size: 15px;
-  --van-font-size-md: 15px;
-  --van-tabbar-height: 68px;
+  --van-font-size-md: 0.9375rem;
+  --van-tabbar-height: 4.25rem;
   --van-tabbar-item-active-color: var(--accent);
   --van-tabbar-item-text-color: var(--muted);
   --van-field-input-text-color: var(--text);
@@ -86,12 +86,14 @@ body,
   height: 100%;
   overflow: hidden;
 }
+/* Viewport units keep the root sized by CSS, including when browser chrome moves. */
 #app {
-  max-width: var(--app-width, 100%);
+  height: 100vh;
+  max-height: 100dvh;
 }
 body {
   margin: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -145,9 +147,8 @@ strong {
   container: app / size;
   position: relative;
   width: 100%;
-  max-width: 1320px;
-  height: 100vh;
-  height: var(--app-height, 100dvh);
+  max-width: 82.5rem;
+  height: 100%;
   margin: 0 auto;
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   display: flex;
@@ -161,25 +162,25 @@ strong {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: calc(64px + env(safe-area-inset-top));
-  gap: 8px;
+  min-height: calc(4rem + env(safe-area-inset-top));
+  gap: 0.5rem;
   flex-wrap: wrap;
-  padding: calc(12px + env(safe-area-inset-top)) 22px 12px;
+  padding: calc(0.75rem + env(safe-area-inset-top)) 1.375rem 0.75rem;
   background: var(--paper);
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 0.5625rem;
 }
 .brand-logo {
-  width: 35px;
-  height: 35px;
+  width: 2.1875rem;
+  height: 2.1875rem;
 }
 .theme-trigger.base-button {
-  height: 36px;
-  padding-inline: 12px;
-  font-size: 13px;
+  height: 2.25rem;
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
 }
 .theme-options {
   display: grid;
@@ -256,13 +257,13 @@ strong {
 .brand-wordmark {
   color: var(--accent-strong);
   font-family: 'Gochi Hand', 'Comic Sans MS', 'Marker Felt', cursive;
-  font-size: clamp(36px, 5.5vw, 44px);
+  font-size: clamp(2.25rem, 5.5vw, 2.75rem);
   line-height: 1;
   white-space: nowrap;
 }
 .muted {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .price {
   font-family: 'Noto Sans SC', sans-serif;
@@ -339,18 +340,18 @@ strong {
 .app-tabbar .van-tabbar-item {
   position: relative;
   background: transparent;
-  font-size: 12px;
-  gap: 3px;
-  padding-block-end: 6px;
+  font-size: 0.75rem;
+  gap: 0.1875rem;
+  padding-block-end: 0.375rem;
 }
 .app-tabbar .van-tabbar-item__icon {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 36px;
+  width: 3.5rem;
+  height: 2.25rem;
   margin-bottom: 0;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 62.4375rem;
 }
 .app-tabbar .van-tabbar-item--active {
   font-weight: 700;
@@ -362,9 +363,9 @@ strong {
 .app-tabbar .van-tabbar-item--active::after {
   content: '';
   position: absolute;
-  bottom: 5px;
-  width: 5px;
-  height: 5px;
+  bottom: 0.3125rem;
+  width: 0.3125rem;
+  height: 0.3125rem;
   border-radius: 50%;
   background: currentColor;
 }
@@ -429,76 +430,76 @@ strong {
   overflow: hidden;
 }
 .order-scroll {
-  container: menu / inline-size;
+  container: menu / size;
   flex: 1;
   min-height: 0;
   min-width: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
-  scroll-padding-block: 12px;
+  scroll-padding-block: 0.75rem;
 }
 .order-pocket {
   display: none;
 }
 .order-controls {
-  padding-top: 8px;
+  padding-top: 0.5rem;
 }
 .order-date-row {
   display: flex;
   flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
-  padding: 0 20px;
-  min-height: 32px;
-  gap: 4px 10px;
+  padding: 0 1.25rem;
+  min-height: 2rem;
+  gap: 0.25rem 0.625rem;
   flex-wrap: wrap;
-  margin: 0 0 9px;
+  margin: 0 0 0.5625rem;
 }
 .date-button.base-button {
-  height: 32px;
-  font-size: 13px;
+  height: 2rem;
+  font-size: 0.8125rem;
   padding: 0;
   color: var(--muted);
 }
 .date-button .van-button__text {
-  gap: 5px;
+  gap: 0.3125rem;
 }
 .meal-tabs {
   display: grid;
   flex-shrink: 0;
   grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  padding: 0 18px 12px;
+  gap: 0.4375rem;
+  padding: 0 1.125rem 0.75rem;
 }
 .meal-tabs > button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 42px;
-  border-radius: 11px;
+  gap: 0.4375rem;
+  height: 2.625rem;
+  border-radius: 0.6875rem;
   background: var(--soft);
   color: var(--muted);
   transition: background 0.2s;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .meal-tabs > button.active {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 3px 8px #365b451a;
+  box-shadow: 0 0.1875rem 0.5rem #365b451a;
 }
 .meal-count {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 17px;
-  height: 17px;
+  min-width: 1.0625rem;
+  height: 1.0625rem;
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 10px;
-  padding: 0 3px;
+  font-size: 0.625rem;
+  padding: 0 0.1875rem;
 }
 .active .meal-count {
   background: #ffffff30;
@@ -507,9 +508,9 @@ strong {
 .menu-toolbar {
   flex-shrink: 0;
   display: flex;
-  gap: 6px;
+  gap: 0.375rem;
   align-items: center;
-  padding: 9px 16px;
+  padding: 0.5625rem 1rem;
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
@@ -521,60 +522,62 @@ strong {
 }
 .base-search .van-search__content {
   background: var(--soft);
-  padding-left: 11px;
-  border-radius: 9px;
+  padding-left: 0.6875rem;
+  border-radius: 0.5625rem;
 }
 .base-search .van-field {
-  padding: 5px 8px 5px 0;
+  padding: 0.3125rem 0.5rem 0.3125rem 0;
 }
 .base-search input {
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .add-dish-button.base-button {
-  height: 34px;
-  border-radius: 9px;
-  padding: 0 10px;
-  font-size: 13px;
+  height: 2.125rem;
+  border-radius: 0.5625rem;
+  padding: 0 0.625rem;
+  font-size: 0.8125rem;
 }
 .manage-hint {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 0.375rem;
   flex-wrap: wrap;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--accent);
   background: var(--accent-soft);
-  padding: 8px 18px;
+  padding: 0.5rem 1.125rem;
 }
 .menu-content {
   display: flex;
   align-items: flex-start;
-  min-height: var(--menu-viewport-height, 240px);
+  min-height: 100%;
+  min-height: 100cqh;
   background: var(--surface);
 }
 .category-sidebar {
   position: sticky;
   top: 0;
-  max-height: var(--menu-viewport-height, 50dvh);
-  flex: 0 0 86px;
+  max-height: 50vh;
+  max-height: 100cqh;
+  flex: 0 0 5.375rem;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: none;
   background: var(--soft);
-  padding-top: 10px;
+  padding-top: 0.625rem;
 }
 .category-sidebar > button {
   width: 100%;
-  min-height: 66px;
+  min-height: 4.125rem;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 5px;
-  padding: 13px 8px;
-  font-size: 14px;
+  gap: 0.3125rem;
+  padding: 0.8125rem 0.5rem;
+  font-size: 0.875rem;
   color: var(--muted);
   line-height: 1.5;
   word-break: break-word;
@@ -586,9 +589,9 @@ strong {
 }
 .category-indicator {
   position: absolute;
-  width: 3px;
-  height: 24px;
-  border-radius: 0 4px 4px 0;
+  width: 0.1875rem;
+  height: 1.5rem;
+  border-radius: 0 0.25rem 0.25rem 0;
   background: var(--accent);
   left: 0;
   top: 50%;
@@ -598,11 +601,11 @@ strong {
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 218px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.625rem), 1fr));
   align-content: start;
-  column-gap: 16px;
-  padding: 0 14px;
-  padding-bottom: 12px;
+  column-gap: 1rem;
+  padding: 0 0.875rem;
+  padding-bottom: 0.75rem;
 }
 .dish-list > :is(.list-heading, .list-end, .base-empty) {
   grid-column: 1 / -1;
@@ -611,33 +614,33 @@ strong {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 17px 0 5px;
-  gap: 8px;
+  padding: 1.0625rem 0 0.3125rem;
+  gap: 0.5rem;
 }
 .list-heading h1 {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.5px;
 }
 .list-heading > span {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--muted);
 }
 .menu-dish {
   display: flex;
-  gap: 11px;
-  padding: 17px 0;
+  gap: 0.6875rem;
+  padding: 1.0625rem 0;
   border-bottom: 1px solid var(--line);
-  min-height: 126px;
+  min-height: 7.875rem;
 }
 .dish-image-button {
-  flex: 0 0 85px;
-  width: 85px;
-  height: 91px;
-  border-radius: 11px;
+  flex: 0 0 5.3125rem;
+  width: 5.3125rem;
+  height: 5.6875rem;
+  border-radius: 0.6875rem;
   overflow: hidden;
 }
 .dish-image {
@@ -659,14 +662,14 @@ strong {
   background: radial-gradient(circle at 30% 30%, var(--hero), var(--accent-soft));
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0.375rem;
   justify-content: center;
   align-items: center;
   color: var(--muted);
 }
 .dish-placeholder span {
-  font-size: 9px;
-  letter-spacing: 2px;
+  font-size: 0.5625rem;
+  letter-spacing: 0.125rem;
 }
 .menu-dish-info {
   display: flex;
@@ -676,58 +679,58 @@ strong {
   padding: 0;
 }
 .dish-name {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
   text-align: left;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 .dish-ingredients-preview {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.7;
   color: var(--muted);
   white-space: normal;
   overflow-wrap: anywhere;
-  margin-top: 2px;
+  margin-top: 0.125rem;
 }
 .dish-tag {
-  font-size: 11px;
+  font-size: 0.6875rem;
   background: var(--breakfast-soft);
   color: var(--breakfast);
-  border-radius: 3px;
-  padding: 1px 5px;
+  border-radius: 0.1875rem;
+  padding: 1px 0.3125rem;
   align-self: flex-start;
-  margin-top: 5px;
+  margin-top: 0.3125rem;
 }
 .dish-price-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 0.25rem;
   margin-top: auto;
-  padding-top: 5px;
+  padding-top: 0.3125rem;
 }
 .dish-price-row .price {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 .dish-price-row .price small {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .quantity-control {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.3125rem;
 }
 .quantity-control > span {
-  min-width: 14px;
-  font-size: 14px;
+  min-width: 0.875rem;
+  font-size: 0.875rem;
   text-align: center;
 }
 .quantity-button.base-button {
-  width: 32px;
-  height: 32px;
+  width: 2rem;
+  height: 2rem;
   padding: 0;
   border-radius: 50%;
 }
@@ -747,28 +750,28 @@ strong {
   flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 12px 18px;
+  gap: 0.5rem;
+  padding: 0.75rem 1.125rem;
   background: var(--surface);
-  box-shadow: 0 -4px 15px #37452b06;
+  box-shadow: 0 -0.25rem 0.9375rem #37452b06;
   border-top: 1px solid var(--line);
 }
 .pocket-bar > .base-button {
-  border-radius: 24px;
-  height: 43px;
-  min-width: 100px;
-  font-size: 14px;
+  border-radius: 1.5rem;
+  height: 2.6875rem;
+  min-width: 6.25rem;
+  font-size: 0.875rem;
 }
 .pocket-summary {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
   text-align: left;
   min-width: 0;
 }
 .bag-icon {
-  width: 45px;
-  height: 45px;
+  width: 2.8125rem;
+  height: 2.8125rem;
   border-radius: 50%;
   background: var(--accent);
   color: var(--on-accent);
@@ -780,39 +783,39 @@ strong {
 }
 .bag-icon b {
   position: absolute;
-  right: -2px;
-  top: -3px;
-  height: 19px;
-  min-width: 19px;
-  padding: 0 4px;
+  right: -0.125rem;
+  top: -0.1875rem;
+  height: 1.1875rem;
+  min-width: 1.1875rem;
+  padding: 0 0.25rem;
   display: flex;
   justify-content: center;
   align-items: center;
   background: var(--accent);
   color: var(--on-accent);
-  border: 2px solid var(--line);
-  border-radius: 12px;
-  font-size: 10px;
+  border: 0.125rem solid var(--line);
+  border-radius: 0.75rem;
+  font-size: 0.625rem;
   font-weight: 500;
 }
 .pocket-summary > span:last-child {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 0.1875rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .pocket-summary strong {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .pocket-summary strong.price {
-  font-size: 22px;
+  font-size: 1.375rem;
   line-height: 1.2;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 .pocket-summary > span > small {
-  font-size: 10px;
+  font-size: 0.625rem;
   color: var(--muted);
 }
 
@@ -820,20 +823,20 @@ strong {
 .view-switcher {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
   background: var(--soft);
 }
 .view-switcher > :is(a, button) {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
-  padding: 6px 4px;
-  border-radius: 9px;
+  min-height: 2.375rem;
+  padding: 0.375rem 0.25rem;
+  border-radius: 0.5625rem;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .view-switcher > [aria-current='page'],
 .view-switcher > [aria-pressed='true'] {
@@ -849,56 +852,56 @@ strong {
 }
 .recipe-modes {
   flex-shrink: 0;
-  max-width: 420px;
-  margin: 8px 19px 0;
+  max-width: 26.25rem;
+  margin: 0.5rem 1.1875rem 0;
 }
 .recipe-page > .scroll-page {
-  padding-top: 10px;
+  padding-top: 0.625rem;
 }
 .scroll-page {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 16px 19px 24px;
+  padding: 1rem 1.1875rem 1.5rem;
   scrollbar-width: thin;
 }
 .page-intro {
-  padding: 7px 1px 21px;
+  padding: 0.4375rem 1px 1.3125rem;
 }
 .page-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 0.375rem;
   flex-wrap: wrap;
 }
 .page-title-row h1 {
-  font-size: 27px;
+  font-size: 1.6875rem;
   font-weight: 600;
   letter-spacing: 1px;
 }
 .intro-icon {
-  width: 43px;
-  height: 43px;
+  width: 2.6875rem;
+  height: 2.6875rem;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 0.875rem;
   background: var(--accent-soft);
   color: var(--muted);
 }
 .day-summary {
   display: grid;
   grid-template-columns: 1fr 1fr 1.15fr;
-  padding: 20px 8px;
-  border-radius: 16px;
+  padding: 1.25rem 0.5rem;
+  border-radius: 1rem;
   background: var(--accent-soft);
 }
 .day-summary > div {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.5rem;
   text-align: center;
   border-right: 1px solid var(--line);
 }
@@ -907,70 +910,70 @@ strong {
 }
 .day-summary > div > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .day-summary strong {
-  font-size: 24px;
+  font-size: 1.5rem;
   color: var(--accent-strong);
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 .day-summary strong small {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 400;
 }
 .day-filters {
   display: flex;
-  padding: 5px;
+  padding: 0.3125rem;
   background: var(--soft);
-  border-radius: 11px;
-  margin: 21px 0;
-  gap: 4px;
+  border-radius: 0.6875rem;
+  margin: 1.3125rem 0;
+  gap: 0.25rem;
 }
 .day-filters > button {
   flex: 1;
-  font-size: 13px;
-  height: 34px;
-  border-radius: 8px;
+  font-size: 0.8125rem;
+  height: 2.125rem;
+  border-radius: 0.5rem;
   color: var(--muted);
 }
 .day-filters > button.active {
   background: var(--surface);
   color: var(--accent);
-  box-shadow: 0 2px 6px #45513908;
+  box-shadow: 0 0.125rem 0.375rem #45513908;
   font-weight: 500;
 }
 .meal-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
   align-items: start;
-  gap: 16px;
+  gap: 1rem;
 }
 .meal-card {
   container: meal / inline-size;
   min-width: 0;
-  border-radius: 15px;
+  border-radius: 0.9375rem;
 }
 .meal-card:only-child {
   width: 100%;
-  max-width: 720px;
+  max-width: 45rem;
   justify-self: center;
 }
 .meal-card-heading {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 1px 12px;
+  gap: 0.625rem;
+  padding: 0 1px 0.75rem;
 }
 .meal-icon {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 39px;
-  height: 39px;
-  border-radius: 12px;
+  width: 2.4375rem;
+  height: 2.4375rem;
+  border-radius: 0.75rem;
   background: var(--breakfast-soft);
   color: var(--breakfast);
 }
@@ -987,41 +990,41 @@ strong {
   min-width: 0;
 }
 .meal-card-heading h2 {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 .meal-card-heading h2 > span {
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 400;
   color: var(--muted);
-  margin-left: 9px;
+  margin-left: 0.5625rem;
 }
 .meal-card-heading small {
   display: block;
-  margin-top: 3px;
-  font-size: 10px;
+  margin-top: 0.1875rem;
+  font-size: 0.625rem;
   color: var(--muted);
 }
 .meal-card-body {
   background: var(--surface);
-  padding: 0 15px;
-  border-radius: 15px;
-  box-shadow: 0 4px 16px #3a432c03;
+  padding: 0 0.9375rem;
+  border-radius: 0.9375rem;
+  box-shadow: 0 0.25rem 1rem #3a432c03;
 }
 .meal-dish {
   display: grid;
-  grid-template-columns: 50px minmax(0, 1fr) 25px;
-  gap: 6px 10px;
+  grid-template-columns: 3.125rem minmax(0, 1fr) 1.5625rem;
+  gap: 0.375rem 0.625rem;
   align-items: center;
-  padding: 14px 0;
+  padding: 0.875rem 0;
   border-bottom: 1px solid var(--line);
 }
 .meal-dish-image {
   grid-row: 1 / 3;
-  height: 50px;
-  width: 50px;
+  height: 3.125rem;
+  width: 3.125rem;
   flex-shrink: 0;
-  border-radius: 10px;
+  border-radius: 0.625rem;
   overflow: hidden;
 }
 .meal-dish-label {
@@ -1031,7 +1034,7 @@ strong {
   text-align: left;
 }
 .meal-dish-label > strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.5;
   display: block;
@@ -1039,10 +1042,10 @@ strong {
 }
 .meal-dish-label > small {
   display: flex;
-  gap: 9px;
-  font-size: 12px;
+  gap: 0.5625rem;
+  font-size: 0.75rem;
   color: var(--muted);
-  margin-top: 5px;
+  margin-top: 0.3125rem;
   flex-wrap: wrap;
   overflow-wrap: anywhere;
 }
@@ -1050,14 +1053,14 @@ strong {
   grid-column: 2;
   white-space: normal;
   overflow-wrap: anywhere;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
 }
 .remove-dish.base-button {
   grid-column: 3;
   grid-row: 1 / 3;
-  height: 32px;
-  width: 25px;
+  height: 2rem;
+  width: 1.5625rem;
   padding: 0;
   color: var(--muted);
 }
@@ -1065,92 +1068,92 @@ strong {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 0.4375rem;
   width: 100%;
-  padding: 16px 0;
-  font-size: 13px;
+  padding: 1rem 0;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .meal-total {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 13px 0 16px;
+  padding: 0.8125rem 0 1rem;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .meal-total > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 .meal-total .price {
-  font-size: 19px;
+  font-size: 1.1875rem;
   color: var(--accent-strong);
 }
 .empty-meal {
-  padding: 25px 0 14px;
+  padding: 1.5625rem 0 0.875rem;
   color: var(--muted);
   text-align: center;
 }
 .empty-meal p {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
-  margin-top: 10px;
+  margin-top: 0.625rem;
 }
 .return-today {
-  margin-top: 16px;
+  margin-top: 1rem;
 }
 .month-summary {
-  margin-bottom: 20px;
+  margin-bottom: 1.25rem;
 }
 .calendar-card {
   background: var(--surface);
-  border-radius: 17px;
-  padding: 12px 10px 15px;
+  border-radius: 1.0625rem;
+  padding: 0.75rem 0.625rem 0.9375rem;
 }
 .calendar-heading {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding-bottom: 15px;
+  gap: 0.125rem;
+  padding-bottom: 0.9375rem;
 }
 .calendar-heading h2 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .calendar-heading > .base-button:last-child {
   margin-left: auto;
 }
 .calendar-heading .icon-button {
-  width: 30px;
+  width: 1.875rem;
 }
 .weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   text-align: center;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--muted);
-  padding-bottom: 8px;
+  padding-bottom: 0.5rem;
 }
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px 2px;
+  gap: 0.1875rem 0.125rem;
 }
 .calendar-day,
 .calendar-blank {
-  min-height: 64px;
+  min-height: 4rem;
   min-width: 0;
   display: flex;
   align-items: center;
   flex-direction: column;
-  border-radius: 10px;
-  padding: 8px 1px 5px;
-  gap: 3px;
+  border-radius: 0.625rem;
+  padding: 0.5rem 1px 0.3125rem;
+  gap: 0.1875rem;
 }
 .calendar-day > strong {
   font-weight: 500;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 .calendar-day.selected {
@@ -1165,7 +1168,7 @@ strong {
   background: var(--accent-soft);
 }
 .day-amount {
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.4;
   max-width: 100%;
   white-space: normal;
@@ -1176,7 +1179,7 @@ strong {
   color: var(--on-accent);
 }
 .day-empty-mark {
-  font-size: 10px;
+  font-size: 0.625rem;
   color: var(--muted);
 }
 .selected .day-empty-mark {
@@ -1184,12 +1187,12 @@ strong {
 }
 .meal-dots {
   display: flex;
-  gap: 3px;
+  gap: 0.1875rem;
   margin-top: auto;
 }
 .meal-dots i {
-  width: 3px;
-  height: 3px;
+  width: 0.1875rem;
+  height: 0.1875rem;
   border-radius: 50%;
   background: var(--soft);
 }
@@ -1207,60 +1210,60 @@ strong {
 }
 .calendar-legend {
   display: flex;
-  gap: 12px;
+  gap: 0.75rem;
   align-items: center;
-  font-size: 10px;
+  font-size: 0.625rem;
   color: var(--muted);
   border-top: 1px solid var(--line);
-  margin: 12px 5px 0;
-  padding-top: 14px;
+  margin: 0.75rem 0.3125rem 0;
+  padding-top: 0.875rem;
   flex-wrap: wrap;
 }
 .calendar-legend > span {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
   white-space: nowrap;
 }
 .calendar-legend i {
   display: inline-block;
-  width: 5px;
-  height: 5px;
+  width: 0.3125rem;
+  height: 0.3125rem;
   border-radius: 50%;
 }
 .calendar-legend small {
   margin-left: auto;
-  font-size: 9px;
+  font-size: 0.5625rem;
 }
 .selected-day {
-  margin-top: 25px;
+  margin-top: 1.5625rem;
 }
 .selected-day > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
-  padding: 0 2px 14px;
+  gap: 0.3125rem;
+  padding: 0 0.125rem 0.875rem;
   flex-wrap: wrap;
 }
 .selected-day h2 {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 .selected-day > header .muted {
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 .month-meal-list {
   background: var(--surface);
-  border-radius: 15px;
-  padding: 0 14px;
+  border-radius: 0.9375rem;
+  padding: 0 0.875rem;
 }
 .month-meal {
   width: 100%;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 16px 0;
+  gap: 0.625rem;
+  padding: 1rem 0;
   text-align: left;
   border-bottom: 1px solid var(--line);
 }
@@ -1268,65 +1271,62 @@ strong {
   border-bottom: 0;
 }
 .month-meal .meal-icon {
-  width: 35px;
-  height: 35px;
-  border-radius: 10px;
+  width: 2.1875rem;
+  height: 2.1875rem;
+  border-radius: 0.625rem;
 }
 .month-meal-text {
   min-width: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0.375rem;
 }
 .month-meal-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 .month-meal-heading > strong {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
 }
 .month-meal-text > small {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--muted);
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.8;
 }
 .month-meal-heading > .price {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--accent-strong);
 }
 .month-note {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   text-align: center;
-  margin: 23px 0 5px;
+  margin: 1.4375rem 0 0.3125rem;
 }
 
 /* Teleported popups need the side insets that the app shell already applies. */
 .app-sheet.van-popup,
 .van-calendar__popup.van-popup {
-  width: min(
-    calc(var(--app-width, 100%) - env(safe-area-inset-left) - env(safe-area-inset-right)),
-    640px
-  );
-  left: calc(var(--viewport-left, 0px) + env(safe-area-inset-left));
-  right: calc(var(--viewport-right, 0px) + env(safe-area-inset-right));
+  width: min(calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)), 40rem);
+  left: env(safe-area-inset-left);
+  right: env(safe-area-inset-right);
   margin-inline: auto;
-  bottom: var(--viewport-bottom, 0px);
-  max-height: calc(var(--app-height, 100dvh) - env(safe-area-inset-top) - 12px);
+  max-height: calc(100vh - env(safe-area-inset-top) - 0.75rem);
+  max-height: calc(100dvh - env(safe-area-inset-top) - 0.75rem);
 }
 .app-sheet.van-popup {
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: var(--surface);
-  border-radius: 24px 24px 0 0;
+  border-radius: 1.5rem 1.5rem 0 0;
 }
 .app-sheet > section {
   outline: 0;
@@ -1337,19 +1337,19 @@ strong {
 }
 .sheet-handle {
   flex-shrink: 0;
-  height: 4px;
-  width: 34px;
+  height: 0.25rem;
+  width: 2.125rem;
   background: var(--soft);
-  margin: 11px auto 3px;
-  border-radius: 3px;
+  margin: 0.6875rem auto 0.1875rem;
+  border-radius: 0.1875rem;
 }
 .sheet-header {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 15px 21px 18px;
-  gap: 8px;
+  padding: 0.9375rem 1.3125rem 1.125rem;
+  gap: 0.5rem;
 }
 .sheet-header > div {
   flex: 1;
@@ -1357,13 +1357,13 @@ strong {
   overflow-wrap: anywhere;
 }
 .sheet-header h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 .sheet-header p {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
-  margin-top: 7px;
+  margin-top: 0.4375rem;
   line-height: 1.7;
 }
 .sheet-header .icon-button {
@@ -1371,44 +1371,44 @@ strong {
   color: var(--muted);
 }
 .sheet-body {
-  padding: 0 22px 20px;
+  padding: 0 1.375rem 1.25rem;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-padding-block: 16px;
+  scroll-padding-block: 1rem;
 }
 .sheet-footer {
   flex-shrink: 0;
-  padding: 14px 22px 18px;
+  padding: 0.875rem 1.375rem 1.125rem;
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
 .category-form {
   display: flex;
   align-items: end;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .category-form .base-field {
   flex: 1;
   min-width: 0;
 }
 .managed-categories {
-  margin-top: 14px;
+  margin-top: 0.875rem;
 }
 .managed-categories > li {
-  padding-block: 9px;
+  padding-block: 0.5625rem;
   border-top: 1px solid var(--line);
 }
 .managed-category-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .managed-category-name {
   display: grid;
-  gap: 2px;
+  gap: 0.125rem;
   overflow-wrap: anywhere;
 }
 .managed-category-name > small {
@@ -1416,10 +1416,10 @@ strong {
 }
 .managed-category-actions {
   display: flex;
-  gap: 3px;
+  gap: 0.1875rem;
 }
 .van-dialog {
-  max-width: calc(100% - 48px);
+  max-width: calc(100% - 3rem);
 }
 .app-confirm .van-dialog__message {
   line-height: 1.8;
@@ -1644,33 +1644,33 @@ strong {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 5px;
-  font-size: 12px;
+  margin-bottom: 0.3125rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .pocket-item {
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-columns: 3.375rem minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 15px 0;
+  gap: 0.75rem;
+  padding: 0.9375rem 0;
   border-bottom: 1px solid var(--line);
 }
 .pocket-item > .dish-image {
-  width: 54px;
-  height: 54px;
+  width: 3.375rem;
+  height: 3.375rem;
   flex-shrink: 0;
-  border-radius: 9px;
+  border-radius: 0.5625rem;
 }
 .pocket-item > div:nth-child(2) {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 0.4375rem;
 }
 .pocket-item strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -1679,118 +1679,118 @@ strong {
   justify-self: end;
 }
 .pocket-item .price {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .pocket-sheet-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 0.625rem;
   flex-wrap: wrap;
 }
 .pocket-sheet-footer > span {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .pocket-sheet-footer .price {
-  font-size: 24px;
-  margin-left: 8px;
+  font-size: 1.5rem;
+  margin-left: 0.5rem;
   color: var(--accent-strong);
 }
 
-@container app (max-width: 374px) {
+@container app (max-width: 23.375rem) {
   .recipe-modes {
-    margin-inline: 14px;
+    margin-inline: 0.875rem;
   }
   .app-header {
-    padding-inline: 16px;
+    padding-inline: 1rem;
   }
   .category-sidebar {
-    flex-basis: 74px;
+    flex-basis: 4.625rem;
   }
   .category-sidebar > button {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .dish-list {
-    padding-inline: 10px;
+    padding-inline: 0.625rem;
   }
   .menu-dish {
-    gap: 9px;
+    gap: 0.5625rem;
   }
   .dish-image-button {
-    width: 71px;
-    flex-basis: 71px;
-    height: 84px;
+    width: 4.4375rem;
+    flex-basis: 4.4375rem;
+    height: 5.25rem;
   }
   .dish-name {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .quantity-button.base-button {
-    width: 27px;
-    height: 27px;
+    width: 1.6875rem;
+    height: 1.6875rem;
   }
   .quantity-control {
-    gap: 3px;
+    gap: 0.1875rem;
   }
   .scroll-page {
-    padding-inline: 14px;
+    padding-inline: 0.875rem;
   }
   .calendar-legend {
-    gap: 8px;
+    gap: 0.5rem;
   }
   .pocket-bar {
-    padding-inline: 14px;
+    padding-inline: 0.875rem;
   }
   .pocket-summary {
-    gap: 8px;
+    gap: 0.5rem;
   }
 }
-@media (min-width: 521px) {
+@media (min-width: 32.5625rem) {
   body {
     background:
       radial-gradient(ellipse at 25% 20%, var(--paper) 0%, transparent 55%),
       radial-gradient(ellipse at 75% 75%, var(--accent-soft) 0%, transparent 50%), var(--canvas);
   }
 }
-@container menu (min-width: 521px) {
+@container menu (min-width: 32.5625rem) {
   .dish-image-button {
-    width: 110px;
-    flex-basis: 110px;
-    height: 105px;
+    width: 6.875rem;
+    flex-basis: 6.875rem;
+    height: 6.5625rem;
   }
   .menu-dish {
-    padding-block: 20px;
-    gap: 15px;
+    padding-block: 1.25rem;
+    gap: 0.9375rem;
   }
   .dish-name {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .dish-ingredients-preview {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .dish-tag {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .quantity-button.base-button {
-    width: 32px;
-    height: 32px;
+    width: 2rem;
+    height: 2rem;
   }
 }
-@container app (min-width: 768px) {
+@container app (min-width: 48rem) {
   .recipe-modes {
-    margin-inline: 28px;
+    margin-inline: 1.75rem;
   }
   .app-header {
-    min-height: calc(76px + env(safe-area-inset-top));
-    padding: calc(16px + env(safe-area-inset-top)) 28px 16px;
+    min-height: calc(4.75rem + env(safe-area-inset-top));
+    padding: calc(1rem + env(safe-area-inset-top)) 1.75rem 1rem;
   }
   .order-controls {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 24px;
+    gap: 1.5rem;
     align-items: end;
-    padding: 12px 28px 20px;
+    padding: 0.75rem 1.75rem 1.25rem;
   }
   .order-selection {
     min-width: 0;
@@ -1811,135 +1811,135 @@ strong {
     background: var(--surface);
   }
   .menu-toolbar .base-search .van-field {
-    padding-block: 9px;
+    padding-block: 0.5625rem;
   }
   .add-dish-button.base-button {
-    height: 42px;
-    padding-inline: 14px;
+    height: 2.625rem;
+    padding-inline: 0.875rem;
   }
   .menu-content {
     display: grid;
-    grid-template-columns: 132px minmax(0, 1fr);
+    grid-template-columns: 8.25rem minmax(0, 1fr);
   }
   .category-sidebar > button {
-    font-size: 15px;
-    min-height: 68px;
+    font-size: 0.9375rem;
+    min-height: 4.25rem;
   }
   .dish-list {
-    gap: 0 24px;
-    padding-inline: 24px;
+    gap: 0 1.5rem;
+    padding-inline: 1.5rem;
   }
   .menu-dish {
-    gap: 12px;
+    gap: 0.75rem;
     min-width: 0;
   }
   .dish-image-button {
-    width: 94px;
-    flex-basis: 94px;
-    height: 104px;
+    width: 5.875rem;
+    flex-basis: 5.875rem;
+    height: 6.5rem;
   }
   .pocket-bar {
-    padding-inline: 28px;
+    padding-inline: 1.75rem;
   }
   .pocket-bar > .base-button {
-    min-width: 160px;
+    min-width: 10rem;
   }
   .scroll-page {
-    padding: 20px 28px 28px;
+    padding: 1.25rem 1.75rem 1.75rem;
   }
   .page-intro {
-    padding-bottom: 24px;
+    padding-bottom: 1.5rem;
   }
   .page-title-row h1 {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
   .day-summary {
-    padding-block: 22px;
+    padding-block: 1.375rem;
   }
   .day-summary strong {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
   .day-summary > div > span {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .day-filters {
-    max-width: 480px;
+    max-width: 30rem;
   }
 }
-@container app (min-width: 800px) {
+@container app (min-width: 50rem) {
   .month-content {
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: start;
-    gap: 24px;
+    gap: 1.5rem;
   }
   .calendar-card {
-    padding: 18px 14px;
+    padding: 1.125rem 0.875rem;
   }
   .selected-day {
     margin-top: 0;
     min-width: 0;
   }
 }
-@container app (max-height: 740px) {
+@container app (max-height: 46.25rem) {
   .app-header {
-    min-height: calc(58px + env(safe-area-inset-top));
-    padding-block: calc(8px + env(safe-area-inset-top)) 8px;
+    min-height: calc(3.625rem + env(safe-area-inset-top));
+    padding-block: calc(0.5rem + env(safe-area-inset-top)) 0.5rem;
   }
   .order-date-row {
-    margin-bottom: 5px;
+    margin-bottom: 0.3125rem;
   }
   .meal-tabs {
-    padding-bottom: 8px;
+    padding-bottom: 0.5rem;
   }
   .meal-tabs > button {
-    height: 37px;
+    height: 2.3125rem;
   }
 }
-@media (max-height: 500px) {
+@media (max-height: 31.25rem) {
   .sheet-header {
-    padding-block: 10px;
+    padding-block: 0.625rem;
   }
   .sheet-header p {
-    margin-top: 4px;
+    margin-top: 0.25rem;
   }
   .sheet-footer {
-    padding-block: 10px;
+    padding-block: 0.625rem;
   }
 }
-@container app (min-width: 480px) and (max-height: 500px) {
+@container app (min-width: 30rem) and (max-height: 31.25rem) {
   .app-header {
-    min-height: calc(46px + env(safe-area-inset-top));
-    padding-block: calc(4px + env(safe-area-inset-top)) 4px;
+    min-height: calc(2.875rem + env(safe-area-inset-top));
+    padding-block: calc(0.25rem + env(safe-area-inset-top)) 0.25rem;
   }
   .brand-wordmark {
-    font-size: 34px;
+    font-size: 2.125rem;
   }
   .app-tabbar {
-    --van-tabbar-height: 48px;
+    --van-tabbar-height: 3rem;
   }
   .app-tabbar .van-tabbar-item {
     flex-direction: row;
-    gap: 5px;
+    gap: 0.3125rem;
     padding-block-end: 0;
   }
   .app-tabbar .van-tabbar-item__icon {
-    width: 38px;
-    height: 30px;
+    width: 2.375rem;
+    height: 1.875rem;
   }
   .app-tabbar .van-tabbar-item--active::after {
-    bottom: 3px;
+    bottom: 0.1875rem;
   }
   .order-controls {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.875rem), 1fr));
     align-items: end;
-    gap: 5px 12px;
-    padding: 5px 16px 8px;
+    gap: 0.3125rem 0.75rem;
+    padding: 0.3125rem 1rem 0.5rem;
   }
   .order-date-row {
     padding: 0;
-    margin-bottom: 3px;
+    margin-bottom: 0.1875rem;
   }
   .meal-tabs,
   .menu-toolbar {
@@ -1951,58 +1951,58 @@ strong {
     background: transparent;
   }
   .menu-toolbar .base-search .van-field {
-    padding-block: 5px;
+    padding-block: 0.3125rem;
   }
   .category-sidebar > button {
-    min-height: 46px;
-    padding-block: 7px;
+    min-height: 2.875rem;
+    padding-block: 0.4375rem;
   }
   .list-heading {
-    padding-block: 8px 3px;
+    padding-block: 0.5rem 0.1875rem;
   }
   .menu-dish {
     min-height: 0;
-    padding-block: 10px;
+    padding-block: 0.625rem;
   }
   .dish-image-button {
-    width: 68px;
-    flex-basis: 68px;
-    height: 70px;
+    width: 4.25rem;
+    flex-basis: 4.25rem;
+    height: 4.375rem;
   }
   .pocket-bar {
-    padding-block: 6px;
+    padding-block: 0.375rem;
   }
   .pocket-bar > .base-button {
-    height: 40px;
+    height: 2.5rem;
   }
   .pocket-bar .bag-icon {
-    width: 36px;
-    height: 36px;
+    width: 2.25rem;
+    height: 2.25rem;
   }
   .scroll-page {
-    padding-block: 10px 18px;
+    padding-block: 0.625rem 1.125rem;
   }
   .recipe-modes {
-    margin-top: 5px;
+    margin-top: 0.3125rem;
   }
   .page-intro {
-    padding-block: 0 12px;
+    padding-block: 0 0.75rem;
   }
   .day-summary {
-    padding-block: 12px;
+    padding-block: 0.75rem;
   }
   .day-filters {
-    margin-block: 12px 16px;
+    margin-block: 0.75rem 1rem;
   }
   .calendar-day,
   .calendar-blank {
-    min-height: 44px;
-    padding-block: 4px;
-    gap: 2px;
+    min-height: 2.75rem;
+    padding-block: 0.25rem;
+    gap: 0.125rem;
   }
 }
-@container app (max-height: 500px) {
-  @container menu (min-width: 768px) {
+@container app (max-height: 31.25rem) {
+  @container menu (min-width: 48rem) {
     .order-controls {
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
     }
@@ -2010,7 +2010,7 @@ strong {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
-      gap: 10px;
+      gap: 0.625rem;
     }
     .order-date-row {
       margin: 0;
