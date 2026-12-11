@@ -8,6 +8,7 @@ function rgb(hex) {
 for (const item of THEMES) {
   test(`内置主题 ${item.name}：切换、刷新恢复、跨页和弹层一致`, async ({ page }) => {
     const palette = getTheme(item.id).colors;
+    const wordmark = page.locator('.brand-wordmark');
     await page.setViewportSize(
       item.id === 'night' ? { width: 768, height: 1024 } : { width: 320, height: 568 },
     );
@@ -37,10 +38,14 @@ for (const item of THEMES) {
     if (item.artwork) {
       const menuHeading = page.getByRole('heading', { name: '好味菜单', level: 1 });
       await expect(menuHeading).toBeInViewport();
-      await expect(menuHeading).toHaveCSS('font-family', /ZCOOL KuaiLe/);
+      await expect(menuHeading).toHaveCSS('font-family', /Xiaolai/);
+      await expect(wordmark).toHaveCSS('font-family', /Xiaolai/);
       expect(
         await menuHeading.evaluate(async (heading) => {
-          const fonts = await document.fonts.load('16px "ZCOOL KuaiLe"', heading.textContent);
+          const fonts = await document.fonts.load(
+            '16px "Xiaolai"',
+            `${heading.textContent} Twinkle`,
+          );
           return fonts.some((font) => font.status === 'loaded');
         }),
       ).toBe(true);
@@ -136,7 +141,8 @@ for (const item of THEMES) {
       await dialog.getByRole('button', { name: '完成', exact: true }).click();
       await expect(page.getByRole('tablist').locator('svg')).toHaveCount(3);
       await expect(page.getByRole('tablist').locator('img')).toHaveCount(0);
-      await expect(page.locator('body')).not.toHaveCSS('font-family', /ZCOOL KuaiLe/);
+      await expect(page.locator('body')).not.toHaveCSS('font-family', /Xiaolai/);
+      await expect(wordmark).toHaveCSS('font-family', /Gochi Hand/);
     }
   });
 }
