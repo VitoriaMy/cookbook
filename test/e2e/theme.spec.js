@@ -54,7 +54,7 @@ for (const item of THEMES) {
         .poll(() => orderImages.evaluateAll((icons) => icons.every((img) => img.naturalWidth > 0)))
         .toBe(true);
       const orderIcons = await page
-        .locator('main .theme-icon-art > img')
+        .locator('main .theme-icon-art > img:visible')
         .evaluateAll((icons) => icons.map((icon) => icon.src));
       expect(new Set(orderIcons).size).toBe(orderIcons.length);
       await expect(page.locator('.theme-icon-art svg')).toHaveCount(0);
@@ -80,6 +80,10 @@ for (const item of THEMES) {
       await page.setViewportSize({ width: 768, height: 1024 });
       await expect(menuHeading).toBeInViewport();
       await page.screenshot({ path: 'test-results/theme-starfolk-order-tablet.png' });
+      await page.setViewportSize({ width: 1024, height: 768 });
+      const pocket = page.getByRole('complementary', { name: '当前餐袋' });
+      await expect(pocket.locator('.bag-icon img')).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: 'test-results/theme-starfolk-tablet-landscape.png' });
       await page.setViewportSize({ width: 568, height: 320 });
       await expect(selectedTab).toHaveCSS('flex-direction', 'row');
       await expect(selectedIcon.locator('img')).toBeInViewport({ ratio: 1 });
