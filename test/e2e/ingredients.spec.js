@@ -49,6 +49,10 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
   await page.getByRole('button', { name: '晚餐', exact: true }).click();
   await page.getByRole('button', { name: '用这份菜谱生成买菜清单' }).click();
   await expect(page.getByRole('heading', { name: '买菜清单' })).toBeVisible();
+  const view = page.getByRole('navigation', { name: '买菜清单视图' });
+  const showList = view.getByRole('button', { name: '清单明细' });
+  const showImport = view.getByRole('button', { name: '从菜谱导入' });
+  await expect(showImport).toHaveAttribute('aria-pressed', 'true');
   const preview = page.getByRole('region', { name: '从菜谱导入' });
   const breakfast = preview.getByRole('article', { name: '香煎鸡腿饭' });
   const soup = preview.getByRole('article', { name: '奶油南瓜汤' });
@@ -88,10 +92,13 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
   await dinnerScope.click();
   await expect(breakfast).toHaveCount(0);
   await expect(dinner.getByRole('button', { name: '鸡蛋 家里已有' })).toBeDisabled();
+  await noodles.click();
+  await showList.click();
+  await expect(preview).toBeHidden();
   await page.getByLabel('手动添加待买食材').fill('鲜牛奶');
   await page.getByRole('button', { name: '添加', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: '鲜牛奶' })).toBeVisible();
-  await noodles.click();
+  await showImport.click();
   await expect(noodles).toHaveAttribute('aria-pressed', 'true');
   await expect(noodles.locator('svg')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -107,24 +114,27 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
   await addPicked.click();
   await expect(page.getByRole('status')).toContainText('已添加 1 种食材');
   await page.setViewportSize({ width: 320, height: 650 });
+  await showList.click();
   await expect(page.getByRole('checkbox', { name: '面条' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: '盐' })).toHaveCount(0);
+  await showImport.click();
   await expect(dinner.getByRole('button', { name: '面条 已在清单' })).toBeDisabled();
   await selectAll.click();
   await expect(addPicked).toContainText('（3）');
-  await expect(page.getByRole('checkbox', { name: '盐' })).toHaveCount(0);
   await addPicked.click();
   await expect(page.getByRole('status')).toContainText('已添加 3 种食材');
+  await expect(selectAll).toBeDisabled();
+  await expect(addPicked).toBeDisabled();
+  await showList.click();
   await expect(page.getByRole('checkbox')).toHaveCount(5);
   await expect(page.getByRole('checkbox', { name: '鸡蛋' })).toHaveCount(0);
   await expect(page.getByRole('checkbox', { name: '番茄' })).toHaveCount(0);
-  await expect(selectAll).toBeDisabled();
-  await expect(addPicked).toBeDisabled();
   await page.getByRole('checkbox', { name: '面条' }).click();
   await expect(
     page.getByRole('region', { name: '已买食材' }).getByRole('checkbox', { name: '面条' }),
   ).toBeChecked();
   await page.reload();
+  await showList.click();
   await expect(page.getByRole('checkbox', { name: '鲜牛奶' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: '面条' })).toBeChecked();
   await page.getByRole('button', { name: '移除鲜牛奶' }).click();
@@ -139,8 +149,14 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
   await dialog.getByRole('button', { name: '确认', exact: true }).click();
   await expect(pending).toHaveCount(0);
   await page.reload();
+  await showList.click();
   await expect(page.getByRole('checkbox', { name: '面条' })).toBeChecked();
   await expect(page.getByRole('checkbox')).toHaveCount(1);
+  await page.goto('./#/ingredients?section=shopping');
+  await expect(showList).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('手动添加待买食材')).toBeInViewport();
+  await expect(preview).toBeHidden();
+  await page.screenshot({ path: 'test-results/shopping-list-phone.png' });
   await page.setViewportSize({ width: 834, height: 1112 });
   await page.getByRole('button', { name: '现有食材' }).click();
   await page.getByRole('button', { name: '只看已有' }).click();
@@ -150,5 +166,9 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
       'true',
     );
   }
+  const pantryBox = await page.getByRole('region', { name: '选择现有食材' }).boundingBox();
+  const formBox = await page.getByLabel('食材名称', { exact: true }).boundingBox();
+  expect(formBox.x).toBeGreaterThan(pantryBox.x + pantryBox.width);
+  await expect(page.getByLabel('食材名称', { exact: true })).toBeInViewport();
   await page.screenshot({ path: 'test-results/pantry-tablet.png' });
 });

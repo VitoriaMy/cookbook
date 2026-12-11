@@ -12,7 +12,8 @@ const router = useRouter();
 const ingredients = useIngredientsStore();
 const page = ref();
 const shopping = computed(() => route.query.section === 'shopping');
-const date = computed(() => (validDate(route.query.date) ? route.query.date : todayKey()));
+const fromRecipe = computed(() => validDate(route.query.date));
+const date = computed(() => (fromRecipe.value ? route.query.date : todayKey()));
 const meal = computed(() =>
   MEALS.some(({ id }) => id === route.query.meal) ? route.query.meal : 'all',
 );
@@ -45,7 +46,13 @@ onMounted(() => ingredients.load());
       <BaseButton @click="ingredients.load">重试</BaseButton>
     </BaseEmpty>
     <template v-else>
-      <ShoppingPanel v-show="shopping" :key="`${date}:${meal}`" :date="date" :meal="meal" />
+      <ShoppingPanel
+        v-show="shopping"
+        :key="`${date}:${meal}:${fromRecipe}`"
+        :date="date"
+        :meal="meal"
+        :from-recipe="fromRecipe"
+      />
       <PantryPanel v-show="!shopping" />
     </template>
   </main>

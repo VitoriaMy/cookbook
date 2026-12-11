@@ -59,7 +59,7 @@ async function addCustom() {
 </script>
 
 <template>
-  <div class="ingredient-layout">
+  <div class="ingredient-layout pantry-layout">
     <section class="ingredient-card" aria-label="选择现有食材">
       <header class="ingredient-card-heading">
         <h2>

@@ -13,11 +13,12 @@ import {
   notify,
 } from './ui';
 
-const props = defineProps({ date: String, meal: String });
+const props = defineProps({ date: String, meal: String, fromRecipe: Boolean });
 const ingredients = useIngredientsStore();
 const planner = usePlannerStore();
 const date = ref(props.date);
 const meal = ref(props.meal);
+const panel = ref(props.fromRecipe ? 'import' : 'list');
 const name = ref('');
 const feedback = ref('');
 const picked = ref(new Set());
@@ -121,8 +122,30 @@ async function importRecipe() {
 </script>
 
 <template>
-  <div class="ingredient-layout shopping-layout">
-    <section class="ingredient-card shopping-import" aria-labelledby="shopping-import-title">
+  <div class="ingredient-layout shopping-layout" :data-panel="panel">
+    <nav class="view-switcher shopping-panel-switcher" aria-label="买菜清单视图">
+      <button
+        type="button"
+        aria-controls="shopping-details"
+        :aria-pressed="panel === 'list'"
+        @click="panel = 'list'"
+      >
+        清单明细
+      </button>
+      <button
+        type="button"
+        aria-controls="shopping-import"
+        :aria-pressed="panel === 'import'"
+        @click="panel = 'import'"
+      >
+        从菜谱导入
+      </button>
+    </nav>
+    <section
+      id="shopping-import"
+      class="ingredient-card shopping-import"
+      aria-labelledby="shopping-import-title"
+    >
       <header class="ingredient-card-heading">
         <h2 id="shopping-import-title">从菜谱导入</h2>
         <BaseDatePicker v-model="date" show-weekday />
@@ -216,7 +239,7 @@ async function importRecipe() {
         </section>
       </template>
     </section>
-    <div class="ingredient-tools">
+    <div id="shopping-details" class="ingredient-tools">
       <form class="ingredient-card shopping-manual" @submit.prevent="add">
         <BaseField
           v-model="name"

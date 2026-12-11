@@ -16,6 +16,13 @@ async function seedLongContent(page) {
   state.plans[todayKey()] = Object.fromEntries(
     MEALS.map((meal) => [meal.id, { items, updatedAt: new Date().toISOString() }]),
   );
+  state.ingredients = {
+    pantry: [],
+    shopping: Array.from({ length: 40 }, (_, index) => ({
+      name: `待买食材 ${index + 1}`,
+      checked: false,
+    })),
+  };
   await page.addInitScript(({ key, data }) => localStorage.setItem(key, JSON.stringify(data)), {
     key: STORAGE_KEY,
     data: state,
@@ -236,22 +243,22 @@ for (const viewport of [
     const preview = page.getByRole('region', { name: '从菜谱导入' });
     const list = page.getByRole('region', { name: '买菜清单明细' });
     await expect(preview.getByRole('article')).toHaveCount(15);
+    await expect(list.getByRole('checkbox')).toHaveCount(40);
     const previewBox = await preview.boundingBox();
     const listBox = await list.boundingBox();
-    if (split) {
-      expect(listBox.x).toBeGreaterThan(previewBox.x + previewBox.width);
-      await preview.evaluate((element) => element.scrollTo(0, element.scrollHeight));
-      expect(await preview.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-      await expect(list).toBeInViewport({ ratio: 1 });
-      await preview.evaluate((element) => element.scrollTo(0, 0));
-    } else {
-      expect(listBox.x).toBe(previewBox.x);
-      expect(listBox.y).toBeGreaterThan(previewBox.y + previewBox.height);
-    }
+    expect(listBox.x).toBeGreaterThan(previewBox.x + previewBox.width);
+    await preview.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+    expect(await preview.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+    await expect(list).toBeInViewport({ ratio: 1 });
+    await preview.evaluate((element) => element.scrollTo(0, 0));
+    await list.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+    expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await preview.evaluate((element) => element.scrollTop)).toBe(0);
     await page.getByLabel('手动添加待买食材').fill('鲜牛奶');
     await page.getByRole('button', { name: '添加', exact: true }).click();
     const addedItem = list.getByRole('checkbox', { name: '鲜牛奶' });
-    if (!split) await addedItem.scrollIntoViewIfNeeded();
+    await addedItem.scrollIntoViewIfNeeded();
     await expect(addedItem).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: `test-results/layout-tablet-${size}-shopping.png` });
   });
@@ -355,8 +362,8 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   await page.setViewportSize(portrait);
   const portraitPreview = await preview.boundingBox();
   await expect
-    .poll(async () => (await list.boundingBox()).y)
-    .toBeGreaterThan(portraitPreview.y + portraitPreview.height);
+    .poll(async () => (await list.boundingBox()).x)
+    .toBeGreaterThan(portraitPreview.x + portraitPreview.width);
   await expect(nav).toBeInViewport({ ratio: 1 });
   await expectFitsWidth(pageWidths);
 });
