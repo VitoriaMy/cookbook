@@ -427,10 +427,14 @@ strong {
 .order-scroll {
   flex: 1;
   min-height: 0;
+  min-width: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
   scroll-padding-block: 12px;
+}
+.order-pocket {
+  display: none;
 }
 .order-controls {
   padding-top: 8px;

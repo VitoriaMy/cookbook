@@ -20,6 +20,7 @@ import MealPicker from '../components/MealPicker.vue';
 import DishDetail from '../components/DishDetail.vue';
 import DishEditor from '../components/DishEditor.vue';
 import CategoryManager from '../components/CategoryManager.vue';
+import PocketItems from '../components/PocketItems.vue';
 
 const menu = useMenuStore();
 const planner = usePlannerStore();
@@ -69,6 +70,11 @@ const items = computed(() => (ui.meal ? planner.items(ui.date, ui.meal) : []));
 const dishCount = computed(() => count(items.value));
 const amount = computed(() => total(items.value));
 const dirty = computed(() => ui.meal && planner.hasDraft(ui.date, ui.meal));
+const saveLabel = computed(() => {
+  if (!activeMeal.value) return '选择餐次';
+  if (dirty.value) return `保存${activeMeal.value.name}`;
+  return dishCount.value ? '已保存' : '保存菜谱';
+});
 const filtered = computed(() => {
   const keyword = ui.search.trim().toLowerCase();
   return menu.dishes.filter(
@@ -271,6 +277,41 @@ function savedDish() {
         </section>
       </div>
     </div>
+    <aside class="order-pocket" aria-label="当前餐袋">
+      <header class="order-pocket-heading">
+        <span class="bag-icon">
+          <AppIcon theme-role="bag" name="bag" :size="24" />
+        </span>
+        <div>
+          <h2>{{ activeMeal ? `${activeMeal.name}餐袋` : '餐袋' }}</h2>
+          <p v-if="activeMeal" class="muted">{{ ui.date }} · {{ dishCount }} 份</p>
+        </div>
+      </header>
+      <div class="order-pocket-body">
+        <PocketItems
+          v-if="activeMeal"
+          :items="items"
+          :busy="planner.busy"
+          @adjust="adjust"
+          @clear="clear"
+        />
+        <BaseEmpty v-else title="先选择一个餐次" compact />
+      </div>
+      <footer class="order-pocket-footer">
+        <div v-if="activeMeal" class="order-pocket-total">
+          <span>餐袋合计</span>
+          <strong class="price">¥{{ money(amount) }}</strong>
+        </div>
+        <BaseButton
+          block
+          :disabled="planner.busy || (!dirty && !!ui.meal)"
+          :loading="planner.busy"
+          @click="save"
+        >
+          {{ saveLabel }}
+        </BaseButton>
+      </footer>
+    </aside>
     <div class="pocket-bar">
       <button class="pocket-summary" aria-label="查看当前餐袋" @click="showPocket">
         <span class="bag-icon">
@@ -297,15 +338,7 @@ function savedDish() {
         :loading="planner.busy"
         @click="save"
       >
-        {{
-          !ui.meal
-            ? '选择餐次'
-            : dirty
-              ? '保存' + activeMeal.name
-              : dishCount
-                ? '已保存'
-                : '保存菜谱'
-        }}
+        {{ saveLabel }}
       </BaseButton>
     </div>
     <MealPicker v-model="mealPicker" @select="chooseMeal" />
@@ -333,29 +366,7 @@ function savedDish() {
       :title="(activeMeal?.name || '') + '餐袋'"
       :subtitle="`${ui.date} · ${items.length} 道菜，${dishCount} 份`"
     >
-      <div v-if="items.length" class="pocket-items">
-        <div class="pocket-tools">
-          <span>这餐想吃的，都在这里</span>
-          <BaseButton variant="text" size="small" :disabled="planner.busy" @click="clear">
-            <AppIcon name="trash" :size="14" />
-            清空
-          </BaseButton>
-        </div>
-        <div v-for="item in items" :key="item.id" class="pocket-item">
-          <DishImage :dish="item" />
-          <div>
-            <strong>{{ item.name }}</strong>
-            <span class="price">¥{{ money(item.price) }}</span>
-          </div>
-          <QuantityControl
-            :name="item.name"
-            :quantity="item.qty"
-            :disabled="planner.busy"
-            @change="adjust(item, $event)"
-          />
-        </div>
-      </div>
-      <BaseEmpty v-else title="还没有选菜" description="先去挑几道喜欢的，装满这一餐。" compact />
+      <PocketItems :items="items" :busy="planner.busy" @adjust="adjust" @clear="clear" />
       <template #footer>
         <div class="pocket-sheet-footer">
           <span>

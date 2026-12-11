@@ -110,69 +110,69 @@ async function importRecipe(names) {
 
 <template>
   <div class="ingredient-layout shopping-layout">
-    <div class="ingredient-tools">
-      <section class="ingredient-card shopping-import" aria-labelledby="shopping-import-title">
-        <header class="ingredient-card-heading">
-          <h2 id="shopping-import-title">从菜谱导入</h2>
-          <BaseDatePicker v-model="date" show-weekday />
-        </header>
-        <nav class="view-switcher shopping-scopes" aria-label="导入餐次">
-          <button
-            v-for="scope in scopes"
-            :key="scope.id"
-            type="button"
-            :aria-pressed="meal === scope.id"
-            @click="meal = scope.id"
+    <section class="ingredient-card shopping-import" aria-labelledby="shopping-import-title">
+      <header class="ingredient-card-heading">
+        <h2 id="shopping-import-title">从菜谱导入</h2>
+        <BaseDatePicker v-model="date" show-weekday />
+      </header>
+      <nav class="view-switcher shopping-scopes" aria-label="导入餐次">
+        <button
+          v-for="scope in scopes"
+          :key="scope.id"
+          type="button"
+          :aria-pressed="meal === scope.id"
+          @click="meal = scope.id"
+        >
+          {{ scope.name }}
+        </button>
+      </nav>
+      <p v-if="!recipeGroups.length" class="ingredient-hint">所选日期和餐次暂无已保存的菜谱。</p>
+      <template v-else>
+        <p class="ingredient-hint">点选想买的配料，也可以一键导入全部缺少的配料。</p>
+        <div class="shopping-import-actions">
+          <BaseButton
+            :disabled="ingredients.busy || !selected.size"
+            @click="importRecipe([...selected])"
           >
-            {{ scope.name }}
-          </button>
-        </nav>
-        <p v-if="!recipeGroups.length" class="ingredient-hint">所选日期和餐次暂无已保存的菜谱。</p>
-        <template v-else>
-          <p class="ingredient-hint">点选想买的配料，也可以一键导入全部缺少的配料。</p>
-          <div class="shopping-import-actions">
-            <BaseButton
-              :disabled="ingredients.busy || !selected.size"
-              @click="importRecipe([...selected])"
-            >
-              添加所选
-              <span v-if="selected.size">（{{ selected.size }}）</span>
-            </BaseButton>
-            <BaseButton variant="secondary" :disabled="ingredients.busy" @click="importRecipe()">
-              一键导入
-            </BaseButton>
-            <p v-if="feedback" class="ingredient-hint" role="status">{{ feedback }}</p>
-          </div>
-          <section v-for="group in recipeGroups" :key="group.id" class="recipe-import-group">
-            <h3>{{ group.name }}</h3>
-            <article
-              v-for="dish in group.dishes"
-              :key="dish.id"
-              class="recipe-import-dish"
-              :aria-label="dish.name"
-            >
-              <h4>
-                {{ dish.name }}
-                <span v-if="dish.qty > 1">×{{ dish.qty }}</span>
-              </h4>
-              <div class="ingredient-choices">
-                <button
-                  v-for="[key, ingredient] in dish.choices"
-                  :key="key"
-                  type="button"
-                  :aria-pressed="selected.has(key)"
-                  :disabled="ingredients.busy || unavailable.has(key)"
-                  @click="togglePick(key)"
-                >
-                  <AppIcon v-if="selected.has(key)" name="check" :size="14" />
-                  {{ ingredient }}
-                  <small v-if="unavailable.has(key)">{{ unavailable.get(key) }}</small>
-                </button>
-              </div>
-            </article>
-          </section>
-        </template>
-      </section>
+            添加所选
+            <span v-if="selected.size">（{{ selected.size }}）</span>
+          </BaseButton>
+          <BaseButton variant="secondary" :disabled="ingredients.busy" @click="importRecipe()">
+            一键导入
+          </BaseButton>
+          <p v-if="feedback" class="ingredient-hint" role="status">{{ feedback }}</p>
+        </div>
+        <section v-for="group in recipeGroups" :key="group.id" class="recipe-import-group">
+          <h3>{{ group.name }}</h3>
+          <article
+            v-for="dish in group.dishes"
+            :key="dish.id"
+            class="recipe-import-dish"
+            :aria-label="dish.name"
+          >
+            <h4>
+              {{ dish.name }}
+              <span v-if="dish.qty > 1">×{{ dish.qty }}</span>
+            </h4>
+            <div class="ingredient-choices">
+              <button
+                v-for="[key, ingredient] in dish.choices"
+                :key="key"
+                type="button"
+                :aria-pressed="selected.has(key)"
+                :disabled="ingredients.busy || unavailable.has(key)"
+                @click="togglePick(key)"
+              >
+                <AppIcon v-if="selected.has(key)" name="check" :size="14" />
+                {{ ingredient }}
+                <small v-if="unavailable.has(key)">{{ unavailable.get(key) }}</small>
+              </button>
+            </div>
+          </article>
+        </section>
+      </template>
+    </section>
+    <div class="ingredient-tools">
       <form class="ingredient-card shopping-manual" @submit.prevent="add">
         <BaseField
           v-model="name"
@@ -188,57 +188,57 @@ async function importRecipe(names) {
           添加
         </BaseButton>
       </form>
-    </div>
-    <section class="ingredient-card" aria-label="买菜清单明细">
-      <BaseEmpty v-if="!ingredients.shopping.length" compact title="买菜清单为空" />
-      <section
-        v-for="list in lists.filter((list) => list.items.length)"
-        :key="list.label"
-        class="shopping-list"
-        :aria-label="`${list.label}食材`"
-      >
-        <header class="shopping-list-heading">
-          <h2>
-            {{ list.label }}
-            <span>{{ list.items.length }} 种</span>
-          </h2>
-          <BaseButton
-            v-if="list.label === '待买'"
-            variant="danger"
-            size="small"
-            :disabled="ingredients.busy"
-            @click="clearPending"
-          >
-            全部删除
-          </BaseButton>
-        </header>
-        <ul>
-          <li
-            v-for="item in list.items"
-            :key="ingredientKey(item.name)"
-            :class="{ bought: item.checked }"
-          >
-            <label>
-              <input
-                type="checkbox"
-                :checked="item.checked"
-                :disabled="ingredients.busy"
-                @click.prevent="update('check', item.name, !item.checked)"
-              />
-              <span>{{ item.name }}</span>
-            </label>
+      <section class="ingredient-card shopping-list-card" aria-label="买菜清单明细">
+        <BaseEmpty v-if="!ingredients.shopping.length" compact title="买菜清单为空" />
+        <section
+          v-for="list in lists.filter((list) => list.items.length)"
+          :key="list.label"
+          class="shopping-list"
+          :aria-label="`${list.label}食材`"
+        >
+          <header class="shopping-list-heading">
+            <h2>
+              {{ list.label }}
+              <span>{{ list.items.length }} 种</span>
+            </h2>
             <BaseButton
-              class="icon-button"
-              variant="ghost"
-              :aria-label="`移除${item.name}`"
+              v-if="list.label === '待买'"
+              variant="danger"
+              size="small"
               :disabled="ingredients.busy"
-              @click="update('remove', item.name)"
+              @click="clearPending"
             >
-              <AppIcon name="close" :size="17" />
+              全部删除
             </BaseButton>
-          </li>
-        </ul>
+          </header>
+          <ul>
+            <li
+              v-for="item in list.items"
+              :key="ingredientKey(item.name)"
+              :class="{ bought: item.checked }"
+            >
+              <label>
+                <input
+                  type="checkbox"
+                  :checked="item.checked"
+                  :disabled="ingredients.busy"
+                  @click.prevent="update('check', item.name, !item.checked)"
+                />
+                <span>{{ item.name }}</span>
+              </label>
+              <BaseButton
+                class="icon-button"
+                variant="ghost"
+                :aria-label="`移除${item.name}`"
+                :disabled="ingredients.busy"
+                @click="update('remove', item.name)"
+              >
+                <AppIcon name="close" :size="17" />
+              </BaseButton>
+            </li>
+          </ul>
+        </section>
       </section>
-    </section>
+    </div>
   </div>
 </template>

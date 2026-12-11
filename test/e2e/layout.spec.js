@@ -155,56 +155,101 @@ test('320px 下长菜名、多菜品摘要和大金额完整换行，底部内�
 
 for (const viewport of [
   { width: 768, height: 1024 },
+  { width: 1024, height: 1366 },
   { width: 1024, height: 768 },
+  { width: 1366, height: 1024 },
 ]) {
-  test(`平板 ${viewport.width}×${viewport.height} 使用多列布局，横竖屏切换保持内容可见`, async ({
-    page,
-  }) => {
+  const landscape = viewport.width > viewport.height;
+  const size = `${viewport.width}x${viewport.height}`;
+  test(`平板 ${size} ${landscape ? '横屏分栏' : '竖屏纵排'}布局`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('./');
     await expect(page.locator('.menu-dish')).toHaveCount(8);
     const shell = await page.locator('.phone-shell').boundingBox();
-    expect(shell.width).toBe(viewport.width);
+    expect(shell.width).toBe(Math.min(viewport.width, landscape ? 1320 : 1180));
     const first = await page.locator('.menu-dish').nth(0).boundingBox();
     const second = await page.locator('.menu-dish').nth(1).boundingBox();
     expect(Math.abs(first.y - second.y)).toBeLessThan(1);
     expect(second.x).toBeGreaterThan(first.x + first.width);
     await expectFitsWidth(page.locator('.menu-dish, .dish-list, .order-controls'));
-    await page.screenshot({ path: `test-results/layout-tablet-${viewport.width}-order.png` });
+    const pocket = page.getByRole('complementary', { name: '当前餐袋' });
+    const categories = page.getByRole('navigation', { name: '菜品大类' });
+    if (landscape) {
+      await expect(pocket).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.pocket-bar')).toBeHidden();
+      const menu = page.getByRole('region', { name: '菜品列表' });
+      const menuBox = await menu.boundingBox();
+      expect((await pocket.boundingBox()).x).toBeGreaterThanOrEqual(menuBox.x + menuBox.width);
+      await menu.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
+      await page.locator('.meal-picker').getByRole('button', { name: /午餐/ }).click();
+      await expect(pocket.getByRole('heading', { name: '午餐餐袋' })).toBeVisible();
+      await pocket.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
+      await expect(pocket.locator('.order-pocket-total')).toContainText('¥56');
+      const save = pocket.getByRole('button', { name: '保存午餐', exact: true });
+      await expect(save).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: `test-results/layout-tablet-${size}-order.png` });
+      await save.click();
+      await expect(page.locator('.meal-card.lunch')).toContainText('香煎鸡腿饭');
+    } else {
+      await expect(pocket).toBeHidden();
+      await expect(page.locator('.pocket-bar')).toBeInViewport({ ratio: 1 });
+      const firstCategory = await categories.getByRole('button').nth(0).boundingBox();
+      const secondCategory = await categories.getByRole('button').nth(1).boundingBox();
+      expect(secondCategory.x).toBeGreaterThan(firstCategory.x + firstCategory.width);
+      expect(firstCategory.y).toBe(secondCategory.y);
+      expect(first.y).toBeGreaterThan(firstCategory.y + firstCategory.height);
+      await page.screenshot({ path: `test-results/layout-tablet-${size}-order.png` });
+    }
     await seedLongContent(page);
     await page.goto('./#/today');
     await page.reload();
     await expect(page.locator('.meal-card')).toHaveCount(3);
     await expect(page.locator('.meal-dish')).toHaveCount(15);
-    const meals = await page.locator('.meal-card').all();
-    const mealTops = await Promise.all(meals.map(async (card) => (await card.boundingBox()).y));
-    expect(new Set(mealTops).size).toBe(1);
+    const breakfast = await page.locator('.meal-card.breakfast').boundingBox();
+    const lunch = await page.locator('.meal-card.lunch').boundingBox();
+    if (landscape) {
+      expect(breakfast.y).toBe(lunch.y);
+      expect(lunch.x).toBeGreaterThan(breakfast.x + breakfast.width);
+    } else {
+      expect(breakfast.x).toBe(lunch.x);
+      expect(lunch.y).toBeGreaterThan(breakfast.y + breakfast.height);
+    }
     await expectFitsWidth(
       page.locator('.meal-card, .meal-card-heading, .meal-dish, .meal-total, .day-summary'),
     );
-    await page.screenshot({ path: `test-results/layout-tablet-${viewport.width}-today.png` });
+    await page.screenshot({ path: `test-results/layout-tablet-${size}-today.png` });
     await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
     await expect(page.locator('.calendar-card')).toBeVisible();
     const calendar = await page.locator('.calendar-card').boundingBox();
     const selected = await page.locator('.selected-day').boundingBox();
-    expect(selected.x).toBeGreaterThan(calendar.x + calendar.width);
-    await page.screenshot({ path: `test-results/layout-tablet-${viewport.width}-month.png` });
-    const chosenDate = page.locator('.calendar-day').first();
-    await chosenDate.click();
-    await page.setViewportSize({ width: viewport.height, height: viewport.width });
-    await expect(chosenDate).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('navigation', { name: '菜谱视图' })).toBeInViewport({ ratio: 1 });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect
-      .poll(async () => (await page.locator('.phone-shell').boundingBox()).width)
-      .toBe(390);
-    const phoneCalendar = await page.locator('.calendar-card').boundingBox();
-    const phoneSelected = await page.locator('.selected-day').boundingBox();
-    expect(phoneSelected.y).toBeGreaterThan(phoneCalendar.y + phoneCalendar.height);
+    if (landscape) expect(selected.x).toBeGreaterThan(calendar.x + calendar.width);
+    else expect(selected.y).toBeGreaterThan(calendar.y + calendar.height);
+    await page.screenshot({ path: `test-results/layout-tablet-${size}-month.png` });
+    await expect(page.locator('.month-note')).toHaveCount(1);
     await page.locator('.month-note').scrollIntoViewIfNeeded();
-    const note = await page.locator('.month-note').boundingBox();
-    expect(note.y + note.height).toBeLessThanOrEqual(
-      (await page.locator('.app-tabbar').boundingBox()).y + 1,
-    );
+    await expect(page.locator('.month-note')).toBeInViewport({ ratio: 1 });
+
+    await page.goto('./#/ingredients?section=shopping');
+    const preview = page.getByRole('region', { name: '从菜谱导入' });
+    const list = page.getByRole('region', { name: '买菜清单明细' });
+    await expect(preview.getByRole('article')).toHaveCount(15);
+    const previewBox = await preview.boundingBox();
+    const listBox = await list.boundingBox();
+    if (landscape) {
+      expect(listBox.x).toBeGreaterThan(previewBox.x + previewBox.width);
+      await preview.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+      expect(await preview.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+      await expect(list).toBeInViewport({ ratio: 1 });
+      await preview.evaluate((element) => element.scrollTo(0, 0));
+    } else {
+      expect(listBox.x).toBe(previewBox.x);
+      expect(listBox.y).toBeGreaterThan(previewBox.y + previewBox.height);
+    }
+    await page.getByLabel('手动添加待买食材').fill('鲜牛奶');
+    await page.getByRole('button', { name: '添加', exact: true }).click();
+    const addedItem = list.getByRole('checkbox', { name: '鲜牛奶' });
+    if (!landscape) await addedItem.scrollIntoViewIfNeeded();
+    await expect(addedItem).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: `test-results/layout-tablet-${size}-shopping.png` });
   });
 }

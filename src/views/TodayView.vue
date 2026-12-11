@@ -77,31 +77,33 @@ function openShopping() {
         </strong>
       </div>
     </section>
-    <nav class="day-filters" aria-label="筛选展示餐次">
-      <button
-        :class="{ active: filter === 'all' }"
-        :aria-pressed="filter === 'all'"
-        @click="filter = 'all'"
+    <div class="day-actions">
+      <nav class="day-filters" aria-label="筛选展示餐次">
+        <button
+          :class="{ active: filter === 'all' }"
+          :aria-pressed="filter === 'all'"
+          @click="filter = 'all'"
+        >
+          一日三餐
+        </button>
+        <button
+          v-for="meal in MEALS"
+          :key="meal.id"
+          :class="{ active: filter === meal.id }"
+          :aria-pressed="filter === meal.id"
+          @click="filter = meal.id"
+        >
+          {{ meal.name }}
+        </button>
+      </nav>
+      <div
+        v-if="visibleMeals.some((meal) => planner.savedItems(date, meal.id).length)"
+        class="shopping-shortcut"
       >
-        一日三餐
-      </button>
-      <button
-        v-for="meal in MEALS"
-        :key="meal.id"
-        :class="{ active: filter === meal.id }"
-        :aria-pressed="filter === meal.id"
-        @click="filter = meal.id"
-      >
-        {{ meal.name }}
-      </button>
-    </nav>
-    <div
-      v-if="visibleMeals.some((meal) => planner.savedItems(date, meal.id).length)"
-      class="shopping-shortcut"
-    >
-      <BaseButton variant="secondary" size="small" @click="openShopping">
-        用这份菜谱生成买菜清单
-      </BaseButton>
+        <BaseButton variant="secondary" size="small" @click="openShopping">
+          用这份菜谱生成买菜清单
+        </BaseButton>
+      </div>
     </div>
     <div class="meal-cards">
       <MealCard
