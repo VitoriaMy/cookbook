@@ -5,7 +5,12 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
   await page.setViewportSize({ width: 320, height: 650 });
   const state = initialState();
   state.plans[todayKey()] = {
-    breakfast: { items: [{ ...SEED_DISHES[0], qty: 1 }] },
+    breakfast: {
+      items: [
+        { ...SEED_DISHES[0], qty: 1 },
+        { ...SEED_DISHES[5], qty: 1 },
+      ],
+    },
     dinner: { items: [{ ...SEED_DISHES[1], qty: 1 }] },
   };
   await page.addInitScript(
@@ -25,6 +30,9 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
     'aria-pressed',
     'true',
   );
+  await expect(page.getByRole('button', { name: '鸡蛋', exact: true }).locator('svg')).toHaveCount(
+    0,
+  );
   await page.getByRole('searchbox').fill('西红柿');
   await page.getByRole('button', { name: '番茄', exact: true }).click();
   await expect(page.getByRole('button', { name: '番茄', exact: true })).toHaveAttribute(
@@ -43,22 +51,49 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
   await expect(page.getByRole('heading', { name: '买菜清单' })).toBeVisible();
   const preview = page.getByRole('region', { name: '从菜谱导入' });
   const breakfast = preview.getByRole('article', { name: '香煎鸡腿饭' });
+  const soup = preview.getByRole('article', { name: '奶油南瓜汤' });
   const dinner = preview.getByRole('article', { name: '番茄鸡蛋面' });
   const dinnerScope = preview.getByRole('button', { name: '晚餐', exact: true });
+  const addPicked = preview.getByRole('button', { name: /^加入待买/ });
+  const selectAll = preview.getByRole('button', { name: '选择全部', exact: true });
   await expect(dinnerScope).toHaveAttribute('aria-pressed', 'true');
   await expect(breakfast).toHaveCount(0);
   await preview.getByRole('button', { name: '全天', exact: true }).click();
   await expect(breakfast).toBeVisible();
   await expect(dinner).toBeVisible();
+  const chicken = breakfast.getByRole('button', { name: '鸡腿肉', exact: true });
+  const pumpkin = soup.getByRole('button', { name: '南瓜', exact: true });
+  const noodles = dinner.getByRole('button', { name: '面条', exact: true });
+  await expect(addPicked).toBeDisabled();
+  await breakfast.getByRole('button', { name: '选择香煎鸡腿饭食材', exact: true }).click();
+  await expect(chicken).toHaveAttribute('aria-pressed', 'true');
+  await expect(pumpkin).toHaveAttribute('aria-pressed', 'false');
+  await breakfast.getByRole('button', { name: '取消选择香煎鸡腿饭食材', exact: true }).click();
+  await expect(chicken).toHaveAttribute('aria-pressed', 'false');
+  await preview.getByRole('button', { name: '选择早餐食材', exact: true }).click();
+  await expect(chicken).toHaveAttribute('aria-pressed', 'true');
+  await expect(pumpkin).toHaveAttribute('aria-pressed', 'true');
+  await expect(noodles).toHaveAttribute('aria-pressed', 'false');
+  await expect(dinner.getByRole('button', { name: '盐', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await preview.getByRole('button', { name: '取消选择早餐食材', exact: true }).click();
+  await expect(addPicked).toBeDisabled();
+  await selectAll.click();
+  await expect(addPicked).toContainText('（13）');
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await preview.getByRole('button', { name: '取消全选', exact: true }).click();
+  await expect(addPicked).toBeDisabled();
   await dinnerScope.click();
   await expect(breakfast).toHaveCount(0);
   await expect(dinner.getByRole('button', { name: '鸡蛋 家里已有' })).toBeDisabled();
   await page.getByLabel('手动添加待买食材').fill('鲜牛奶');
   await page.getByRole('button', { name: '添加', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: '鲜牛奶' })).toBeVisible();
-  const noodles = dinner.getByRole('button', { name: '面条', exact: true });
   await noodles.click();
   await expect(noodles).toHaveAttribute('aria-pressed', 'true');
+  await expect(noodles.locator('svg')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/shopping-phone.png' });
   await page.setViewportSize({ width: 568, height: 320 });
@@ -69,19 +104,22 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
     .poll(async () => (await list.boundingBox()).x)
     .toBeGreaterThan((await preview.boundingBox()).x + (await preview.boundingBox()).width);
   await expect(noodles).toHaveAttribute('aria-pressed', 'true');
-  await preview.getByRole('button', { name: /^添加所选/ }).click();
+  await addPicked.click();
   await expect(page.getByRole('status')).toContainText('已添加 1 种食材');
   await page.setViewportSize({ width: 320, height: 650 });
   await expect(page.getByRole('checkbox', { name: '面条' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: '盐' })).toHaveCount(0);
   await expect(dinner.getByRole('button', { name: '面条 已在清单' })).toBeDisabled();
-  await page.getByRole('button', { name: '一键导入' }).click();
-  await expect(page.getByRole('status')).toContainText('已添加 3 种食材，跳过已有 2 种');
+  await selectAll.click();
+  await expect(addPicked).toContainText('（3）');
+  await expect(page.getByRole('checkbox', { name: '盐' })).toHaveCount(0);
+  await addPicked.click();
+  await expect(page.getByRole('status')).toContainText('已添加 3 种食材');
   await expect(page.getByRole('checkbox')).toHaveCount(5);
   await expect(page.getByRole('checkbox', { name: '鸡蛋' })).toHaveCount(0);
   await expect(page.getByRole('checkbox', { name: '番茄' })).toHaveCount(0);
-  await page.getByRole('button', { name: '一键导入' }).click();
-  await expect(page.getByRole('status')).toContainText('跳过清单重复 4 种');
+  await expect(selectAll).toBeDisabled();
+  await expect(addPicked).toBeDisabled();
   await page.getByRole('checkbox', { name: '面条' }).click();
   await expect(
     page.getByRole('region', { name: '已买食材' }).getByRole('checkbox', { name: '面条' }),

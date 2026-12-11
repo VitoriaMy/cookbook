@@ -28,18 +28,6 @@ const lists = computed(() => [
   { label: '待买', items: pending.value },
   { label: '已买', items: checked.value },
 ]);
-const recipeGroups = computed(() =>
-  MEALS.filter(({ id }) => meal.value === 'all' || meal.value === id)
-    .map(({ id, name }) => ({
-      id,
-      name,
-      dishes: planner.savedItems(date.value, id).map((dish) => ({
-        ...dish,
-        choices: [...uniqueIngredients(dish.ingredients)],
-      })),
-    }))
-    .filter(({ dishes }) => dishes.length),
-);
 const unavailable = computed(
   () =>
     new Map([
@@ -47,18 +35,41 @@ const unavailable = computed(
       ...ingredients.pantry.map(({ name }) => [ingredientKey(name), '家里已有']),
     ]),
 );
-const selected = computed(
-  () => new Set([...picked.value].filter((key) => !unavailable.value.has(key))),
+const recipeGroups = computed(() =>
+  MEALS.filter(({ id }) => meal.value === 'all' || meal.value === id)
+    .map(({ id, name }) => {
+      const dishes = planner.savedItems(date.value, id).map((dish) => {
+        const choices = [...uniqueIngredients(dish.ingredients)];
+        const keys = choices.filter(([key]) => !unavailable.value.has(key)).map(([key]) => key);
+        return { ...dish, choices, keys };
+      });
+      return { id, name, dishes, keys: [...new Set(dishes.flatMap((dish) => dish.keys))] };
+    })
+    .filter(({ dishes }) => dishes.length),
 );
+const scopeKeys = computed(() => [...new Set(recipeGroups.value.flatMap((group) => group.keys))]);
+const selected = computed(() => new Set(scopeKeys.value.filter((key) => picked.value.has(key))));
 
 watch([date, meal], () => {
   picked.value.clear();
   feedback.value = '';
 });
 
-function togglePick(key) {
-  if (picked.value.has(key)) picked.value.delete(key);
-  else picked.value.add(key);
+function allSelected(keys) {
+  return keys.length > 0 && keys.every((key) => selected.value.has(key));
+}
+
+function selectionLabel(keys) {
+  return allSelected(keys) ? '取消选择' : '选择';
+}
+
+function toggleSelection(keys) {
+  const remove = allSelected(keys);
+  for (const key of keys) {
+    if (remove) picked.value.delete(key);
+    else picked.value.add(key);
+  }
+  feedback.value = '';
 }
 
 async function update(action, ...args) {
@@ -82,12 +93,13 @@ async function clearPending() {
   }
 }
 
-async function importRecipe(names) {
+async function importRecipe() {
+  if (ingredients.busy || !selected.value.size) return;
   feedback.value = '';
   const sourceDate = date.value;
   const sourceMeal = meal.value;
   try {
-    const result = await ingredients.change('import', sourceDate, sourceMeal, names);
+    const result = await ingredients.change('import', sourceDate, sourceMeal, [...selected.value]);
     if (!result || sourceDate !== date.value || sourceMeal !== meal.value) return;
     picked.value.clear();
     if (!result.dishes) {
@@ -128,32 +140,65 @@ async function importRecipe(names) {
       </nav>
       <p v-if="!recipeGroups.length" class="ingredient-hint">所选日期和餐次暂无已保存的菜谱。</p>
       <template v-else>
-        <p class="ingredient-hint">点选想买的配料，也可以一键导入全部缺少的配料。</p>
+        <p class="ingredient-hint">选好想买的配料后，点击「加入待买」。</p>
         <div class="shopping-import-actions">
           <BaseButton
-            :disabled="ingredients.busy || !selected.size"
-            @click="importRecipe([...selected])"
+            variant="secondary"
+            :aria-pressed="allSelected(scopeKeys)"
+            :disabled="ingredients.busy || !scopeKeys.length"
+            @click="toggleSelection(scopeKeys)"
           >
-            添加所选
-            <span v-if="selected.size">（{{ selected.size }}）</span>
+            {{ allSelected(scopeKeys) ? '取消全选' : '选择全部' }}
           </BaseButton>
-          <BaseButton variant="secondary" :disabled="ingredients.busy" @click="importRecipe()">
-            一键导入
+          <BaseButton :disabled="ingredients.busy || !selected.size" @click="importRecipe">
+            加入待买
+            <span v-if="selected.size">（{{ selected.size }}）</span>
           </BaseButton>
           <p v-if="feedback" class="ingredient-hint" role="status">{{ feedback }}</p>
         </div>
-        <section v-for="group in recipeGroups" :key="group.id" class="recipe-import-group">
-          <h3>{{ group.name }}</h3>
+        <section
+          v-for="group in recipeGroups"
+          :key="group.id"
+          class="recipe-import-group"
+          :aria-label="`${group.name}配料`"
+        >
+          <header class="recipe-import-heading">
+            <h3>{{ group.name }}</h3>
+            <BaseButton
+              variant="secondary"
+              size="small"
+              class="recipe-select-button"
+              :aria-label="`${selectionLabel(group.keys)}${group.name}食材`"
+              :aria-pressed="allSelected(group.keys)"
+              :disabled="ingredients.busy || !group.keys.length"
+              @click="toggleSelection(group.keys)"
+            >
+              {{ selectionLabel(group.keys) }}
+            </BaseButton>
+          </header>
           <article
             v-for="dish in group.dishes"
             :key="dish.id"
             class="recipe-import-dish"
             :aria-label="dish.name"
           >
-            <h4>
-              {{ dish.name }}
-              <span v-if="dish.qty > 1">×{{ dish.qty }}</span>
-            </h4>
+            <header class="recipe-import-heading">
+              <h4>
+                {{ dish.name }}
+                <span v-if="dish.qty > 1">×{{ dish.qty }}</span>
+              </h4>
+              <BaseButton
+                variant="secondary"
+                size="small"
+                class="recipe-select-button"
+                :aria-label="`${selectionLabel(dish.keys)}${dish.name}食材`"
+                :aria-pressed="allSelected(dish.keys)"
+                :disabled="ingredients.busy || !dish.keys.length"
+                @click="toggleSelection(dish.keys)"
+              >
+                {{ selectionLabel(dish.keys) }}
+              </BaseButton>
+            </header>
             <div class="ingredient-choices">
               <button
                 v-for="[key, ingredient] in dish.choices"
@@ -161,9 +206,8 @@ async function importRecipe(names) {
                 type="button"
                 :aria-pressed="selected.has(key)"
                 :disabled="ingredients.busy || unavailable.has(key)"
-                @click="togglePick(key)"
+                @click="toggleSelection([key])"
               >
-                <AppIcon v-if="selected.has(key)" name="check" :size="14" />
                 {{ ingredient }}
                 <small v-if="unavailable.has(key)">{{ unavailable.get(key) }}</small>
               </button>

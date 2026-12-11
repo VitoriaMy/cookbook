@@ -103,7 +103,7 @@ async function addCustom() {
             :disabled="ingredients.busy"
             @click="setItem(name, group.name, !owned.has(ingredientKey(name)))"
           >
-            <AppIcon :name="owned.has(ingredientKey(name)) ? 'check' : 'plus'" :size="14" />
+            <AppIcon v-if="!owned.has(ingredientKey(name))" name="plus" :size="14" />
             {{ name }}
           </button>
         </div>
