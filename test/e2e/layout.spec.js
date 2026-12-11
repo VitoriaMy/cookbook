@@ -258,7 +258,7 @@ for (const viewport of [
     await page.getByLabel('手动添加待买食材').fill('鲜牛奶');
     await page.getByRole('button', { name: '添加', exact: true }).click();
     const addedItem = list.getByRole('checkbox', { name: '鲜牛奶' });
-    await addedItem.scrollIntoViewIfNeeded();
+    await list.getByRole('listitem').filter({ hasText: '鲜牛奶' }).scrollIntoViewIfNeeded();
     await expect(addedItem).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: `test-results/layout-tablet-${size}-shopping.png` });
   });
