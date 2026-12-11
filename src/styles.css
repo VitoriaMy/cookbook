@@ -84,16 +84,26 @@ html,
 body,
 #app {
   height: 100%;
+  width: 100%;
+  max-width: 100%;
   overflow: hidden;
+  overflow: clip;
+}
+html,
+body {
+  overscroll-behavior-x: none;
 }
 /* Viewport units keep the root sized by CSS, including when browser chrome moves. */
 #app {
   height: 100vh;
   max-height: 100dvh;
+  max-width: min(100%, 100dvw);
 }
 body {
   margin: 0;
   font-size: 0.9375rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -434,6 +444,7 @@ strong {
   flex: 1;
   min-height: 0;
   min-width: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
@@ -561,6 +572,7 @@ strong {
   max-height: 50vh;
   max-height: 100cqh;
   flex: 0 0 5.375rem;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: none;
@@ -861,6 +873,8 @@ strong {
 .scroll-page {
   flex: 1;
   min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 1rem 1.1875rem 1.5rem;
@@ -946,7 +960,7 @@ strong {
 }
 .meal-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
   align-items: start;
   gap: 1rem;
 }
@@ -1374,6 +1388,7 @@ strong {
   padding: 0 1.375rem 1.25rem;
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-block: 1rem;
@@ -1866,29 +1881,24 @@ strong {
     max-width: 30rem;
   }
 }
-@media (max-aspect-ratio: 6/5) {
+@container app (min-aspect-ratio: 6/5) {
   .meal-cards {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
   }
 }
-@media (min-width: 50rem) and (min-aspect-ratio: 6/5) {
+@container app (min-width: 50rem) and (min-aspect-ratio: 6/5) {
   .month-content {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: start;
     gap: 1.5rem;
   }
   .calendar-card {
     padding: 1.125rem 0.875rem;
   }
-  @container app (min-width: 50rem) {
-    .month-content {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    }
-    .selected-day {
-      margin-top: 0;
-      min-width: 0;
-    }
+  .selected-day {
+    margin-top: 0;
+    min-width: 0;
   }
 }
 @container app (max-height: 46.25rem) {

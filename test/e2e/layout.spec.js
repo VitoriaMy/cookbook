@@ -102,6 +102,7 @@ test('视口高度变短时，页面、表单与保存按钮仍随 CSS 重排', 
     })
     .toBeLessThanOrEqual(380);
   const field = page.getByLabel('菜品介绍（选填）');
+  await field.scrollIntoViewIfNeeded();
   await field.fill('输入时也能看到保存按钮');
   const fieldBox = await field.boundingBox();
   const footer = await dialog.locator('.sheet-footer').boundingBox();
@@ -255,6 +256,18 @@ for (const viewport of [
 test('大平板连续转屏时，点菜、月历和清单会在同一页面重新排版', async ({ page }) => {
   const portrait = { width: 1024, height: 1366 };
   const landscape = { width: 1366, height: 1024 };
+  const state = initialState();
+  state.categories = Array.from(
+    { length: 18 },
+    (_, index) => `本周精选家庭厨房菜单分类${index + 1}`,
+  );
+  await page.addInitScript(({ key, data }) => localStorage.setItem(key, JSON.stringify(data)), {
+    key: STORAGE_KEY,
+    data: state,
+  });
+  const shell = page.locator('.phone-shell');
+  const pageWidths = page.locator('html, body, #app, .phone-shell, .order-scroll, .scroll-page');
+  const categories = page.getByRole('navigation', { name: '菜品大类' });
   await page.setViewportSize(portrait);
   await page.goto('./');
   const pocket = page.getByRole('complementary', { name: '当前餐袋' });
@@ -262,6 +275,8 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   const nav = page.getByRole('tablist', { name: '主导航' });
   await expect(bottomPocket).toBeInViewport({ ratio: 1 });
   await expect(pocket).toBeHidden();
+  await expect(categories.getByRole('button')).toHaveCount(25);
+  await expectFitsWidth(categories);
   await page.locator('.meal-tabs').getByRole('button', { name: /早餐/ }).click();
   await page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
   await expect(bottomPocket).toContainText('1份');
@@ -270,9 +285,24 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   await expect(pocket).toBeInViewport({ ratio: 1 });
   await expect(bottomPocket).toBeHidden();
   await expect(nav).toBeInViewport({ ratio: 1 });
+  await expect(shell).toHaveCSS('height', `${landscape.height}px`);
+  await expectFitsWidth(pageWidths);
+
+  const constrained = await page.addStyleTag({ content: '#app { max-width: 64rem; }' });
+  await expect(shell).toHaveCSS('width', '1024px');
+  await expect(pocket).toBeHidden();
+  await expect(bottomPocket).toBeInViewport({ ratio: 1 });
+  await expectFitsWidth(categories);
+  await expectFitsWidth(pageWidths);
+  await constrained.evaluate((style) => style.remove());
+  await expect(pocket).toBeInViewport({ ratio: 1 });
+
   await page.setViewportSize(portrait);
+  await expect(shell).toHaveCSS('width', `${portrait.width}px`);
+  await expect(shell).toHaveCSS('height', `${portrait.height}px`);
   await expect(bottomPocket).toContainText('1份');
   await expect(bottomPocket).toBeInViewport({ ratio: 1 });
+  await expectFitsWidth(pageWidths);
 
   await nav.getByRole('tab', { name: '菜谱', exact: true }).click();
   await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
@@ -285,6 +315,15 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
     .poll(async () => (await selected.boundingBox()).x)
     .toBeGreaterThan((await calendar.boundingBox()).x + (await calendar.boundingBox()).width);
   await expect(nav).toBeInViewport({ ratio: 1 });
+
+  const constrainedRecipe = await page.addStyleTag({ content: '#app { max-width: 64rem; }' });
+  await expect(shell).toHaveCSS('width', '1024px');
+  const constrainedCalendar = await calendar.boundingBox();
+  await expect
+    .poll(async () => (await selected.boundingBox()).y)
+    .toBeGreaterThan(constrainedCalendar.y + constrainedCalendar.height);
+  await expectFitsWidth(pageWidths);
+  await constrainedRecipe.evaluate((style) => style.remove());
 
   await nav.getByRole('tab', { name: '食材', exact: true }).click();
   await page.getByRole('button', { name: '买菜清单', exact: true }).click();
@@ -299,6 +338,7 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
     .poll(async () => (await list.boundingBox()).y)
     .toBeGreaterThan(portraitPreview.y + portraitPreview.height);
   await expect(nav).toBeInViewport({ ratio: 1 });
+  await expectFitsWidth(pageWidths);
 });
 
 test('保持横向视窗时，窗口和容器变窄或根字号增大也会重新排版', async ({ page }) => {
