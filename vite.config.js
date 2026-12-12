@@ -1,9 +1,15 @@
 import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import pxToRem from 'postcss-pxtorem';
 
 export default defineConfig(({ mode }) => ({
   base: loadEnv(mode, process.cwd(), 'VITE_').VITE_BASE_PATH || '/',
   plugins: [vue()],
+  css: {
+    postcss: {
+      plugins: [pxToRem({ rootValue: 16, propList: ['*'], mediaQuery: true })],
+    },
+  },
   // External volumes do not always forward native filesystem change events.
   server: {
     host: '0.0.0.0',

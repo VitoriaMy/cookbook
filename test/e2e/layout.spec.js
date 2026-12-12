@@ -61,6 +61,11 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   const nav = page.getByRole('tablist', { name: '主导航' });
   await expect(nav.getByRole('tab', { name: '点菜' })).toHaveCSS('flex-direction', 'row');
   const landscapeRem = await root.evaluate((html) => parseFloat(getComputedStyle(html).fontSize));
+  const vantNavFontSize = await nav
+    .locator('.van-tabbar-item__icon')
+    .first()
+    .evaluate((icon) => parseFloat(getComputedStyle(icon).fontSize));
+  expect(vantNavFontSize).toBeCloseTo(1.375 * landscapeRem, 1);
   expect(landscapeRem).toBeLessThan(portraitRem * 0.875);
   expect((await themeButton.boundingBox()).height).toBeLessThan(portraitButtonHeight);
   await expect(nav).toBeInViewport({ ratio: 1 });

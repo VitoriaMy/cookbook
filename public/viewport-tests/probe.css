@@ -103,7 +103,7 @@ h2 {
 
 .probe-links a,
 .probe-actions button {
-  border: 1px solid #637e6d;
+  border: 0.0625rem solid #637e6d;
   border-radius: 0.5rem;
   background: #fff;
   color: #1c3127;
@@ -152,7 +152,7 @@ h2 {
 
 .probe-card {
   padding: 0.75rem;
-  border: 1px solid #a4b9aa;
+  border: 0.0625rem solid #a4b9aa;
   border-radius: 0.625rem;
   background: #fff;
   overflow-wrap: anywhere;
@@ -172,7 +172,7 @@ h2 {
 
 .probe-footer {
   flex: none;
-  border-top: 2px solid #275543;
+  border-top: 0.125rem solid #275543;
   background: #d6ebdd;
   padding: 0.5rem max(0.875rem, env(safe-area-inset-right))
     calc(0.5rem + env(safe-area-inset-bottom)) max(0.875rem, env(safe-area-inset-left));

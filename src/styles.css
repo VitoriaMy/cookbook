@@ -1907,94 +1907,96 @@ strong {
     height: 2rem;
   }
 }
-/* Keep wide controls out of narrow phone windows when the root font shrinks. */
-@container app (min-width: max(48rem, 600px)) {
-  .recipe-modes {
-    margin-inline: 1.75rem;
-  }
-  .app-header {
-    min-height: calc(4.75rem + env(safe-area-inset-top));
-    padding: calc(1rem + env(safe-area-inset-top)) 1.75rem 1rem;
-  }
-  .order-controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: end;
-    padding: 0.75rem 1.75rem 1.25rem;
-  }
-  .order-selection {
-    min-width: 0;
-  }
-  .order-date-row {
-    padding: 0;
-  }
-  .meal-tabs {
-    padding: 0;
-  }
-  .menu-toolbar {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    min-width: 0;
-  }
-  .menu-toolbar .base-search .van-search__content {
-    background: var(--surface);
-  }
-  .menu-toolbar .base-search .van-field {
-    padding-block: 0.5625rem;
-  }
-  .add-dish-button.base-button {
-    height: 2.625rem;
-    padding-inline: 0.875rem;
-  }
-  .menu-content {
-    display: grid;
-    grid-template-columns: 8.25rem minmax(0, 1fr);
-  }
-  .category-sidebar > button {
-    font-size: 0.9375rem;
-    min-height: 4.25rem;
-  }
-  .dish-list {
-    gap: 0 1.5rem;
-    padding-inline: 1.5rem;
-  }
-  .menu-dish {
-    gap: 0.75rem;
-    min-width: 0;
-  }
-  .dish-image-button {
-    width: 5.875rem;
-    flex-basis: 5.875rem;
-    height: 6.5rem;
-  }
-  .pocket-bar {
-    padding-inline: 1.75rem;
-  }
-  .pocket-bar > .base-button {
-    min-width: 10rem;
-  }
-  .scroll-page {
-    padding: 1.25rem 1.75rem 1.75rem;
-  }
-  .page-intro {
-    padding-bottom: 1.5rem;
-  }
-  .page-title-row h1 {
-    font-size: 1.875rem;
-  }
-  .day-summary {
-    padding-block: 1.375rem;
-  }
-  .day-summary strong {
-    font-size: 1.75rem;
-  }
-  .day-summary > div > span {
-    font-size: 0.8125rem;
-  }
-  .day-filters {
-    max-width: 30rem;
+/* The viewport gate uses the browser’s initial rem, so short-screen scaling cannot trigger it early. */
+@media (min-width: 37.5rem) {
+  @container app (min-width: 48rem) {
+    .recipe-modes {
+      margin-inline: 1.75rem;
+    }
+    .app-header {
+      min-height: calc(4.75rem + env(safe-area-inset-top));
+      padding: calc(1rem + env(safe-area-inset-top)) 1.75rem 1rem;
+    }
+    .order-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: end;
+      padding: 0.75rem 1.75rem 1.25rem;
+    }
+    .order-selection {
+      min-width: 0;
+    }
+    .order-date-row {
+      padding: 0;
+    }
+    .meal-tabs {
+      padding: 0;
+    }
+    .menu-toolbar {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      min-width: 0;
+    }
+    .menu-toolbar .base-search .van-search__content {
+      background: var(--surface);
+    }
+    .menu-toolbar .base-search .van-field {
+      padding-block: 0.5625rem;
+    }
+    .add-dish-button.base-button {
+      height: 2.625rem;
+      padding-inline: 0.875rem;
+    }
+    .menu-content {
+      display: grid;
+      grid-template-columns: 8.25rem minmax(0, 1fr);
+    }
+    .category-sidebar > button {
+      font-size: 0.9375rem;
+      min-height: 4.25rem;
+    }
+    .dish-list {
+      gap: 0 1.5rem;
+      padding-inline: 1.5rem;
+    }
+    .menu-dish {
+      gap: 0.75rem;
+      min-width: 0;
+    }
+    .dish-image-button {
+      width: 5.875rem;
+      flex-basis: 5.875rem;
+      height: 6.5rem;
+    }
+    .pocket-bar {
+      padding-inline: 1.75rem;
+    }
+    .pocket-bar > .base-button {
+      min-width: 10rem;
+    }
+    .scroll-page {
+      padding: 1.25rem 1.75rem 1.75rem;
+    }
+    .page-intro {
+      padding-bottom: 1.5rem;
+    }
+    .page-title-row h1 {
+      font-size: 1.875rem;
+    }
+    .day-summary {
+      padding-block: 1.375rem;
+    }
+    .day-summary strong {
+      font-size: 1.75rem;
+    }
+    .day-summary > div > span {
+      font-size: 0.8125rem;
+    }
+    .day-filters {
+      max-width: 30rem;
+    }
   }
 }
 @media (orientation: landscape) and (min-aspect-ratio: 6/5) {

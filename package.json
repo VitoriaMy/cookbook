@@ -29,6 +29,7 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "jsdom": "^26.1.0",
     "msw": "^3.0.10",
+    "postcss-pxtorem": "6.1.0",
     "prettier": "^3.10.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
