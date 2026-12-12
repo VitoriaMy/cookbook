@@ -129,7 +129,13 @@ test('手机管理分类，顺序可保存并安全迁移被删除分类的菜�
   await category('主食饭面').click();
   await page.getByRole('button', { name: '管理菜单', exact: true }).click();
   await page.getByRole('button', { name: '管理分类', exact: true }).click();
-  await expect(manager).toBeInViewport({ ratio: 1 });
+  await expect(manager.getByRole('button', { name: '关闭弹窗' })).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(async () => {
+      const bounds = await manager.boundingBox();
+      return bounds.y + bounds.height;
+    })
+    .toBeLessThanOrEqual(page.viewportSize().height + 1);
   await page.screenshot({ path: 'test-results/category-management-phone.png' });
   await manager.getByLabel('新增分类名称').fill('晚茶');
   await manager.getByRole('button', { name: '添加', exact: true }).click();

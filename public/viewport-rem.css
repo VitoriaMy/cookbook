@@ -1,0 +1,10 @@
+/* The fallback matches the viewport curves at a 16px browser default. */
+html {
+  font-size: var(--viewport-rem, clamp(93.75%, calc(92% + min(0.328205vw, 0.177778vh)), 106.25%));
+}
+
+@media (orientation: landscape) {
+  html {
+    font-size: var(--viewport-rem, clamp(87.5%, calc(82% + min(0.266667vw, 0.369231vh)), 100%));
+  }
+}

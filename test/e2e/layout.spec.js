@@ -44,14 +44,20 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await page.goto('./');
   await expect(page.getByRole('heading', { name: '好味菜单' })).toBeVisible();
   const root = page.locator('html');
-  await expect(root).toHaveCSS('--viewport-rem', '100%');
+  await expect(root).toHaveCSS('--viewport-rem', '98.31%');
+  await page.setViewportSize({ width: 320, height: 650 });
+  await expect(root).toHaveCSS('--viewport-rem', '98.56%');
+  await page.setViewportSize({ width: 390, height: 650 });
+  await expect(root).toHaveCSS('--viewport-rem', '99.22%');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(root).toHaveCSS('--viewport-rem', '98.31%');
   const themeButton = page.getByRole('button', { name: '切换页面主题' });
   const portraitRem = await root.evaluate((html) => parseFloat(getComputedStyle(html).fontSize));
   const portraitButtonHeight = (await themeButton.boundingBox()).height;
   const lunch = page.locator('.meal-tabs').getByRole('button', { name: /午餐/ });
   await lunch.click();
   await page.setViewportSize({ width: 568, height: 320 });
-  await expect(root).toHaveCSS('--viewport-rem', '89%');
+  await expect(root).toHaveCSS('--viewport-rem', '89.38%');
   const nav = page.getByRole('tablist', { name: '主导航' });
   await expect(nav.getByRole('tab', { name: '点菜' })).toHaveCSS('flex-direction', 'row');
   const landscapeRem = await root.evaluate((html) => parseFloat(getComputedStyle(html).fontSize));
@@ -73,7 +79,7 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await lastDish.click();
   await expect(page.locator('.pocket-summary')).toContainText('1份');
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect(root).toHaveCSS('--viewport-rem', '90.96875%');
+  await expect(root).toHaveCSS('--viewport-rem', '91%');
   await expect(nav).toBeInViewport({ ratio: 1 });
   await page.locator('.order-scroll').evaluate((element) => element.scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/layout-landscape.png' });
@@ -82,7 +88,7 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await expect(page.locator('.pocket-summary')).toBeInViewport({ ratio: 1 });
   await expectFitsWidth(page.locator('html, .phone-shell, .order-scroll'));
   await page.setViewportSize({ width: 320, height: 568 });
-  await expect(root).toHaveCSS('--viewport-rem', '100%');
+  await expect(root).toHaveCSS('--viewport-rem', '98.31%');
   await expect(root).toHaveCSS('font-size', `${portraitRem}px`);
   await expect(nav.getByRole('tab', { name: '点菜' })).toHaveCSS('flex-direction', 'column');
   await expect(lunch).toHaveAttribute('aria-pressed', 'true');
@@ -275,7 +281,9 @@ for (const viewport of [
     expect(await listContent.evaluate((element) => element.scrollTop)).toBe(0);
     expect((await importTitle.boundingBox()).y).toBe(importTitleTop);
     await expect(preview.getByRole('button', { name: /^加入待买/ })).toBeInViewport({ ratio: 1 });
-    await expect(list).toBeInViewport({ ratio: 1 });
+    await expect(deletePending).toBeInViewport({ ratio: 1 });
+    const tabbarTop = (await page.locator('.app-tabbar').boundingBox()).y;
+    expect(listBox.y + listBox.height).toBeLessThanOrEqual(tabbarTop + 1);
     await previewContent.evaluate((element) => element.scrollTo(0, 0));
     await listContent.evaluate((element) => element.scrollTo(0, element.scrollHeight));
     expect(await listContent.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
@@ -317,7 +325,7 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   await page.setViewportSize(portrait);
   await expect(bottomPocket).toBeInViewport({ ratio: 1 });
   await expect(pocket).toBeHidden();
-  await expect(page.locator('html')).toHaveCSS('--viewport-rem', '105.52%');
+  await expect(page.locator('html')).toHaveCSS('--viewport-rem', '106.25%');
   await expect(shell).toHaveCSS('height', `${portrait.height}px`);
   await expect
     .poll(() =>
@@ -422,7 +430,10 @@ test('保持横向视窗时，窗口和容器变窄或根字号增大也会重�
   await page.screenshot({ path: 'test-results/responsive-order-narrower.png' });
 
   await page.addStyleTag({ content: '#app { max-width: 33.75rem; }' });
-  await expect(shell).toHaveCSS('width', '540px');
+  const rem = await page
+    .locator('html')
+    .evaluate((html) => parseFloat(getComputedStyle(html).fontSize));
+  expect((await shell.boundingBox()).width).toBeCloseTo(33.75 * rem, 1);
   expect(await page.evaluate(() => innerWidth)).toBe(860);
   const first = await dishes.first().boundingBox();
   const second = await dishes.nth(1).boundingBox();
