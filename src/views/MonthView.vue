@@ -1,9 +1,10 @@
 <script setup>
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { usePlannerStore, useUiStore } from '../stores';
+import { useAccountStore, usePlannerStore, useUiStore } from '../stores';
 import { MEALS, calendarDays, todayKey, money, total } from '../domain/planner';
 import { AppIcon, BaseButton, BaseEmpty } from '../components/ui';
+const account = useAccountStore();
 const planner = usePlannerStore();
 const ui = useUiStore();
 const router = useRouter();
@@ -152,6 +153,7 @@ function order(meal) {
             v-for="meal in MEALS"
             :key="meal.id"
             class="month-meal"
+            :disabled="!account.isSignedIn && !planner.savedItems(ui.monthDate, meal.id).length"
             @click="planner.savedItems(ui.monthDate, meal.id).length ? viewDay() : order(meal.id)"
           >
             <span :class="['meal-icon', meal.id]">
@@ -163,7 +165,7 @@ function order(meal) {
                 <span v-if="planner.savedItems(ui.monthDate, meal.id).length" class="price">
                   ¥{{ money(total(planner.savedItems(ui.monthDate, meal.id))) }}
                 </span>
-                <AppIcon v-else name="plus" :size="18" />
+                <AppIcon v-else-if="account.isSignedIn" name="plus" :size="18" />
               </span>
               <small>
                 {{
@@ -177,7 +179,7 @@ function order(meal) {
           </button>
         </div>
         <BaseEmpty v-else compact title="该日暂无菜谱">
-          <BaseButton variant="secondary" @click="order()">
+          <BaseButton v-if="account.isSignedIn" variant="secondary" @click="order()">
             <AppIcon name="plus" :size="16" />
             为这一天点菜
           </BaseButton>

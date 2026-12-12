@@ -1,8 +1,11 @@
 <script setup>
-import { onMounted, ref } from 'vue';
-import { useMenuStore, usePlannerStore } from './stores';
+import { onMounted, onUnmounted, ref } from 'vue';
+import { useAccountStore, useMenuStore, usePlannerStore } from './stores';
+import { SESSION_KEY } from './api/session';
 import { BaseTabbar, BaseButton, BaseEmpty, AppIcon } from './components/ui';
 import ThemePicker from './components/ThemePicker.vue';
+import AccountMenu from './components/AccountMenu.vue';
+const account = useAccountStore();
 const menu = useMenuStore();
 const planner = usePlannerStore();
 const loading = ref(true);
@@ -10,11 +13,21 @@ const error = ref('');
 async function load() {
   loading.value = true;
   error.value = '';
-  const results = await Promise.allSettled([menu.load(), planner.load()]);
-  error.value = results.find((result) => result.status === 'rejected')?.reason.message || '';
+  const results = await Promise.allSettled([menu.load(), planner.load(), account.restore()]);
+  error.value =
+    results.slice(0, 2).find((result) => result.status === 'rejected')?.reason.message || '';
   loading.value = false;
 }
-onMounted(load);
+function syncSession(event) {
+  if (event.storageArea === localStorage && (event.key === SESSION_KEY || event.key === null)) {
+    account.restore();
+  }
+}
+onMounted(() => {
+  window.addEventListener('storage', syncSession);
+  load();
+});
+onUnmounted(() => window.removeEventListener('storage', syncSession));
 </script>
 <template>
   <div class="phone-shell">
@@ -37,7 +50,10 @@ onMounted(load);
         </AppIcon>
         <span class="brand-wordmark">Twinkle</span>
       </a>
-      <ThemePicker />
+      <div class="header-actions">
+        <ThemePicker />
+        <AccountMenu />
+      </div>
     </header>
     <div class="app-workspace">
       <main v-if="loading" class="loading-page" aria-live="polite">

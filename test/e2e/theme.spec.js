@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 import { THEMES, getTheme, THEME_STORAGE_KEY } from '../../src/domain/themes.js';
 
 function rgb(hex) {

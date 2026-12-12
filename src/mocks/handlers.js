@@ -1,5 +1,7 @@
 import { http, HttpResponse, delay } from 'msw';
 import { repository } from './repository';
+import { createMockToken, readMockAccount, saveMockAccount } from './account';
+import { AVATARS, DEMO_ACCOUNT, MAX_NICKNAME_LENGTH } from '../domain/account';
 import {
   MEALS,
   UNCATEGORIZED,
@@ -121,18 +123,76 @@ function changeCategory(state, operation) {
       throw new ValidationError('不支持的分类操作');
   }
 }
-const handle = (fn) => async (context) => {
-  if (import.meta.env.MODE !== 'test') await delay(160);
-  try {
-    return HttpResponse.json({ data: await fn(context) });
-  } catch (error) {
-    return HttpResponse.json(
-      { message: error.message || '服务暂时不可用' },
-      { status: error.status || 500 },
-    );
+function requireAccount(request) {
+  const account = readMockAccount();
+  if (!account.token || request.headers.get('Authorization') !== `Bearer ${account.token}`) {
+    throw new ValidationError('请先登录后再修改数据', 401);
   }
-};
+  return account;
+}
+
+const handle =
+  (fn, { publicWrite = false } = {}) =>
+  async (context) => {
+    if (import.meta.env.MODE !== 'test') await delay(160);
+    try {
+      const account =
+        context.request.method !== 'GET' && !publicWrite
+          ? requireAccount(context.request)
+          : undefined;
+      return HttpResponse.json({ data: await fn(context, account) });
+    } catch (error) {
+      return HttpResponse.json(
+        { message: error.message || '服务暂时不可用' },
+        { status: error.status || 500 },
+      );
+    }
+  };
 export const handlers = [
+  http.get(
+    '*/api/account',
+    handle(({ request }) => requireAccount(request).profile),
+  ),
+  http.post(
+    '*/api/account/login',
+    handle(
+      async ({ request }) => {
+        const { username, password } = (await request.json()) ?? {};
+        if (username !== DEMO_ACCOUNT.username || password !== DEMO_ACCOUNT.password) {
+          throw new ValidationError('账号或密码不正确', 401);
+        }
+        const account = readMockAccount();
+        if (!account.token) {
+          account.token = createMockToken();
+          saveMockAccount(account);
+        }
+        return account;
+      },
+      { publicWrite: true },
+    ),
+  ),
+  http.patch(
+    '*/api/account',
+    handle(async ({ request }) => {
+      const { nickname, avatar } = (await request.json()) ?? {};
+      const name = typeof nickname === 'string' ? nickname.trim() : '';
+      if (!name || name.length > MAX_NICKNAME_LENGTH) {
+        throw new ValidationError(`昵称需填写 1 至 ${MAX_NICKNAME_LENGTH} 个字`);
+      }
+      if (!AVATARS.some(({ id }) => id === avatar)) throw new ValidationError('请选择一个备选头像');
+      const account = requireAccount(request);
+      account.profile = { nickname: name, avatar };
+      saveMockAccount(account);
+      return account.profile;
+    }),
+  ),
+  http.post(
+    '*/api/account/logout',
+    handle((_, account) => {
+      saveMockAccount({ ...account, token: '' });
+      return null;
+    }),
+  ),
   http.get(
     '*/api/ingredients',
     handle(() => repository.read().ingredients),

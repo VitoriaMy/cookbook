@@ -31,6 +31,12 @@
   border-radius: 1rem;
   background: var(--surface);
 }
+.ingredients-page > .pantry-layout.ingredients-read-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shopping-layout.ingredients-read-only > .ingredient-tools {
+  grid-template-rows: minmax(0, 1fr);
+}
 .ingredient-list-card {
   display: flex;
   flex-direction: column;

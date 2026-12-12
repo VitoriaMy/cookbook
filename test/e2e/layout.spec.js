@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 import { initialState, todayKey, STORAGE_KEY, MEALS } from '../../src/domain/planner.js';
 
 async function seedLongContent(page) {

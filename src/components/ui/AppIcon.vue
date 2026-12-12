@@ -30,6 +30,7 @@ import {
   Coffee,
   SlidersHorizontal,
   Palette,
+  UserRound,
 } from '@lucide/vue';
 import { useThemeStore } from '../../stores/theme';
 import { publicAsset } from '../../utils/assets';
@@ -76,6 +77,7 @@ const icons = {
   coffee: Coffee,
   settings: SlidersHorizontal,
   palette: Palette,
+  user: UserRound,
 };
 </script>
 <template>

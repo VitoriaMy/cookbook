@@ -1,12 +1,13 @@
 <script setup>
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { usePlannerStore } from '../stores';
+import { useAccountStore, usePlannerStore } from '../stores';
 import { money, total, count } from '../domain/planner';
 import { AppIcon, BaseButton, notify, confirmAction } from './ui';
 import DishImage from './DishImage.vue';
 const props = defineProps({ meal: Object, date: String });
 defineEmits(['detail']);
+const account = useAccountStore();
 const planner = usePlannerStore();
 const router = useRouter();
 const items = computed(() => planner.savedItems(props.date, props.meal.id));
@@ -41,7 +42,7 @@ async function remove(item) {
         </h2>
         <small v-if="items.length">{{ items.length }} 道菜 · {{ count(items) }} 份</small>
       </div>
-      <BaseButton variant="secondary" size="small" @click="edit">
+      <BaseButton v-if="account.isSignedIn" variant="secondary" size="small" @click="edit">
         {{ items.length ? '调整' : '去点菜' }}
       </BaseButton>
     </header>
@@ -67,6 +68,7 @@ async function remove(item) {
         </button>
         <span class="price">¥{{ money(item.price * item.qty) }}</span>
         <BaseButton
+          v-if="account.isSignedIn"
           variant="ghost"
           class="remove-dish"
           :aria-label="`从${meal.name}移除${item.name}`"
@@ -76,7 +78,7 @@ async function remove(item) {
           <AppIcon name="close" :size="16" />
         </BaseButton>
       </div>
-      <button v-if="items.length" class="add-to-meal" @click="edit">
+      <button v-if="items.length && account.isSignedIn" class="add-to-meal" @click="edit">
         <AppIcon name="plus" :size="17" />
         自己加一道
       </button>

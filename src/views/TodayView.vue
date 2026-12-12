@@ -1,11 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { usePlannerStore } from '../stores';
+import { useAccountStore, usePlannerStore } from '../stores';
 import { MEALS, todayKey, validDate, total, money, count } from '../domain/planner';
 import { BaseDatePicker, BaseButton } from '../components/ui';
 import MealCard from '../components/MealCard.vue';
 import DishDetail from '../components/DishDetail.vue';
+const account = useAccountStore();
 const planner = usePlannerStore();
 const route = useRoute();
 const router = useRouter();
@@ -97,7 +98,10 @@ function openShopping() {
         </button>
       </nav>
       <div
-        v-if="visibleMeals.some((meal) => planner.savedItems(date, meal.id).length)"
+        v-if="
+          account.isSignedIn &&
+          visibleMeals.some((meal) => planner.savedItems(date, meal.id).length)
+        "
         class="shopping-shortcut"
       >
         <BaseButton variant="secondary" size="small" @click="openShopping">

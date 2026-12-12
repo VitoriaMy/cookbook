@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { useIngredientsStore, usePlannerStore } from '../stores';
+import { useAccountStore, useIngredientsStore, usePlannerStore } from '../stores';
 import { MEALS } from '../domain/planner';
 import { ingredientKey, uniqueIngredients } from '../domain/ingredients';
 import {
@@ -14,6 +14,7 @@ import {
 } from './ui';
 
 const props = defineProps({ date: String, meal: String, fromRecipe: Boolean });
+const account = useAccountStore();
 const ingredients = useIngredientsStore();
 const planner = usePlannerStore();
 const date = ref(props.date);
@@ -51,7 +52,7 @@ const recipeGroups = computed(() =>
 const scopeKeys = computed(() => [...new Set(recipeGroups.value.flatMap((group) => group.keys))]);
 const selected = computed(() => new Set(scopeKeys.value.filter((key) => picked.value.has(key))));
 
-watch([date, meal], () => {
+watch([date, meal, () => account.isSignedIn], () => {
   picked.value.clear();
   feedback.value = '';
 });
@@ -122,7 +123,11 @@ async function importRecipe() {
 </script>
 
 <template>
-  <div class="ingredient-layout shopping-layout" :data-panel="panel">
+  <div
+    class="ingredient-layout shopping-layout"
+    :class="{ 'ingredients-read-only': !account.isSignedIn }"
+    :data-panel="panel"
+  >
     <nav class="view-switcher shopping-panel-switcher" aria-label="买菜清单视图">
       <button
         type="button"
@@ -138,7 +143,7 @@ async function importRecipe() {
         :aria-pressed="panel === 'import'"
         @click="panel = 'import'"
       >
-        从菜谱导入
+        {{ account.isSignedIn ? '从菜谱导入' : '菜谱配料' }}
       </button>
     </nav>
     <section
@@ -147,7 +152,7 @@ async function importRecipe() {
       aria-labelledby="shopping-import-title"
     >
       <header class="ingredient-card-heading">
-        <h2 id="shopping-import-title">从菜谱导入</h2>
+        <h2 id="shopping-import-title">{{ account.isSignedIn ? '从菜谱导入' : '菜谱配料' }}</h2>
         <BaseDatePicker v-model="date" show-weekday />
       </header>
       <nav class="view-switcher shopping-scopes" aria-label="导入餐次">
@@ -163,7 +168,7 @@ async function importRecipe() {
       </nav>
       <p v-if="!recipeGroups.length" class="ingredient-hint">所选日期和餐次暂无已保存的菜谱。</p>
       <template v-else>
-        <div class="shopping-import-actions">
+        <div v-if="account.isSignedIn" class="shopping-import-actions">
           <BaseButton
             variant="secondary"
             :aria-pressed="allSelected(scopeKeys)"
@@ -188,6 +193,7 @@ async function importRecipe() {
             <header class="recipe-import-heading">
               <h3>{{ group.name }}</h3>
               <BaseButton
+                v-if="account.isSignedIn"
                 variant="secondary"
                 size="small"
                 class="recipe-select-button"
@@ -211,6 +217,7 @@ async function importRecipe() {
                   <span v-if="dish.qty > 1">×{{ dish.qty }}</span>
                 </h4>
                 <BaseButton
+                  v-if="account.isSignedIn"
                   variant="secondary"
                   size="small"
                   class="recipe-select-button"
@@ -228,7 +235,7 @@ async function importRecipe() {
                   :key="key"
                   type="button"
                   :aria-pressed="selected.has(key)"
-                  :disabled="ingredients.busy || unavailable.has(key)"
+                  :disabled="!account.isSignedIn || ingredients.busy || unavailable.has(key)"
                   @click="toggleSelection([key])"
                 >
                   {{ ingredient }}
@@ -241,7 +248,7 @@ async function importRecipe() {
       </template>
     </section>
     <div id="shopping-details" class="ingredient-tools">
-      <form class="ingredient-card shopping-manual" @submit.prevent="add">
+      <form v-if="account.isSignedIn" class="ingredient-card shopping-manual" @submit.prevent="add">
         <BaseField
           v-model="name"
           label="手动添加待买食材"
@@ -266,7 +273,7 @@ async function importRecipe() {
             <span>{{ pending.length }} 种</span>
           </h2>
           <BaseButton
-            v-if="pending.length"
+            v-if="account.isSignedIn && pending.length"
             variant="danger"
             size="small"
             :disabled="ingredients.busy"
@@ -297,12 +304,13 @@ async function importRecipe() {
                   <input
                     type="checkbox"
                     :checked="item.checked"
-                    :disabled="ingredients.busy"
+                    :disabled="!account.isSignedIn || ingredients.busy"
                     @click.prevent="update('check', item.name, !item.checked)"
                   />
                   <span>{{ item.name }}</span>
                 </label>
                 <BaseButton
+                  v-if="account.isSignedIn"
                   class="icon-button"
                   variant="ghost"
                   :aria-label="`移除${item.name}`"

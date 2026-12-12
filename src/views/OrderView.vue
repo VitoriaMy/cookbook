@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useMenuStore, usePlannerStore, useUiStore } from '../stores';
+import { useAccountStore, useMenuStore, usePlannerStore, useUiStore } from '../stores';
 import { MEALS, money, total, count, validDate } from '../domain/planner';
 import {
   AppIcon,
@@ -22,6 +22,7 @@ import DishEditor from '../components/DishEditor.vue';
 import CategoryManager from '../components/CategoryManager.vue';
 import PocketItems from '../components/PocketItems.vue';
 
+const account = useAccountStore();
 const menu = useMenuStore();
 const planner = usePlannerStore();
 const ui = useUiStore();
@@ -41,7 +42,7 @@ watch(
   (query) => {
     if (validDate(query.date)) ui.date = query.date;
     if (MEALS.some((m) => m.id === query.meal)) ui.meal = query.meal;
-    if (query.choose === '1') mealPicker.value = true;
+    if (query.choose === '1' && account.isSignedIn) mealPicker.value = true;
   },
   { immediate: true },
 );
@@ -93,6 +94,16 @@ async function chooseMeal(meal) {
 watch(mealPicker, (show) => {
   if (!show) pendingDish.value = null;
 });
+watch(
+  () => account.isSignedIn,
+  (signedIn) => {
+    if (signedIn) return;
+    ui.managing = false;
+    editor.value = false;
+    categoryManager.value = false;
+    pendingDish.value = null;
+  },
+);
 function openDetail(dish) {
   detailDish.value = dish;
   detail.value = true;
@@ -144,7 +155,7 @@ function savedDish() {
         <div class="order-selection">
           <div class="order-date-row">
             <BaseDatePicker v-model="ui.date" show-weekday />
-            <span class="muted">
+            <span v-if="account.isSignedIn" class="muted">
               {{ activeMeal ? '正在为' + activeMeal.name + '选菜' : '先选一餐，再开始点菜' }}
             </span>
           </div>
@@ -167,6 +178,7 @@ function savedDish() {
         <div class="menu-toolbar">
           <BaseSearch v-model="ui.search" />
           <BaseButton
+            v-if="account.isSignedIn"
             variant="ghost"
             class="icon-button"
             :aria-label="ui.managing ? '结束管理菜单' : '管理菜单'"
@@ -175,13 +187,18 @@ function savedDish() {
           >
             <AppIcon :name="ui.managing ? 'check' : 'settings'" :size="20" />
           </BaseButton>
-          <BaseButton variant="secondary" class="add-dish-button" @click="openEditor()">
+          <BaseButton
+            v-if="account.isSignedIn"
+            variant="secondary"
+            class="add-dish-button"
+            @click="openEditor()"
+          >
             <AppIcon name="plus" :size="16" />
             添菜
           </BaseButton>
         </div>
       </div>
-      <div v-if="ui.managing" class="manage-hint">
+      <div v-if="account.isSignedIn && ui.managing" class="manage-hint">
         <span>点击菜品旁的编辑按钮修改菜品。</span>
         <BaseButton variant="secondary" size="small" @click="categoryManager = true">
           管理分类
@@ -226,7 +243,7 @@ function savedDish() {
                   {{ money(dish.price) }}
                 </strong>
                 <BaseButton
-                  v-if="ui.managing"
+                  v-if="account.isSignedIn && ui.managing"
                   variant="secondary"
                   class="quantity-button"
                   :aria-label="`编辑${dish.name}`"
@@ -235,7 +252,7 @@ function savedDish() {
                   <AppIcon name="edit" :size="16" />
                 </BaseButton>
                 <QuantityControl
-                  v-else
+                  v-else-if="account.isSignedIn"
                   :quantity="quantity(dish.id)"
                   :name="dish.name"
                   :disabled="planner.busy"
@@ -248,9 +265,10 @@ function savedDish() {
             v-if="!filtered.length"
             compact
             title="这里还没有菜品"
-            :description="ui.search ? '换个菜名或配料搜搜看。' : '把你喜欢的菜加进来吧。'"
+            :description="ui.search ? '换个菜名或配料搜搜看。' : undefined"
           >
             <BaseButton
+              v-if="ui.search || account.isSignedIn"
               variant="secondary"
               size="small"
               @click="ui.search ? ui.resetMenuFilter() : openEditor()"
@@ -277,6 +295,7 @@ function savedDish() {
           v-if="activeMeal"
           :items="items"
           :busy="planner.busy"
+          :editable="account.isSignedIn"
           @adjust="adjust"
           @clear="clear"
         />
@@ -288,6 +307,7 @@ function savedDish() {
           <strong class="price">¥{{ money(amount) }}</strong>
         </div>
         <BaseButton
+          v-if="account.isSignedIn"
           block
           :disabled="planner.busy || (!dirty && !!ui.meal)"
           :loading="planner.busy"
@@ -295,6 +315,7 @@ function savedDish() {
         >
           {{ saveLabel }}
         </BaseButton>
+        <BaseButton v-else block @click="account.openLogin()">登录后点菜</BaseButton>
       </footer>
     </aside>
     <div class="pocket-bar">
@@ -319,19 +340,21 @@ function savedDish() {
         </span>
       </button>
       <BaseButton
+        v-if="account.isSignedIn"
         :disabled="planner.busy || (!dirty && !!ui.meal)"
         :loading="planner.busy"
         @click="save"
       >
         {{ saveLabel }}
       </BaseButton>
+      <BaseButton v-else @click="account.openLogin()">登录后点菜</BaseButton>
     </div>
     <MealPicker v-model="mealPicker" @select="chooseMeal" />
     <DishDetail
       v-model="detail"
       :dish="detailDish"
-      editable
-      addable
+      :editable="account.isSignedIn"
+      :addable="account.isSignedIn"
       :busy="planner.busy"
       @edit="openEditor"
       @add="
@@ -340,25 +363,37 @@ function savedDish() {
       "
     />
     <DishEditor
+      v-if="account.isSignedIn"
       v-model="editor"
       :dish="editDish"
       @saved="savedDish"
       @deleted="ui.resetMenuFilter()"
     />
-    <CategoryManager v-model="categoryManager" />
+    <CategoryManager v-if="account.isSignedIn" v-model="categoryManager" />
     <BaseSheet
       v-model="pocket"
       :title="(activeMeal?.name || '') + '餐袋'"
       :subtitle="`${ui.date} · ${items.length} 道菜，${dishCount} 份`"
     >
-      <PocketItems :items="items" :busy="planner.busy" @adjust="adjust" @clear="clear" />
+      <PocketItems
+        :items="items"
+        :busy="planner.busy"
+        :editable="account.isSignedIn"
+        @adjust="adjust"
+        @clear="clear"
+      />
       <template #footer>
         <div class="pocket-sheet-footer">
           <span>
             合计
             <strong class="price">¥{{ money(amount) }}</strong>
           </span>
-          <BaseButton :disabled="!dirty" :loading="planner.busy" @click="save">
+          <BaseButton
+            v-if="account.isSignedIn"
+            :disabled="!dirty"
+            :loading="planner.busy"
+            @click="save"
+          >
             {{ dirty ? '保存这餐菜谱' : '已保存' }}
           </BaseButton>
         </div>

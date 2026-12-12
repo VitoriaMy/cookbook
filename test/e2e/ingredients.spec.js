@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 import { initialState, SEED_DISHES, STORAGE_KEY, todayKey } from '../../src/domain/planner.js';
 
 test('按餐次选择配料，清空待买项并保留已买项', async ({ page }) => {

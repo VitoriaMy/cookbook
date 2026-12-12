@@ -1,9 +1,10 @@
 <script setup>
 import { computed, ref, useId } from 'vue';
-import { useIngredientsStore } from '../stores';
+import { useAccountStore, useIngredientsStore } from '../stores';
 import { INGREDIENT_GROUPS, ingredientKey, matchesIngredient } from '../domain/ingredients';
 import { AppIcon, BaseButton, BaseEmpty, BaseField, BaseSearch, notify } from './ui';
 
+const account = useAccountStore();
 const ingredients = useIngredientsStore();
 const categoryField = useId();
 const category = ref(INGREDIENT_GROUPS[0].name);
@@ -59,7 +60,10 @@ async function addCustom() {
 </script>
 
 <template>
-  <div class="ingredient-layout pantry-layout">
+  <div
+    class="ingredient-layout pantry-layout"
+    :class="{ 'ingredients-read-only': !account.isSignedIn }"
+  >
     <section class="ingredient-card ingredient-list-card" aria-label="选择现有食材">
       <header class="ingredient-card-heading">
         <h2>
@@ -101,10 +105,14 @@ async function addCustom() {
               :key="ingredientKey(name)"
               type="button"
               :aria-pressed="owned.has(ingredientKey(name))"
-              :disabled="ingredients.busy"
+              :disabled="!account.isSignedIn || ingredients.busy"
               @click="setItem(name, group.name, !owned.has(ingredientKey(name)))"
             >
-              <AppIcon v-if="!owned.has(ingredientKey(name))" name="plus" :size="14" />
+              <AppIcon
+                v-if="account.isSignedIn && !owned.has(ingredientKey(name))"
+                name="plus"
+                :size="14"
+              />
               {{ name }}
             </button>
           </div>
@@ -116,7 +124,11 @@ async function addCustom() {
         />
       </div>
     </section>
-    <form class="ingredient-card ingredient-custom" @submit.prevent="addCustom">
+    <form
+      v-if="account.isSignedIn"
+      class="ingredient-card ingredient-custom"
+      @submit.prevent="addCustom"
+    >
       <h2>添加自定义食材</h2>
       <BaseField v-model="customName" label="食材名称" placeholder="例如：紫苏" maxlength="80" />
       <div class="ingredient-field">

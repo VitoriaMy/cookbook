@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test('手机点菜：先选餐次、分袋保存、查看详情、今日和月历联动、刷新恢复', async ({ page }) => {
   const errors = [];

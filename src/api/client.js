@@ -1,3 +1,5 @@
+import { sessionToken } from './session';
+
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || `${import.meta.env.BASE_URL}api`).replace(
   /\/$/,
   '',
@@ -13,9 +15,14 @@ export async function request(path, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
+    const token = sessionToken();
     const response = await fetch(`${BASE_URL}${path}`, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...options.headers },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+      },
       signal: controller.signal,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });

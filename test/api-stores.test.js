@@ -4,11 +4,16 @@ import { http, HttpResponse } from 'msw';
 import { server } from './setup';
 import { useMenuStore } from '../src/stores/menu';
 import { usePlannerStore } from '../src/stores/planner';
+import { useAccountStore } from '../src/stores/account';
+import { DEMO_ACCOUNT } from '../src/domain/account';
 import { menuApi } from '../src/api/menu';
 import { plannerApi } from '../src/api/planner';
 import { STORAGE_KEY } from '../src/domain/planner';
 
-beforeEach(() => setActivePinia(createPinia()));
+beforeEach(async () => {
+  setActivePinia(createPinia());
+  await useAccountStore().logIn(DEMO_ACCOUNT);
+});
 describe('Mock HTTP API 与模块化 Pinia 集成', () => {
   it('手动新增菜品 → 三餐点菜 → 保存 → 月度汇总 → 刷新恢复', async () => {
     const menu = useMenuStore();

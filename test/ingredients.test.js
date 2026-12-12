@@ -3,8 +3,13 @@ import { createPinia, setActivePinia } from 'pinia';
 import { ingredientsApi } from '../src/api/ingredients';
 import { initialState, SEED_DISHES, STORAGE_KEY } from '../src/domain/planner';
 import { useIngredientsStore } from '../src/stores/ingredients';
+import { useAccountStore } from '../src/stores/account';
+import { DEMO_ACCOUNT } from '../src/domain/account';
 
-beforeEach(() => setActivePinia(createPinia()));
+beforeEach(async () => {
+  setActivePinia(createPinia());
+  await useAccountStore().logIn(DEMO_ACCOUNT);
+});
 
 test('旧菜谱数据可导入指定餐次，排除已有食材、同名配料和草稿', async () => {
   const date = '2026-12-11';
