@@ -93,6 +93,13 @@ for (const item of THEMES) {
       await page.setViewportSize({ width: 568, height: 320 });
       await expect(page.locator('.app-nav-items')).toHaveCSS('flex-direction', 'column');
       await expect(selectedIcon.locator('img')).toBeInViewport({ ratio: 1 });
+      const mealButtons = page.locator('.meal-tabs > button');
+      await expect(mealButtons.first()).toHaveCSS('white-space', 'nowrap');
+      expect(
+        await mealButtons.evaluateAll((buttons) =>
+          buttons.every((button) => button.scrollWidth <= button.clientWidth + 1),
+        ),
+      ).toBe(true);
       await page.screenshot({ path: 'test-results/theme-starfolk-order-landscape.png' });
       await page.setViewportSize({ width: 320, height: 568 });
     }

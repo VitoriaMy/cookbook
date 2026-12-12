@@ -2170,13 +2170,17 @@ strong {
 @media (max-height: 31.25rem) {
   @container menu (min-width: 44rem) {
     .order-controls {
-      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-template-columns: minmax(max-content, 1.45fr) minmax(0, 1fr);
     }
     .order-selection {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: auto minmax(max-content, 1fr);
       align-items: center;
       gap: 0.625rem;
+    }
+    .meal-tabs > button {
+      padding-inline: 0.1875rem;
+      white-space: nowrap;
     }
     .order-date-row {
       margin: 0;
