@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch, watchEffect } from 'vue';
 import { useRoute } from 'vue-router';
 import { orderSharesApi } from '../api/orderShares';
 import { MEALS, count, money, total } from '../domain/planner';
@@ -17,12 +17,19 @@ const quantities = ref({});
 const category = ref('');
 const search = ref('');
 const loading = ref(false);
+const fetching = ref(false);
 const busy = ref(false);
 const error = ref('');
 const status = ref('');
 const detail = ref(false);
 const dishDetail = ref(null);
 let guestId;
+const deadlineFormat = new Intl.DateTimeFormat('zh-CN', {
+  month: 'long',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 
 const mealName = computed(() => MEALS.find(({ id }) => id === invitation.value?.meal)?.name);
 const menu = computed(() => invitation.value?.dishes ?? []);
@@ -64,6 +71,10 @@ function adopt(result, keepEdits = false) {
   const previous = invitation.value?.mine;
   invitation.value = result;
   if ((theme.shared ?? null) !== (result.themeId ?? null)) theme.useSharedTheme(result.themeId);
+  if (result.completedAt) {
+    detail.value = false;
+    error.value = '';
+  }
   if (!result.categories.includes(category.value)) category.value = '';
   if (!keepEdits || !result.mine || previous?.revision !== result.mine.revision) {
     quantities.value = Object.fromEntries(
@@ -74,23 +85,29 @@ function adopt(result, keepEdits = false) {
 
 function fail(failure) {
   error.value = failure.message;
-  if ([404, 410].includes(failure.status)) invitation.value = null;
+  if (failure.status === 404) invitation.value = null;
 }
 
-async function load(keepEdits = false) {
+async function load(keepEdits = false, background = false) {
   const token = route.params.token;
-  if (!token || busy.value || loading.value) return;
+  if (!token || busy.value || fetching.value) return;
   const credential = guestId;
-  loading.value = true;
-  error.value = '';
-  status.value = '';
+  fetching.value = true;
+  if (!background) {
+    loading.value = true;
+    error.value = '';
+    status.value = '';
+  }
   try {
     const result = await orderSharesApi.get(token, credential);
     if (guestId === credential) adopt(result, keepEdits);
   } catch (failure) {
-    if (guestId === credential) fail(failure);
+    if (guestId === credential && !background) fail(failure);
   } finally {
-    if (guestId === credential) loading.value = false;
+    if (guestId === credential) {
+      fetching.value = false;
+      loading.value = false;
+    }
   }
 }
 
@@ -103,6 +120,7 @@ watch(
     category.value = '';
     search.value = '';
     busy.value = false;
+    fetching.value = false;
     loading.value = false;
     detail.value = false;
     guestId = token && guestCredential(token);
@@ -110,6 +128,15 @@ watch(
   },
   { immediate: true },
 );
+
+watchEffect((onCleanup) => {
+  const share = invitation.value;
+  if (!share || share.completedAt || fetching.value || busy.value) return;
+  // The server clock determines when the public page should switch to read-only.
+  const delay = Math.min(15_000, Math.max(500, share.deadlineAt - share.serverNow));
+  const timer = setTimeout(() => load(true, true), delay);
+  onCleanup(() => clearTimeout(timer));
+});
 
 onBeforeUnmount(() => {
   guestId = undefined;
@@ -123,6 +150,7 @@ function adjust(id, delta) {
 
 async function changeOrder(operation, message) {
   const credential = guestId;
+  let refresh = false;
   busy.value = true;
   error.value = '';
   status.value = '';
@@ -132,14 +160,20 @@ async function changeOrder(operation, message) {
     adopt(result);
     status.value = message;
   } catch (failure) {
-    if (guestId === credential) fail(failure);
+    if (guestId === credential) {
+      fail(failure);
+      refresh = failure.status === 409;
+    }
   } finally {
-    if (guestId === credential) busy.value = false;
+    if (guestId === credential) {
+      busy.value = false;
+      if (refresh) load(true, true);
+    }
   }
 }
 
 function submit() {
-  if (!dirty.value || !invitation.value?.mine || loading.value || busy.value) return;
+  if (!dirty.value || !invitation.value?.mine || fetching.value || busy.value) return;
   const revision = invitation.value.mine.revision;
   const items = selected.value.map(({ id, qty, price }) => ({ dishId: id, qty, price }));
   return changeOrder(
@@ -149,12 +183,20 @@ function submit() {
 }
 
 async function complete() {
-  if (!invitation.value?.owner || invitation.value.completedAt || busy.value || dirty.value) return;
+  if (
+    !invitation.value?.owner ||
+    invitation.value.completedAt ||
+    busy.value ||
+    fetching.value ||
+    dirty.value
+  )
+    return;
   const approved = await confirmAction(
     '结束这餐点菜？',
     '点菜记录会汇总到对应餐袋，之后所有人均可查看。',
   );
-  if (!approved || !invitation.value?.owner || busy.value) return;
+  if (!approved || !invitation.value?.owner || invitation.value.completedAt || busy.value) return;
+  if (fetching.value) return;
   return changeOrder((token) => orderSharesApi.complete(token), '已汇总到餐袋');
 }
 
@@ -176,12 +218,13 @@ function openDish(dish) {
           <div>
             <h1>一起点菜</h1>
             <p>{{ invitation.date }} · {{ mealName }}</p>
+            <p>点餐截止于 {{ deadlineFormat.format(invitation.deadlineAt) }}</p>
           </div>
           <strong v-if="invitation.completedAt" class="shared-order-state">本餐已结束点菜</strong>
           <BaseButton
             v-else-if="invitation.owner"
             variant="secondary"
-            :disabled="busy || loading || dirty"
+            :disabled="busy || fetching || dirty"
             @click="complete"
           >
             结束点菜
@@ -200,7 +243,7 @@ function openDish(dish) {
                 variant="secondary"
                 size="small"
                 :loading="loading"
-                :disabled="busy"
+                :disabled="busy || fetching"
                 @click="load(true)"
               >
                 刷新记录
@@ -268,7 +311,7 @@ function openDish(dish) {
     <footer v-if="invitation && !invitation.completedAt" class="share-order-footer">
       <div>
         <span>我的选择 · {{ count(selected) }} 份 · ¥{{ money(total(selected)) }}</span>
-        <BaseButton :disabled="!dirty || loading" :loading="busy" @click="submit">
+        <BaseButton :disabled="!dirty || fetching" :loading="busy" @click="submit">
           保存我的点菜
         </BaseButton>
       </div>

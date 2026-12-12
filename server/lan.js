@@ -6,6 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { getResponse } from 'msw';
+import { nextOrderDeadline } from '../src/domain/orderShares.js';
 import { createHandlers } from '../src/server/handlers.js';
 import { createStorage } from './storage.js';
 
@@ -15,10 +16,28 @@ if (!password) throw new Error('请设置 TWINKLE_OWNER_PASSWORD 后启动局域
 const port = Number(process.env.TWINKLE_PORT || 4174);
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const storage = createStorage(resolve(process.env.TWINKLE_DATA_DIR || '.twinkle-data'));
+let deadlineTimer;
+
+function scheduleOrderDeadlines() {
+  clearTimeout(deadlineTimer);
+  try {
+    const deadline = nextOrderDeadline(storage.repository.read());
+    if (!Number.isFinite(deadline)) return;
+    const delay = Math.min(2_147_483_647, Math.max(0, deadline - Date.now()));
+    deadlineTimer = setTimeout(scheduleOrderDeadlines, delay);
+  } catch (error) {
+    console.error('点餐截止任务暂未完成', error.message);
+    deadlineTimer = setTimeout(scheduleOrderDeadlines, 5_000);
+  }
+  deadlineTimer.unref();
+}
+
 const handlers = createHandlers({
   ...storage,
   credentials: { username: process.env.TWINKLE_OWNER_USERNAME || 'twinkle', password },
+  onShareChanged: scheduleOrderDeadlines,
 });
+scheduleOrderDeadlines();
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',

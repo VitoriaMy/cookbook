@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { DEFAULT_PROFILE } from '../src/domain/account.js';
 import { emptyIngredients } from '../src/domain/ingredients.js';
 import { categories, decodeState, initialState } from '../src/domain/planner.js';
+import { closeDueOrderShares } from '../src/domain/orderShares.js';
 
 export function createStorage(directory) {
   mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -26,6 +27,7 @@ export function createStorage(directory) {
       const state = raw ? decodeState(raw) : initialState();
       state.categories = categories(state);
       state.ingredients ??= emptyIngredients();
+      if (closeDueOrderShares(state)) write('table.json', state);
       return state;
     },
     mutate(callback) {

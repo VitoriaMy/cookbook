@@ -5,8 +5,9 @@ import { orderSharesApi } from '../src/api/orderShares';
 import { plannerApi } from '../src/api/planner';
 import { saveSession } from '../src/api/session';
 import { DEMO_ACCOUNT } from '../src/domain/account';
+import { initialState, STORAGE_KEY } from '../src/domain/planner';
 
-const selection = { date: '2026-12-12', meal: 'lunch', minutes: 30, themeId: 'starfolk' };
+const selection = { date: '2026-12-12', meal: 'lunch', themeId: 'starfolk' };
 const first = 'a'.repeat(32);
 const second = 'b'.repeat(32);
 const chicken = (qty) => ({ dishId: 'd1', price: 2800, qty });
@@ -33,11 +34,12 @@ test('任何持链接的人可看全部记录，访客只能修改自己的点�
   expect(shared).toMatchObject({
     date: selection.date,
     meal: selection.meal,
-    expiresAt: share.expiresAt,
+    deadlineAt: share.deadlineAt,
     themeId: 'starfolk',
     owner: false,
     mine: { items: [], revision: 0 },
   });
+  expect(shared).not.toHaveProperty('expiresAt');
   expect(shared).not.toHaveProperty('drafts');
   await expect(
     orderSharesApi.submit(token, { revision: 0, items: [chicken(1)] }),
@@ -82,12 +84,19 @@ test('仅分享人可以结束点菜，记录只汇总一次且完成后只读',
   await orderSharesApi.submit(token, { revision: owner.mine.revision, items: [chicken(3)] });
   const completed = await orderSharesApi.complete(token);
   expect(completed.completedAt).toBeGreaterThan(0);
-  await expect(orderSharesApi.complete(token)).resolves.toEqual(completed);
+  await expect(orderSharesApi.complete(token)).resolves.toMatchObject({
+    completedAt: completed.completedAt,
+    orders: completed.orders,
+  });
   expect((await plannerApi.list()).drafts[selection.date].lunch).toMatchObject([
     { id: 'd1', qty: 5 },
     { id: 'd2', qty: 4 },
   ]);
-  await orderSharesApi.create({ ...selection, minutes: 120 });
+  await expect(
+    orderSharesApi.create({ ...selection, deadlineAt: Date.now() + 120_000 }),
+  ).rejects.toMatchObject({
+    status: 409,
+  });
 
   saveSession('');
   const guest = await orderSharesApi.get(token, first);
@@ -98,40 +107,82 @@ test('仅分享人可以结束点菜，记录只汇总一次且完成后只读',
   ).rejects.toMatchObject({ status: 409 });
 });
 
-test('续期沿用链接及记录，不同日期和餐次各有链接', async () => {
+test('同一餐共用截止时间，到点自动汇总且链接仍可查看', async () => {
   const now = Date.now();
   const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
   const ownerSession = await logIn();
-  await expect(orderSharesApi.create({ ...selection, minutes: 99999 })).rejects.toMatchObject({
+  await expect(orderSharesApi.create({ ...selection, deadlineAt: now })).rejects.toMatchObject({
     status: 400,
   });
-  const share = await orderSharesApi.create(selection);
-  expect(share.expiresAt).toBe(now + 30 * 60_000);
+  const share = await orderSharesApi.create({ ...selection, deadlineAt: now + 30 * 60_000 });
+  expect(share.deadlineAt).toBe(now + 30 * 60_000);
   saveSession('');
   await orderSharesApi.submit(share.token, { revision: 0, items: [chicken(2)] }, first);
-  clock.mockReturnValue(share.expiresAt);
-  await expect(orderSharesApi.get(share.token, first)).rejects.toMatchObject({ status: 410 });
+  await expect(
+    orderSharesApi.create({ ...selection, deadlineAt: now + 60 * 60_000 }),
+  ).rejects.toMatchObject({ status: 401 });
 
   saveSession(ownerSession);
   await expect(orderSharesApi.find(selection.date, selection.meal)).resolves.toEqual(share);
   const updated = await orderSharesApi.create({
     ...selection,
-    minutes: 120,
+    deadlineAt: now + 60 * 60_000,
     themeId: 'black-pink',
   });
   expect(updated).toMatchObject({
     token: share.token,
     themeId: 'black-pink',
-    expiresAt: share.expiresAt + 120 * 60_000,
+    deadlineAt: now + 60 * 60_000,
   });
   const dinner = await orderSharesApi.create({ ...selection, meal: 'dinner' });
   const tomorrow = await orderSharesApi.create({ ...selection, date: '2026-12-13' });
   expect(new Set([share.token, dinner.token, tomorrow.token]).size).toBe(3);
 
   saveSession('');
+  clock.mockReturnValue(updated.deadlineAt - 1);
   await expect(orderSharesApi.get(share.token, first)).resolves.toMatchObject({
     themeId: 'black-pink',
+    completedAt: null,
     mine: { items: [{ id: 'd1', qty: 2 }], revision: 1 },
+  });
+  expect((await plannerApi.list()).drafts).toEqual({});
+
+  clock.mockReturnValue(updated.deadlineAt);
+  await expect(
+    orderSharesApi.submit(share.token, { revision: 1, items: [] }, first),
+  ).rejects.toMatchObject({ status: 409 });
+  clock.mockReturnValue(updated.deadlineAt + 7 * 24 * 60 * 60_000);
+  await expect(orderSharesApi.get(share.token, first)).resolves.toMatchObject({
+    completedAt: updated.deadlineAt,
+    mine: null,
+    orders: [{ label: '访客 1', items: [{ id: 'd1', qty: 2 }] }],
+  });
+  expect((await plannerApi.list()).drafts[selection.date].lunch).toMatchObject([
+    { id: 'd1', qty: 2 },
+  ]);
+  saveSession(ownerSession);
+  await expect(orderSharesApi.complete(share.token)).resolves.toMatchObject({
+    completedAt: updated.deadlineAt,
+  });
+  expect((await plannerApi.list()).drafts[selection.date].lunch[0].qty).toBe(2);
+});
+
+test('旧链接的时间迁移为统一点餐截止时间，旧二维码仍可查看', async () => {
+  const now = Date.now();
+  const state = initialState();
+  state.orderShares = {
+    [first]: { ...selection, minutes: 30, expiresAt: now - 60_000 },
+    [second]: { ...selection, minutes: 120, expiresAt: now - 30_000 },
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  await expect(orderSharesApi.get(first)).resolves.toMatchObject({
+    deadlineAt: now - 30_000,
+    completedAt: now - 30_000,
+    orders: [],
+  });
+  await expect(orderSharesApi.get(second)).resolves.toMatchObject({
+    deadlineAt: now - 30_000,
+    completedAt: now - 30_000,
   });
 });
 

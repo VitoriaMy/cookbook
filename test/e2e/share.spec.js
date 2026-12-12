@@ -5,6 +5,11 @@ import { SESSION_KEY } from '../../src/api/session.js';
 import { getTheme, THEME_STORAGE_KEY } from '../../src/domain/themes.js';
 import { test, expect } from './fixtures.js';
 
+function localMinute(offset) {
+  const date = new Date(Date.now() + offset);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 async function expectDownload(page, sheet, link, themeId) {
   const preview = sheet.getByRole('img', { name: '点菜二维码' });
   await expect.poll(() => preview.evaluate((image) => image.naturalWidth)).toBe(880);
@@ -28,7 +33,7 @@ async function expectDownload(page, sheet, link, themeId) {
   expect(hasColor).toBe(true);
 }
 
-test('直接预览并保存当前主题的二维码，同一餐换主题和有效期后链接不变', async ({ page }) => {
+test('同一餐换主题和截止时间后链接不变，访客只编辑自己的点菜', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./');
   await page.getByRole('button', { name: '切换页面主题' }).click();
@@ -44,11 +49,15 @@ test('直接预览并保存当前主题的二维码，同一餐换主题和有�
   await page.getByRole('button', { name: '分享点菜' }).click();
   await expect(sheet.getByLabel('分享主题')).toHaveCount(0);
   await expect(sheet.getByRole('img', { name: '点菜二维码' })).toBeVisible();
-  await sheet.getByLabel('有效期').selectOption('30');
-  await expect(sheet.getByLabel('有效期')).toHaveValue('30');
+  const cutoff = sheet.getByLabel('点餐截止时间');
+  const update = sheet.getByRole('button', { name: '更新截止时间' });
+  const firstDeadline = localMinute(60 * 60_000);
+  await cutoff.fill(firstDeadline);
+  await update.click();
+  await expect(update).toBeDisabled();
   const field = sheet.getByRole('textbox', { name: '点菜链接' });
   await expect(field).toHaveValue(/#\/share\/[0-9a-f]{32}$/);
-  await expect(sheet.getByText('有效至', { exact: false })).toBeVisible();
+  await expect(sheet.getByText('点餐截止于', { exact: false })).toBeVisible();
   const link = await field.inputValue();
   await expectDownload(page, sheet, link, 'starfolk');
 
@@ -59,9 +68,10 @@ test('直接预览并保存当前主题的二维码，同一餐换主题和有�
   await picker.getByRole('button', { name: '完成' }).click();
   await page.getByRole('button', { name: '分享点菜' }).click();
   await expect(field).toHaveValue(link);
-  await expect(sheet.getByLabel('有效期')).toHaveValue('30');
-  await sheet.getByLabel('有效期').selectOption('120');
-  await expect(sheet.getByLabel('有效期')).toHaveValue('120');
+  await expect(cutoff).toHaveValue(firstDeadline);
+  await cutoff.fill(localMinute(3 * 60 * 60_000));
+  await update.click();
+  await expect(update).toBeDisabled();
   await expect(field).toHaveValue(link);
   await expectDownload(page, sheet, link, 'black-pink');
 
@@ -126,4 +136,36 @@ test('直接预览并保存当前主题的二维码，同一餐换主题和有�
   const pocket = page.getByRole('dialog', { name: '午餐餐袋' });
   await expect(pocket).toContainText('香煎鸡腿饭');
   await expect(pocket.getByRole('button', { name: '保存这餐菜谱' })).toBeEnabled();
+});
+
+test('点餐页在截止后自动变为只读，刷新仍可打开原链接', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-12T12:00:00+08:00') });
+  await page.goto('./');
+  await expect(page.getByRole('button', { name: '分享点菜' })).toBeVisible();
+  const token = await page.evaluate(async (sessionKey) => {
+    const response = await fetch(new URL('api/shared-orders', window.location.href), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem(sessionKey)}`,
+      },
+      body: JSON.stringify({
+        date: '2026-12-12',
+        meal: 'lunch',
+        deadlineAt: Date.now() + 20_000,
+      }),
+    });
+    return (await response.json()).data.token;
+  }, SESSION_KEY);
+  const link = `./#/share/${token}`;
+  await page.goto(link);
+  await page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
+  await page.getByRole('button', { name: '保存我的点菜' }).click();
+  await expect(page.getByText('我的点菜已保存')).toBeVisible();
+
+  await page.clock.fastForward(25_000);
+  await expect(page.getByText('本餐已结束点菜')).toBeVisible();
+  await expect(page.getByRole('button', { name: '保存我的点菜' })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('region', { name: '全部点菜记录' })).toContainText('香煎鸡腿饭 × 1');
 });

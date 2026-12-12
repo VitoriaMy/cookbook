@@ -2,54 +2,76 @@ import { MEALS, mealItems, setQuantity, validDate } from './planner.js';
 import { THEMES } from './themes.js';
 import { createToken } from './token.js';
 
-export const SHARE_DURATIONS = [
-  { minutes: 30, label: '30 分钟' },
-  { minutes: 120, label: '2 小时' },
-  { minutes: 1440, label: '24 小时' },
-];
-
 function reject(message, status = 400) {
   throw Object.assign(new Error(message), { status });
 }
 
-function matchingShares(state, date, meal) {
-  if (!validDate(date) || !MEALS.some(({ id }) => id === meal)) reject('请选择日期和餐次');
-  return Object.entries(state.orderShares ?? {})
-    .filter(([, share]) => share.date === date && share.meal === meal)
-    .sort(([, first], [, second]) => second.expiresAt - first.expiresAt);
+const stageKey = (date, meal) => `${date}:${meal}`;
+const deadlineOf = (share) => share.deadlineAt ?? share.expiresAt;
+
+function stageShares(state) {
+  const stages = new Map();
+  for (const [token, share] of Object.entries(state.orderShares ?? {})) {
+    const key = stageKey(share.date, share.meal);
+    const previous = stages.get(key)?.share;
+    // A saved deadline identifies the canonical link even if an older duplicate expired later.
+    if (
+      !previous ||
+      (previous.deadlineAt === undefined &&
+        (share.deadlineAt !== undefined || deadlineOf(share) >= deadlineOf(previous)))
+    ) {
+      stages.set(key, { token, share });
+    }
+  }
+  return stages;
 }
 
-function shareSettings(token, { date, meal, minutes, expiresAt, themeId, completion }) {
-  return { token, date, meal, minutes, expiresAt, themeId, completedAt: completion?.at ?? null };
+function findStage(state, date, meal) {
+  if (!validDate(date) || !MEALS.some(({ id }) => id === meal)) reject('请选择日期和餐次');
+  return stageShares(state).get(stageKey(date, meal));
+}
+
+function shareSettings(token, share) {
+  const { date, meal, themeId, completion } = share;
+  return {
+    token,
+    date,
+    meal,
+    deadlineAt: deadlineOf(share),
+    themeId,
+    completedAt: completion?.at ?? null,
+  };
 }
 
 export function findOrderShare(state, date, meal) {
-  const match = matchingShares(state, date, meal)[0];
-  return match ? shareSettings(...match) : null;
+  const match = findStage(state, date, meal);
+  return match ? shareSettings(match.token, match.share) : null;
 }
 
-export function saveOrderShare(state, { date, meal, minutes, themeId } = {}, now = Date.now()) {
-  const [match, ...duplicates] = matchingShares(state, date, meal);
-  if (minutes !== undefined && !SHARE_DURATIONS.some((duration) => duration.minutes === minutes))
-    reject('请选择链接有效期');
+export function saveOrderShare(state, { date, meal, deadlineAt, themeId } = {}, now = Date.now()) {
+  const match = findStage(state, date, meal);
+  if (
+    deadlineAt !== undefined &&
+    (!Number.isSafeInteger(deadlineAt) || deadlineAt <= now || deadlineAt > 8.64e15)
+  )
+    reject('请选择未来的点餐截止时间');
   if (themeId !== undefined && !THEMES.some(({ id }) => id === themeId)) reject('请选择分享主题');
 
+  const previous = match?.share;
+  if (deadlineAt !== undefined && previous && (previous.completion || deadlineOf(previous) <= now))
+    reject('本餐已结束点菜，截止时间不能修改', 409);
   state.orderShares ??= {};
-  const [token, previous] = match ?? [createToken(), null];
-  const duration = minutes ?? previous?.minutes ?? 120;
-  const expiresAt =
-    minutes === undefined && previous?.expiresAt > now
-      ? previous.expiresAt
-      : now + duration * 60_000;
+  const token = match?.token ?? createToken();
+  const defaultDeadline = Math.ceil((now + 2 * 60 * 60_000) / 60_000) * 60_000;
   const share = {
     ...previous,
     date,
     meal,
-    minutes: duration,
-    expiresAt,
+    deadlineAt: deadlineAt ?? (previous && deadlineOf(previous)) ?? defaultDeadline,
     themeId: themeId ?? previous?.themeId,
   };
-  for (const [duplicate] of duplicates) delete state.orderShares[duplicate];
+  delete share.expiresAt;
+  delete share.minutes;
   state.orderShares[token] = share;
   return shareSettings(token, share);
 }
@@ -58,11 +80,10 @@ export function validGuestId(id) {
   return typeof id === 'string' && /^[0-9a-f]{32}$/.test(id);
 }
 
-function readShare(state, token, owner, now) {
+function readShare(state, token) {
   const share = /^[0-9a-f]{32}$/.test(token) ? state.orderShares?.[token] : undefined;
-  if (!share) reject('点菜链接不存在或已失效', 404);
-  if (!owner && share.expiresAt <= now) reject('点菜链接已过期，请发起人重新分享', 410);
-  return share;
+  if (!share) reject('点菜链接不存在', 404);
+  return findStage(state, share.date, share.meal).share;
 }
 
 function guestItems(share) {
@@ -70,7 +91,7 @@ function guestItems(share) {
 }
 
 export function pendingGuestItems(state, date, meal) {
-  const share = matchingShares(state, date, meal)[0]?.[1];
+  const share = findStage(state, date, meal)?.share;
   return share && !share.completion ? guestItems(share) : [];
 }
 
@@ -115,10 +136,11 @@ function sharedMenu(state, share, ownItems) {
 }
 
 export function sharedOrderData(state, token, viewer, now = Date.now()) {
-  const share = readShare(state, token, viewer.owner, now);
+  const share = readShare(state, token);
   const mine = ownOrder(state, share, viewer);
   return {
     ...shareSettings(token, share),
+    serverNow: now,
     owner: viewer.owner,
     orders: share.completion?.orders ?? orderRecords(state, share),
     mine: share.completion ? null : { items: shortItems(mine.items), revision: mine.revision },
@@ -134,8 +156,8 @@ export function submitSharedOrder(
   { revision, items } = {},
   now = Date.now(),
 ) {
-  const share = readShare(state, token, viewer.owner, now);
-  if (share.completion) reject('本餐已结束点菜', 409);
+  const share = readShare(state, token);
+  if (share.completion || deadlineOf(share) <= now) reject('本餐已结束点菜', 409);
   if (!viewer.owner && !validGuestId(viewer.guestId)) reject('无法识别本次点菜，请刷新页面', 403);
   const previous = ownOrder(state, share, viewer);
   if (revision !== previous.revision) reject('你的点菜已更新，请刷新后再修改', 409);
@@ -174,13 +196,34 @@ export function submitSharedOrder(
   return sharedOrderData(state, token, viewer, now);
 }
 
-export function completeSharedOrder(state, token, now = Date.now()) {
-  const share = readShare(state, token, true, now);
-  if (!share.completion) {
-    const orders = orderRecords(state, share);
-    for (const dish of guestItems(share))
-      setQuantity(state, share.date, share.meal, dish, dish.qty);
-    share.completion = { at: now, orders };
+function finishShare(state, share, at) {
+  const orders = orderRecords(state, share);
+  for (const dish of guestItems(share)) setQuantity(state, share.date, share.meal, dish, dish.qty);
+  share.deadlineAt = deadlineOf(share);
+  share.completion = { at, orders };
+}
+
+export function nextOrderDeadline(state) {
+  let earliest = Infinity;
+  for (const { share } of stageShares(state).values()) {
+    if (!share.completion && deadlineOf(share) < earliest) earliest = deadlineOf(share);
   }
+  return earliest;
+}
+
+export function closeDueOrderShares(state, now = Date.now()) {
+  let changed = false;
+  for (const { share } of stageShares(state).values()) {
+    const deadline = deadlineOf(share);
+    if (share.completion || !(deadline <= now)) continue;
+    finishShare(state, share, deadline);
+    changed = true;
+  }
+  return changed;
+}
+
+export function completeSharedOrder(state, token, now = Date.now()) {
+  const share = readShare(state, token);
+  if (!share.completion) finishShare(state, share, Math.min(now, deadlineOf(share) ?? now));
   return sharedOrderData(state, token, { owner: true }, now);
 }

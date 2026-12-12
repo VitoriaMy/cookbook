@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { orderSharesApi } from '../api/orderShares';
-import { SHARE_DURATIONS } from '../domain/orderShares';
 import { MEALS } from '../domain/planner';
 import { getTheme } from '../domain/themes';
 import { useThemeStore } from '../stores';
@@ -15,6 +14,7 @@ const router = useRouter();
 const theme = useThemeStore();
 const meal = ref('');
 const invitation = ref(null);
+const deadlineInput = ref('');
 const busy = ref(false);
 const error = ref('');
 const copyStatus = ref('');
@@ -39,9 +39,10 @@ const link = computed(() => {
   });
   return new URL(href, window.location.href).href;
 });
-const duration = computed({
-  get: () => invitation.value?.minutes,
-  set: (minutes) => syncShare(minutes),
+const savedDeadline = computed(() => {
+  if (!invitation.value) return '';
+  const date = new Date(invitation.value.deadlineAt);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 });
 
 watch(show, (open) => {
@@ -50,14 +51,17 @@ watch(show, (open) => {
 
 watch([show, () => props.date, meal, () => theme.current.id], () => {
   invitation.value = null;
+  deadlineInput.value = '';
   syncShare();
 });
+
+watch(savedDeadline, (value) => (deadlineInput.value = value));
 
 onBeforeUnmount(() => {
   requestVersion++;
 });
 
-async function syncShare(minutes) {
+async function syncShare(deadlineAt) {
   const version = ++requestVersion;
   error.value = '';
   copyStatus.value = '';
@@ -68,7 +72,7 @@ async function syncShare(minutes) {
     const settings = await orderSharesApi.create({
       date: props.date,
       meal: meal.value,
-      minutes,
+      deadlineAt,
       themeId: theme.current.id,
     });
     if (version === requestVersion) invitation.value = settings;
@@ -77,6 +81,11 @@ async function syncShare(minutes) {
   } finally {
     if (version === requestVersion) busy.value = false;
   }
+}
+
+function saveDeadline() {
+  const cutoff = new Date(deadlineInput.value).getTime();
+  if (Number.isFinite(cutoff)) syncShare(cutoff);
 }
 
 watch([link, () => invitation.value?.themeId, qrRetry], async ([url, themeId], _, onCleanup) => {
@@ -156,26 +165,28 @@ async function copy() {
             </option>
           </select>
         </label>
-        <label v-if="invitation" class="ingredient-field">
-          <span>有效期</span>
-          <select v-model="duration" :disabled="busy">
-            <option
-              v-for="duration in SHARE_DURATIONS"
-              :key="duration.minutes"
-              :value="duration.minutes"
-            >
-              {{ duration.label }}
-            </option>
-          </select>
-        </label>
       </div>
       <template v-if="invitation">
+        <form v-if="!invitation.completedAt" class="share-deadline" @submit.prevent="saveDeadline">
+          <label class="share-link-field">
+            <span>点餐截止时间</span>
+            <input v-model="deadlineInput" type="datetime-local" required :disabled="busy" />
+          </label>
+          <BaseButton
+            native-type="submit"
+            variant="secondary"
+            :disabled="busy || !deadlineInput || deadlineInput === savedDeadline"
+          >
+            更新截止时间
+          </BaseButton>
+        </form>
+        <p v-else class="muted">本餐已结束点菜</p>
         <label class="share-link-field">
           <span>点菜链接</span>
           <input ref="linkField" :value="link" readonly />
         </label>
         <div class="share-link-actions">
-          <p class="muted">有效至 {{ formatter.format(invitation.expiresAt) }}</p>
+          <p class="muted">点餐截止于 {{ formatter.format(invitation.deadlineAt) }}</p>
           <BaseButton variant="secondary" :disabled="busy" @click="copy">复制链接</BaseButton>
         </div>
         <BaseButton variant="secondary" :disabled="busy" @click="openOrders">
@@ -229,5 +240,15 @@ async function copy() {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+}
+
+.share-deadline {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.share-deadline input {
+  inline-size: 100%;
 }
 </style>

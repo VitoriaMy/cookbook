@@ -131,7 +131,20 @@ function changeCategory(state, operation) {
       throw new ValidationError('不支持的分类操作');
   }
 }
-export function createHandlers({ repository, readAccount, saveAccount, credentials, latency = 0 }) {
+export function createHandlers({
+  repository,
+  readAccount,
+  saveAccount,
+  credentials,
+  latency = 0,
+  onShareChanged = () => {},
+}) {
+  function changeShare(callback) {
+    const result = repository.mutate(callback);
+    onShareChanged();
+    return result;
+  }
+
   function activeAccount(request) {
     const account = readAccount();
     return account.token && request.headers.get('Authorization') === `Bearer ${account.token}`
@@ -180,7 +193,7 @@ export function createHandlers({ repository, readAccount, saveAccount, credentia
       '*/api/shared-orders',
       handle(async ({ request }) => {
         const input = (await request.json()) ?? {};
-        return repository.mutate((state) => saveOrderShare(state, input));
+        return changeShare((state) => saveOrderShare(state, input));
       }),
     ),
     http.get(
@@ -203,9 +216,7 @@ export function createHandlers({ repository, readAccount, saveAccount, credentia
     ),
     http.post(
       '*/api/shared-orders/:token/complete',
-      handle(({ params }) =>
-        repository.mutate((state) => completeSharedOrder(state, params.token)),
-      ),
+      handle(({ params }) => changeShare((state) => completeSharedOrder(state, params.token))),
     ),
     http.get(
       '*/api/account',
