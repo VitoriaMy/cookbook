@@ -9,6 +9,12 @@ export const router = createRouter({
       meta: { title: '点菜' },
     },
     {
+      path: '/share/:token',
+      name: 'shared-order',
+      component: () => import('./views/SharedOrderView.vue'),
+      meta: { title: '一起点菜' },
+    },
+    {
       path: '/recipes',
       component: () => import('./views/RecipeView.vue'),
       children: [

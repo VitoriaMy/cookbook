@@ -21,6 +21,7 @@ import DishDetail from '../components/DishDetail.vue';
 import DishEditor from '../components/DishEditor.vue';
 import CategoryManager from '../components/CategoryManager.vue';
 import PocketItems from '../components/PocketItems.vue';
+import ShareOrderSheet from '../components/ShareOrderSheet.vue';
 
 const account = useAccountStore();
 const menu = useMenuStore();
@@ -33,6 +34,7 @@ const pocket = ref(false);
 const detail = ref(false);
 const editor = ref(false);
 const categoryManager = ref(false);
+const sharing = ref(false);
 const detailDish = ref(null);
 const editDish = ref(null);
 const pendingDish = ref(null);
@@ -101,6 +103,7 @@ watch(
     ui.managing = false;
     editor.value = false;
     categoryManager.value = false;
+    sharing.value = false;
     pendingDish.value = null;
   },
 );
@@ -116,6 +119,15 @@ function openEditor(dish = null) {
 function showPocket() {
   if (!ui.meal) mealPicker.value = true;
   else pocket.value = true;
+}
+async function viewSharedPocket(meal) {
+  ui.selectMeal(meal);
+  try {
+    await planner.load();
+    pocket.value = true;
+  } catch (error) {
+    notify(error.message);
+  }
 }
 async function save() {
   if (!ui.meal) {
@@ -221,7 +233,18 @@ function savedDish() {
         <section class="dish-list" aria-label="菜品列表">
           <div class="list-heading">
             <h1>{{ ui.category ?? '好味菜单' }}</h1>
-            <span>{{ filtered.length }} 道菜</span>
+            <div class="list-heading-tools">
+              <span>{{ filtered.length }} 道菜</span>
+              <BaseButton
+                v-if="account.isSignedIn"
+                variant="secondary"
+                size="small"
+                @click="sharing = true"
+              >
+                <AppIcon name="share" :size="15" />
+                分享点菜
+              </BaseButton>
+            </div>
           </div>
           <article v-for="dish in filtered" :key="dish.id" class="menu-dish">
             <button
@@ -370,6 +393,13 @@ function savedDish() {
       @deleted="ui.resetMenuFilter()"
     />
     <CategoryManager v-if="account.isSignedIn" v-model="categoryManager" />
+    <ShareOrderSheet
+      v-if="account.isSignedIn"
+      v-model="sharing"
+      :date="ui.date"
+      :meal="ui.meal"
+      @view-pocket="viewSharedPocket"
+    />
     <BaseSheet
       v-model="pocket"
       :title="(activeMeal?.name || '') + '餐袋'"

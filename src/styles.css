@@ -857,7 +857,14 @@ strong {
   font-weight: 600;
   letter-spacing: 0.03125rem;
 }
-.list-heading > span {
+.list-heading-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+.list-heading-tools > span {
   flex-shrink: 0;
   font-size: 0.6875rem;
   color: var(--muted);
@@ -1102,6 +1109,56 @@ strong {
   overscroll-behavior: contain;
   padding: 1rem 1.1875rem 1.5rem;
   scrollbar-width: thin;
+}
+.shared-order-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.share-order-intro p {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.shared-dishes {
+  margin-top: 0.75rem;
+  padding-inline: 0;
+}
+.share-order-footer {
+  flex: none;
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.625rem 1rem;
+  background: var(--surface);
+  border-top: 0.0625rem solid var(--line);
+}
+.share-order-footer > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.625rem;
+}
+.share-order-footer > div > span {
+  margin-inline-end: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.share-link-field {
+  display: grid;
+  min-width: 0;
+  gap: 0.375rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.share-link-field input {
+  min-width: 0;
+  padding: 0.625rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.5625rem;
+  background: var(--soft);
+  color: var(--text);
 }
 .page-intro {
   padding: 0.4375rem 0.0625rem 1.3125rem;

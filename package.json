@@ -5,13 +5,14 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
+    "start:lan": "vite build --mode lan && node server/lan.js",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "format": "prettier --write src test .github *.js index.html package.json README.md",
-    "format:check": "prettier --check src test .github *.js index.html package.json README.md"
+    "format": "prettier --write src server test .github *.js index.html package.json README.md",
+    "format:check": "prettier --check src server test .github *.js index.html package.json README.md"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +20,7 @@
   "type": "module",
   "dependencies": {
     "@lucide/vue": "^1.89.0",
+    "msw": "^3.0.10",
     "pinia": "^4.1.0",
     "vant": "^4.10.2",
     "vue": "^3.5.47",
@@ -28,7 +30,6 @@
     "@playwright/test": "^1.65.2",
     "@vitejs/plugin-vue": "^6.1.1",
     "jsdom": "^26.1.0",
-    "msw": "^3.0.10",
     "postcss-pxtorem": "6.1.0",
     "prettier": "^3.10.2",
     "vite": "^8.4.2",

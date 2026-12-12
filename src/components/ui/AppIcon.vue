@@ -31,6 +31,7 @@ import {
   SlidersHorizontal,
   Palette,
   UserRound,
+  Share2,
 } from '@lucide/vue';
 import { useThemeStore } from '../../stores/theme';
 import { publicAsset } from '../../utils/assets';
@@ -78,6 +79,7 @@ const icons = {
   settings: SlidersHorizontal,
   palette: Palette,
   user: UserRound,
+  share: Share2,
 };
 </script>
 <template>

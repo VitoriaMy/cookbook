@@ -1,4 +1,4 @@
-import { dayItems } from './planner';
+import { dayItems } from './planner.js';
 
 export const INGREDIENT_GROUPS = [
   {
