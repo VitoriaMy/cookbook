@@ -10,9 +10,9 @@ function savedTheme() {
 }
 
 export const useThemeStore = defineStore('theme', {
-  state: () => ({ selected: savedTheme() }),
+  state: () => ({ selected: savedTheme(), shared: null }),
   getters: {
-    current: (state) => getTheme(state.selected),
+    current: (state) => getTheme(state.shared ?? state.selected),
   },
   actions: {
     apply() {
@@ -26,7 +26,15 @@ export const useThemeStore = defineStore('theme', {
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute('content', this.current.colors.paper);
     },
+    useSharedTheme(id) {
+      this.shared = id ? getTheme(id).id : null;
+      this.apply();
+    },
     select(id) {
+      if (this.shared) {
+        this.useSharedTheme(id);
+        return true;
+      }
       this.selected = getTheme(id).id;
       this.apply();
       try {

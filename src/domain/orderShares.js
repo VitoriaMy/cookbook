@@ -1,4 +1,5 @@
 import { MEALS, mealItems, setQuantity, total, validDate } from './planner.js';
+import { THEMES } from './themes.js';
 import { createToken } from './token.js';
 
 export const SHARE_DURATIONS = [
@@ -11,18 +12,40 @@ function reject(message, status = 400) {
   throw Object.assign(new Error(message), { status });
 }
 
-export function createOrderShare(state, { date, meal, minutes } = {}, now = Date.now()) {
+function matchingShares(state, date, meal) {
   if (!validDate(date) || !MEALS.some(({ id }) => id === meal)) reject('请选择日期和餐次');
+  return Object.entries(state.orderShares ?? {})
+    .filter(([, share]) => share.date === date && share.meal === meal)
+    .sort(([, first], [, second]) => second.expiresAt - first.expiresAt);
+}
+
+function shareSettings(token, { date, meal, minutes, expiresAt, themeId }) {
+  return { token, date, meal, minutes, expiresAt, themeId };
+}
+
+export function findOrderShare(state, date, meal) {
+  const match = matchingShares(state, date, meal)[0];
+  return match ? shareSettings(...match) : null;
+}
+
+export function saveOrderShare(state, { date, meal, minutes, themeId } = {}, now = Date.now()) {
+  const [match, ...duplicates] = matchingShares(state, date, meal);
   if (!SHARE_DURATIONS.some((duration) => duration.minutes === minutes)) reject('请选择链接有效期');
+  if (themeId !== undefined && !THEMES.some(({ id }) => id === themeId)) reject('请选择分享主题');
 
   state.orderShares ??= {};
-  for (const [token, share] of Object.entries(state.orderShares)) {
-    if (share.expiresAt <= now) delete state.orderShares[token];
-  }
-  const token = createToken();
-  const expiresAt = now + minutes * 60_000;
-  state.orderShares[token] = { date, meal, expiresAt, receipts: {} };
-  return { token, date, meal, expiresAt };
+  const [token, previous] = match ?? [createToken(), null];
+  const share = {
+    date,
+    meal,
+    minutes,
+    expiresAt: now + minutes * 60_000,
+    themeId: themeId ?? previous?.themeId,
+    receipts: previous?.receipts ?? {},
+  };
+  for (const [duplicate] of duplicates) delete state.orderShares[duplicate];
+  state.orderShares[token] = share;
+  return shareSettings(token, share);
 }
 
 export function activeOrderShare(state, token, now = Date.now()) {

@@ -3,7 +3,8 @@ import { createToken } from '../domain/token.js';
 import { AVATARS, MAX_NICKNAME_LENGTH } from '../domain/account.js';
 import {
   activeOrderShare,
-  createOrderShare,
+  findOrderShare,
+  saveOrderShare,
   sharedOrderMenu,
   submitSharedOrder,
 } from '../domain/orderShares.js';
@@ -155,11 +156,19 @@ export function createHandlers({ repository, readAccount, saveAccount, credentia
       }
     };
   return [
+    http.get(
+      '*/api/shared-orders',
+      handle(({ request }) => {
+        requireAccount(request);
+        const query = new URL(request.url).searchParams;
+        return findOrderShare(repository.read(), query.get('date'), query.get('meal'));
+      }),
+    ),
     http.post(
       '*/api/shared-orders',
       handle(async ({ request }) => {
         const input = (await request.json()) ?? {};
-        return repository.mutate((state) => createOrderShare(state, input));
+        return repository.mutate((state) => saveOrderShare(state, input));
       }),
     ),
     http.get(
@@ -167,11 +176,12 @@ export function createHandlers({ repository, readAccount, saveAccount, credentia
       handle(({ params }) => {
         const state = repository.read();
         const share = activeOrderShare(state, params.token);
-        const { date, meal, expiresAt } = share;
+        const { date, meal, expiresAt, themeId } = share;
         return {
           date,
           meal,
           expiresAt,
+          themeId,
           categories: state.categories,
           dishes: sharedOrderMenu(state, share),
         };

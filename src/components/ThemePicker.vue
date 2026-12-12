@@ -38,7 +38,7 @@ function swatches(id) {
   <BaseSheet
     v-model="open"
     title="选一种餐桌心情"
-    subtitle="点击即可切换，自动记住你的选择。"
+    :subtitle="theme.shared ? '仅切换当前分享页的主题。' : '点击即可切换，自动记住你的选择。'"
     size="wide"
   >
     <div class="theme-options" aria-label="内置页面主题">
@@ -46,9 +46,12 @@ function swatches(id) {
         v-for="item in themeOptions"
         :key="item.id"
         class="theme-option"
-        :class="{ selected: theme.selected === item.id, 'theme-option-illustrated': item.artwork }"
+        :class="{
+          selected: theme.current.id === item.id,
+          'theme-option-illustrated': item.artwork,
+        }"
         :aria-label="item.name"
-        :aria-pressed="theme.selected === item.id"
+        :aria-pressed="theme.current.id === item.id"
         @click="select(item.id)"
       >
         <span v-if="item.artwork" class="theme-art-preview" :style="swatches(item.id)">
@@ -66,7 +69,7 @@ function swatches(id) {
         <span>
           <span class="theme-option-heading">
             <strong>{{ item.name }}</strong>
-            <AppIcon v-if="theme.selected === item.id" name="check" :size="18" />
+            <AppIcon v-if="theme.current.id === item.id" name="check" :size="18" />
           </span>
           <small>{{ item.description }}</small>
         </span>

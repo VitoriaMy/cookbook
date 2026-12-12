@@ -1,15 +1,17 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { orderSharesApi } from '../api/orderShares';
 import { MEALS, count, money, total } from '../domain/planner';
 import { createToken } from '../domain/token';
+import { useThemeStore } from '../stores';
 import { BaseButton, BaseEmpty, BaseSearch } from '../components/ui';
 import DishDetail from '../components/DishDetail.vue';
 import DishImage from '../components/DishImage.vue';
 import QuantityControl from '../components/QuantityControl.vue';
 
 const route = useRoute();
+const theme = useThemeStore();
 const invitation = ref(null);
 const quantities = ref({});
 const category = ref('');
@@ -57,6 +59,7 @@ async function load() {
   try {
     const result = await orderSharesApi.get(token);
     if (token === route.params.token) {
+      if (!invitation.value && result.themeId) theme.useSharedTheme(result.themeId);
       invitation.value = result;
       invalid.value = false;
       if (!result.categories.includes(category.value)) category.value = '';
@@ -70,7 +73,8 @@ async function load() {
 
 watch(
   () => route.params.token,
-  () => {
+  (token) => {
+    if (theme.shared) theme.useSharedTheme(null);
     invitation.value = null;
     quantities.value = {};
     category.value = '';
@@ -79,10 +83,14 @@ watch(
     pending.value = null;
     busy.value = false;
     detail.value = false;
-    load();
+    if (token) load();
   },
   { immediate: true },
 );
+
+onBeforeUnmount(() => {
+  if (theme.shared) theme.useSharedTheme(null);
+});
 
 function adjust(id, delta) {
   quantities.value[id] = Math.min(99, Math.max(0, (quantities.value[id] || 0) + delta));
