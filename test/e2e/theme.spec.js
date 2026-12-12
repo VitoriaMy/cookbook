@@ -11,10 +11,7 @@ async function expectNavSelection(nav, name, palette) {
   await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
   await expect(active).toHaveAttribute('aria-current', 'page');
   await expect(active).toHaveCSS('color', rgb(palette['accent-strong']));
-  await expect(active.locator('.app-nav-icon')).toHaveCSS(
-    'background-color',
-    rgb(palette['accent-soft']),
-  );
+  await expect(active.locator('.app-nav-icon')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(idle).toHaveCSS('color', rgb(palette.muted));
   await expect(idle.locator('.app-nav-icon')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
@@ -157,7 +154,7 @@ for (const item of THEMES) {
       await selectedIcon.locator('img').dispatchEvent('error');
       await expect(selectedIcon.locator('img')).toHaveCount(0);
       await expect(selectedIcon.locator('svg')).toBeVisible();
-      await expect(selectedIcon).toHaveCSS('background-color', rgb(palette['accent-soft']));
+      await expect(selectedIcon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await page.getByRole('link', { name: '食材', exact: true }).click();
       await expect(
         page.getByRole('link', { name: '食材', exact: true }).locator('img'),

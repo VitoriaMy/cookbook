@@ -485,7 +485,6 @@ strong {
   place-items: center;
   inline-size: 3.5rem;
   block-size: 2.625rem;
-  border-radius: 62.4375rem;
 }
 .app-nav-icon > .app-icon {
   inline-size: calc(var(--icon-size) * var(--nav-icon-scale));
@@ -498,9 +497,6 @@ strong {
   --nav-icon-scale: 1.25;
   color: var(--accent-strong);
   font-weight: 700;
-}
-.app-nav-link[aria-current='page'] .app-nav-icon {
-  background: var(--accent-soft);
 }
 @media (prefers-reduced-motion: no-preference) {
   .app-nav-link[aria-current='page'] .app-icon {
