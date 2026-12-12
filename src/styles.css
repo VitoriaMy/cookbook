@@ -44,9 +44,6 @@
   --van-button-primary-border-color: var(--accent);
   --van-button-border-radius: 0.75rem;
   --van-button-normal-font-size: 0.9375rem;
-  --van-tabbar-height: 4.25rem;
-  --van-tabbar-item-active-color: var(--accent);
-  --van-tabbar-item-text-color: var(--muted);
   --van-field-input-text-color: var(--text);
   --van-calendar-selected-day-background: var(--accent);
   --van-text-color: var(--text);
@@ -264,7 +261,7 @@ strong {
   font-weight: 600;
 }
 .phone-shell {
-  container: app / inline-size;
+  container: app / size;
   position: relative;
   width: 100%;
   min-width: 0;
@@ -277,6 +274,12 @@ strong {
   background: var(--paper);
   overflow: hidden;
   box-shadow: 0 0 4.375rem #31402d0c;
+}
+.app-workspace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 .app-header {
   flex-shrink: 0;
@@ -451,37 +454,54 @@ strong {
   flex-shrink: 1;
 }
 .app-tabbar {
+  --nav-item-height: 4.25rem;
   position: relative;
   flex-shrink: 0;
-  width: 100%;
   background: var(--surface);
-  border-top: 0.0625rem solid var(--line);
+  border-block-start: 0.0625rem solid var(--line);
+  padding-block-end: env(safe-area-inset-bottom);
   z-index: 10;
 }
-.app-tabbar .van-tabbar-item {
+.app-nav-items {
+  display: flex;
+  justify-content: center;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+.app-nav-link {
   position: relative;
-  background: transparent;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--nav-item-height);
   font-size: 0.75rem;
+  color: var(--muted);
   gap: 0.1875rem;
   padding-block-end: 0.375rem;
 }
-.app-tabbar .van-tabbar-item__icon {
+.app-nav-link:focus-visible {
+  outline-offset: -0.1875rem;
+}
+.app-nav-icon {
   display: grid;
   place-items: center;
   width: 3.5rem;
   height: 2.25rem;
-  margin-bottom: 0;
   border: 0.0625rem solid transparent;
   border-radius: 62.4375rem;
 }
-.app-tabbar .van-tabbar-item--active {
+.app-nav-link[aria-current='page'] {
+  color: var(--accent);
   font-weight: 700;
 }
-.app-tabbar .van-tabbar-item--active .van-tabbar-item__icon {
+.app-nav-link[aria-current='page'] .app-nav-icon {
   background: var(--accent-soft);
   border-color: var(--line);
 }
-.app-tabbar .van-tabbar-item--active::after {
+.app-nav-link[aria-current='page']::after {
   content: '';
   position: absolute;
   bottom: 0.3125rem;
@@ -491,7 +511,7 @@ strong {
   background: currentColor;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .app-tabbar .van-tabbar-item--active .van-tabbar-item__icon {
+  .app-nav-link[aria-current='page'] .app-nav-icon {
     animation: tabbar-pop 360ms ease-out;
   }
 }
@@ -968,8 +988,10 @@ strong {
   font-weight: 600;
 }
 .recipe-page {
+  container: recipe / inline-size;
   display: flex;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   flex-direction: column;
 }
@@ -2007,7 +2029,7 @@ strong {
   }
 }
 @media (orientation: landscape) and (min-aspect-ratio: 6/5) {
-  @container app (min-width: max(50rem, 120dvh)) {
+  @container recipe (min-width: max(48rem, 120dvh)) {
     .month-content {
       display: grid;
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -2059,18 +2081,18 @@ strong {
       font-size: 2.125rem;
     }
     .app-tabbar {
-      --van-tabbar-height: 3rem;
+      --nav-item-height: 3rem;
     }
-    .app-tabbar .van-tabbar-item {
+    .app-nav-link {
       flex-direction: row;
       gap: 0.3125rem;
       padding-block-end: 0;
     }
-    .app-tabbar .van-tabbar-item__icon {
+    .app-nav-icon {
       width: 2.375rem;
       height: 1.875rem;
     }
-    .app-tabbar .van-tabbar-item--active::after {
+    .app-nav-link[aria-current='page']::after {
       bottom: 0.1875rem;
     }
     .order-controls {
@@ -2146,7 +2168,7 @@ strong {
   }
 }
 @media (max-height: 31.25rem) {
-  @container menu (min-width: 48rem) {
+  @container menu (min-width: 44rem) {
     .order-controls {
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
     }
@@ -2162,6 +2184,74 @@ strong {
     .order-date-row > .muted {
       display: none;
     }
+  }
+}
+@container app (min-width: 44rem) and (max-height: 37.5rem) and (min-aspect-ratio: 3/2) {
+  .app-workspace {
+    flex-direction: row;
+    padding-block-end: env(safe-area-inset-bottom);
+  }
+  .app-tabbar {
+    display: flex;
+    flex-basis: 5.25rem;
+    justify-content: center;
+    overflow: auto;
+    padding-block-end: 0;
+    border-block-start: 0;
+    border-inline-start: 0.0625rem solid var(--line);
+  }
+  .app-nav-items {
+    flex-direction: column;
+    justify-content: safe center;
+    width: 100%;
+    padding-block: 0.25rem;
+  }
+  .app-nav-link {
+    flex: 0 0 auto;
+    flex-direction: column;
+    min-height: 3.875rem;
+    padding-block: 0.25rem 0.5625rem;
+  }
+  .app-nav-icon {
+    width: 3.25rem;
+    height: 2.25rem;
+  }
+  .menu-content {
+    display: flex;
+  }
+  .category-sidebar > button {
+    font-size: 0.8125rem;
+  }
+  .dish-list {
+    gap: 0 0.75rem;
+    padding-inline: 0.75rem;
+  }
+  .recipe-modes {
+    margin: 0 1rem;
+  }
+  .recipe-modes > a {
+    min-height: 2rem;
+  }
+  .recipe-page > .scroll-page {
+    padding-inline: 1rem;
+  }
+  .page-title-row h1 {
+    font-size: 1.375rem;
+  }
+  .day-summary {
+    padding-block: 0.625rem;
+  }
+  .day-summary > div {
+    gap: 0.25rem;
+  }
+  .month-summary {
+    margin-bottom: 0.75rem;
+  }
+  .month-content {
+    gap: 0.875rem;
+  }
+  .calendar-heading {
+    padding-bottom: 0.375rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

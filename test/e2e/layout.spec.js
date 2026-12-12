@@ -58,14 +58,14 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await lunch.click();
   await page.setViewportSize({ width: 568, height: 320 });
   await expect(root).toHaveCSS('--viewport-rem', '70%');
-  const nav = page.getByRole('tablist', { name: '主导航' });
-  await expect(nav.getByRole('tab', { name: '点菜' })).toHaveCSS('flex-direction', 'row');
+  const nav = page.getByRole('navigation', { name: '主导航' });
+  await expect(nav.locator('.app-nav-items')).toHaveCSS('flex-direction', 'column');
+  await expect(nav.getByRole('link', { name: '点菜' })).toHaveAttribute('aria-current', 'page');
   const landscapeRem = await root.evaluate((html) => parseFloat(getComputedStyle(html).fontSize));
-  const vantNavFontSize = await nav
-    .locator('.van-tabbar-item__icon')
-    .first()
-    .evaluate((icon) => parseFloat(getComputedStyle(icon).fontSize));
-  expect(vantNavFontSize).toBeCloseTo(1.375 * landscapeRem, 1);
+  const navBox = await nav.boundingBox();
+  const orderBox = await page.locator('.order-page').boundingBox();
+  expect(navBox.x).toBeCloseTo(orderBox.x + orderBox.width, 1);
+  expect(navBox.height).toBe(orderBox.height);
   expect(landscapeRem).toBeLessThan(portraitRem * 0.875);
   expect((await themeButton.boundingBox()).height).toBeLessThan(portraitButtonHeight);
   await expect(nav).toBeInViewport({ ratio: 1 });
@@ -109,9 +109,72 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(root).toHaveCSS('--viewport-rem', '98.31%');
   await expect(root).toHaveCSS('font-size', `${portraitRem}px`);
-  await expect(nav.getByRole('tab', { name: '点菜' })).toHaveCSS('flex-direction', 'column');
+  await expect(nav.locator('.app-nav-items')).toHaveCSS('flex-direction', 'row');
+  expect((await nav.boundingBox()).x).toBe(0);
   await expect(lunch).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.pocket-summary')).toContainText('1份');
+});
+
+test('短横屏右侧导航保持可用，月历和买菜清单随可用宽度重新排版', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await seedLongContent(page);
+  await page.goto('./');
+  const nav = page.getByRole('navigation', { name: '主导航' });
+  const recipes = nav.getByRole('link', { name: '菜谱', exact: true });
+  await recipes.focus();
+  await recipes.press('Enter');
+  await expect(recipes).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
+  const calendar = page.getByRole('region', { name: '月度菜谱日历' });
+  const dateDetails = page.locator('.selected-day');
+  await expect(calendar).toBeVisible();
+  const narrowCalendar = await calendar.boundingBox();
+  expect((await dateDetails.boundingBox()).y).toBeGreaterThan(
+    narrowCalendar.y + narrowCalendar.height,
+  );
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect
+    .poll(async () => (await dateDetails.boundingBox()).x)
+    .toBeGreaterThan((await calendar.boundingBox()).x + (await calendar.boundingBox()).width);
+
+  await page.setViewportSize({ width: 568, height: 320 });
+  const ingredients = nav.getByRole('link', { name: '食材', exact: true });
+  await ingredients.click();
+  await expect(ingredients).toHaveAttribute('aria-current', 'page');
+  const pantry = page.locator('.pantry-layout .ingredient-list-card');
+  const custom = page.locator('.pantry-layout .ingredient-custom');
+  await expect(pantry).toBeVisible();
+  expect((await custom.boundingBox()).x).toBeGreaterThan(
+    (await pantry.boundingBox()).x + (await pantry.boundingBox()).width,
+  );
+  await page.getByRole('button', { name: '买菜清单', exact: false }).click();
+  const preview = page.getByRole('region', { name: '从菜谱导入' });
+  const list = page.getByRole('region', { name: '买菜清单明细' });
+  const previewContent = preview.locator('.ingredient-list-content');
+  const listContent = list.locator('.ingredient-list-content');
+  await expect(preview.getByRole('article')).toHaveCount(15);
+  const previewBox = await preview.boundingBox();
+  expect((await list.boundingBox()).x).toBeGreaterThan(previewBox.x + previewBox.width);
+  const add = preview.getByRole('button', { name: /^加入待买/ });
+  await expect(add).toBeInViewport({ ratio: 1 });
+  const lastItem = list.getByRole('checkbox', { name: '待买食材 40', exact: true });
+  await lastItem.scrollIntoViewIfNeeded();
+  await expect(lastItem).toBeInViewport({ ratio: 1 });
+  expect(await listContent.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  expect(await previewContent.evaluate((element) => element.scrollTop)).toBe(0);
+  await expect(nav).toBeInViewport({ ratio: 1 });
+  await expectFitsWidth(
+    page.locator('html, .app-workspace, .ingredients-page, .ingredient-layout'),
+  );
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  const views = page.getByRole('navigation', { name: '买菜清单视图' });
+  await expect(views).toBeVisible();
+  await views.getByRole('button', { name: '从菜谱导入' }).click();
+  await expect(add).toBeInViewport({ ratio: 1 });
+  await expect(list).toBeHidden();
+  await expect(ingredients).toHaveAttribute('aria-current', 'page');
+  await expect(nav.locator('.app-nav-items')).toHaveCSS('flex-direction', 'row');
 });
 
 test('小屏编辑弹层的保存按钮固定可见，表单可滚动到底', async ({ page }) => {
@@ -221,11 +284,15 @@ for (const viewport of [
     const pocket = page.getByRole('complementary', { name: '当前餐袋' });
     const categories = page.getByRole('navigation', { name: '菜品大类' });
     if (sidePocket) {
-      await expect(pocket).toBeInViewport({ ratio: 1 });
+      await expect(pocket).toBeVisible();
       await expect(page.locator('.pocket-bar')).toBeHidden();
       const menu = page.getByRole('region', { name: '菜品列表' });
       const menuBox = await menu.boundingBox();
-      expect((await pocket.boundingBox()).x).toBeGreaterThanOrEqual(menuBox.x + menuBox.width);
+      const pocketBox = await pocket.boundingBox();
+      const navBox = await page.getByRole('navigation', { name: '主导航' }).boundingBox();
+      expect(pocketBox.x).toBeGreaterThanOrEqual(menuBox.x + menuBox.width);
+      expect(pocketBox.x + pocketBox.width).toBeLessThanOrEqual(shell.x + shell.width + 1);
+      expect(pocketBox.y + pocketBox.height).toBeLessThanOrEqual(navBox.y + 1);
       await menu.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
       await page.locator('.meal-picker').getByRole('button', { name: /午餐/ }).click();
       await expect(pocket.getByRole('heading', { name: '午餐餐袋' })).toBeVisible();
@@ -336,7 +403,7 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   await page.goto('./');
   const pocket = page.getByRole('complementary', { name: '当前餐袋' });
   const bottomPocket = page.locator('.pocket-summary');
-  const nav = page.getByRole('tablist', { name: '主导航' });
+  const nav = page.getByRole('navigation', { name: '主导航' });
   await expect(pocket).toBeInViewport({ ratio: 1 });
   const landscapeRem = await page
     .locator('html')
@@ -385,7 +452,7 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   await expect(bottomPocket).toBeInViewport({ ratio: 1 });
   await shortPortraitShell.evaluate((style) => style.remove());
 
-  await nav.getByRole('tab', { name: '菜谱', exact: true }).click();
+  await nav.getByRole('link', { name: '菜谱', exact: true }).click();
   await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
   const calendar = page.getByRole('region', { name: '月度菜谱日历' });
   const selected = page.locator('.selected-day');
@@ -406,7 +473,7 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   await expectFitsWidth(pageWidths);
   await constrainedRecipe.evaluate((style) => style.remove());
 
-  await nav.getByRole('tab', { name: '食材', exact: true }).click();
+  await nav.getByRole('link', { name: '食材', exact: true }).click();
   await page.getByRole('button', { name: '买菜清单', exact: true }).click();
   const preview = page.getByRole('region', { name: '从菜谱导入' });
   const list = page.getByRole('region', { name: '买菜清单明细' });

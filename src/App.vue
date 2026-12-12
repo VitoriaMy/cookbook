@@ -39,16 +39,18 @@ onMounted(load);
       </a>
       <ThemePicker />
     </header>
-    <main v-if="loading" class="loading-page" aria-live="polite">
-      <AppIcon name="loading" :size="30" class="spin" />
-      <p>正在准备你的餐桌…</p>
-    </main>
-    <main v-else-if="error" class="loading-page">
-      <BaseEmpty title="餐桌暂时没准备好" :description="error">
-        <BaseButton @click="load">重新加载</BaseButton>
-      </BaseEmpty>
-    </main>
-    <RouterView v-else />
-    <BaseTabbar />
+    <div class="app-workspace">
+      <main v-if="loading" class="loading-page" aria-live="polite">
+        <AppIcon name="loading" :size="30" class="spin" />
+        <p>正在准备你的餐桌…</p>
+      </main>
+      <main v-else-if="error" class="loading-page">
+        <BaseEmpty title="餐桌暂时没准备好" :description="error">
+          <BaseButton @click="load">重新加载</BaseButton>
+        </BaseEmpty>
+      </main>
+      <RouterView v-else />
+      <BaseTabbar />
+    </div>
   </div>
 </template>

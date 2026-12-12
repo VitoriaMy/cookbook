@@ -20,7 +20,7 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
     { key: STORAGE_KEY, state },
   );
   await page.goto('./');
-  await page.getByRole('tab', { name: '食材', exact: true }).click();
+  await page.getByRole('link', { name: '食材', exact: true }).click();
   await expect(page.getByRole('navigation', { name: '食材分类' }).getByRole('button')).toHaveCount(
     11,
   );
@@ -45,7 +45,7 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
   await expect(
     page.getByRole('region', { name: '调料', exact: true }).getByRole('button', { name: '紫苏' }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('tab', { name: '菜谱', exact: true }).click();
+  await page.getByRole('link', { name: '菜谱', exact: true }).click();
   await page.getByRole('button', { name: '晚餐', exact: true }).click();
   await page.getByRole('button', { name: '用这份菜谱生成买菜清单' }).click();
   await expect(page.getByRole('heading', { name: '买菜清单' })).toBeVisible();

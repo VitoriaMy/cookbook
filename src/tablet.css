@@ -41,7 +41,7 @@
 }
 
 @media (min-width: 37.5rem) {
-  @container app (min-width: 40rem) {
+  @container app (min-width: 40rem) and (min-height: 38rem) {
     .menu-content {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -121,7 +121,7 @@
 
 /* The viewport selects landscape; the shell must still be wide enough to fit the rail. */
 @media (orientation: landscape) and (min-width: 60rem) and (min-aspect-ratio: 6/5) {
-  @container app (min-width: max(60rem, 120dvh)) {
+  @container app (min-width: max(60rem, 120dvh)) and (min-height: 38rem) {
     .order-page {
       display: grid;
       grid-template-columns: minmax(0, 1fr) clamp(16rem, 27%, 20rem);
@@ -255,49 +255,6 @@
     .today-page .day-summary,
     .month-summary {
       padding-block: 0.9375rem;
-    }
-  }
-}
-
-@media (orientation: landscape) and (min-aspect-ratio: 6/5) and (min-height: 37.5rem) {
-  @container app (min-width: max(50rem, 120dvh)) {
-    .ingredients-page {
-      display: flex;
-      flex-direction: column;
-      overflow-y: hidden;
-    }
-    .ingredient-page-header {
-      display: flex;
-      flex-shrink: 0;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1.125rem;
-    }
-    .ingredient-modes {
-      width: min(48%, 26.25rem);
-      margin: 0;
-    }
-    .ingredients-page > .ingredient-layout {
-      flex: 1;
-      min-height: 0;
-      grid-template-rows: minmax(0, 1fr);
-    }
-    .ingredient-list-card {
-      max-height: 100%;
-    }
-    .ingredient-custom {
-      max-height: 100%;
-      overflow-y: auto;
-    }
-    .ingredient-list-content {
-      overscroll-behavior-y: contain;
-    }
-    .shopping-layout > .ingredient-tools {
-      height: 100%;
-      grid-template-rows: auto minmax(0, 1fr);
-      align-items: stretch;
-      overflow: hidden;
     }
   }
 }

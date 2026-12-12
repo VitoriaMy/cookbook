@@ -1,5 +1,4 @@
 <script setup>
-import { Tabbar as VanTabbar, TabbarItem as VanTabbarItem } from 'vant';
 import AppIcon from './AppIcon.vue';
 const items = [
   { path: '/order', label: '点菜', icon: 'utensils', themeRole: 'orderNav' },
@@ -8,12 +7,32 @@ const items = [
 ];
 </script>
 <template>
-  <VanTabbar route :fixed="false" safe-area-inset-bottom class="app-tabbar" aria-label="主导航">
-    <VanTabbarItem v-for="item in items" :key="item.path" :to="item.path" replace>
-      <template #icon="{ active }">
-        <AppIcon :theme-role="active ? 'activeNav' : item.themeRole" :name="item.icon" :size="22" />
-      </template>
-      {{ item.label }}
-    </VanTabbarItem>
-  </VanTabbar>
+  <nav class="app-tabbar" aria-label="主导航">
+    <div class="app-nav-items">
+      <RouterLink
+        v-for="item in items"
+        :key="item.path"
+        v-slot="{ href, navigate, isActive }"
+        :to="item.path"
+        replace
+        custom
+      >
+        <a
+          class="app-nav-link"
+          :href="href"
+          :aria-current="isActive ? 'page' : undefined"
+          @click="navigate"
+        >
+          <span class="app-nav-icon">
+            <AppIcon
+              :theme-role="isActive ? 'activeNav' : item.themeRole"
+              :name="item.icon"
+              :size="22"
+            />
+          </span>
+          {{ item.label }}
+        </a>
+      </RouterLink>
+    </div>
+  </nav>
 </template>
