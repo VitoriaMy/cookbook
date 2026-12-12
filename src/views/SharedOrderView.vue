@@ -52,7 +52,7 @@ const dirty = computed(() => {
     own.length !== selected.value.length || own.some(({ id, qty }) => qty !== quantities.value[id])
   );
 });
-const allItems = computed(() => invitation.value?.orders.flatMap(({ items }) => items) ?? []);
+const bagItems = computed(() => invitation.value?.bag ?? []);
 
 function guestCredential(token) {
   const key = `twinkle-share-guest-v1:${token}`;
@@ -236,8 +236,8 @@ function openDish(dish) {
           <section class="shared-records" aria-labelledby="shared-record-title">
             <header class="shared-record-heading">
               <div>
-                <h2 id="shared-record-title">全部点菜记录</h2>
-                <p class="muted">{{ count(allItems) }} 份 · ¥{{ money(total(allItems)) }}</p>
+                <h2 id="shared-record-title">共享餐袋</h2>
+                <p class="muted">{{ count(bagItems) }} 份 · ¥{{ money(total(bagItems)) }}</p>
               </div>
               <BaseButton
                 variant="secondary"
@@ -249,18 +249,35 @@ function openDish(dish) {
                 刷新记录
               </BaseButton>
             </header>
-            <p v-if="!invitation.orders.length" class="muted">还没有点菜记录</p>
-            <div v-else class="shared-record-list">
-              <div v-for="record in invitation.orders" :key="record.label" class="shared-record">
-                <strong>{{ record.label }}</strong>
+            <p v-if="!bagItems.length" class="muted">餐袋还是空的</p>
+            <template v-else>
+              <div class="shared-record shared-record-list">
                 <ul>
-                  <li v-for="item in record.items" :key="item.id">
+                  <li v-for="item in bagItems" :key="item.id">
                     <span>{{ item.name }} × {{ item.qty }}</span>
                     <span>¥{{ money(item.price * item.qty) }}</span>
                   </li>
                 </ul>
               </div>
-            </div>
+              <details class="shared-by-person">
+                <summary>按点菜人查看</summary>
+                <div class="shared-record-list">
+                  <div
+                    v-for="record in invitation.orders"
+                    :key="record.label"
+                    class="shared-record"
+                  >
+                    <strong>{{ record.label }}</strong>
+                    <ul>
+                      <li v-for="item in record.items" :key="item.id">
+                        <span>{{ item.name }} × {{ item.qty }}</span>
+                        <span>¥{{ money(item.price * item.qty) }}</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            </template>
           </section>
           <section v-if="!invitation.completedAt" class="shared-menu" aria-label="点菜菜单">
             <h2>我的点菜</h2>

@@ -1,4 +1,4 @@
-import { MEALS, mealItems, setQuantity, validDate } from './planner.js';
+import { MEALS, combineMealItems, mealItems, setQuantity, validDate } from './planner.js';
 import { THEMES } from './themes.js';
 import { createToken } from './token.js';
 
@@ -43,9 +43,15 @@ function shareSettings(token, share) {
   };
 }
 
-export function findOrderShare(state, date, meal) {
+export function findOrderShare(state, date, meal, now = Date.now()) {
   const match = findStage(state, date, meal);
-  return match ? shareSettings(match.token, match.share) : null;
+  if (!match) return null;
+  const { token, share } = match;
+  return {
+    ...shareSettings(token, share),
+    guestItems: share.completion ? [] : shortItems(combineMealItems(guestItems(share))),
+    serverNow: now,
+  };
 }
 
 export function saveOrderShare(state, { date, meal, deadlineAt, themeId } = {}, now = Date.now()) {
@@ -138,11 +144,13 @@ function sharedMenu(state, share, ownItems) {
 export function sharedOrderData(state, token, viewer, now = Date.now()) {
   const share = readShare(state, token);
   const mine = ownOrder(state, share, viewer);
+  const orders = share.completion?.orders ?? orderRecords(state, share);
   return {
     ...shareSettings(token, share),
     serverNow: now,
     owner: viewer.owner,
-    orders: share.completion?.orders ?? orderRecords(state, share),
+    orders,
+    bag: combineMealItems(orders.flatMap(({ items }) => items)),
     mine: share.completion ? null : { items: shortItems(mine.items), revision: mine.revision },
     categories: state.categories,
     dishes: share.completion ? [] : sharedMenu(state, share, mine.items),

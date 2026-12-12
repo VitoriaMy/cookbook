@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccountStore, useMenuStore, usePlannerStore, useUiStore } from '../stores';
-import { MEALS, money, total, count, validDate } from '../domain/planner';
+import { MEALS, money, total, count, validDate, combineMealItems } from '../domain/planner';
+import { orderSharesApi } from '../api/orderShares';
 import {
   AppIcon,
   BaseButton,
@@ -21,6 +22,7 @@ import DishDetail from '../components/DishDetail.vue';
 import DishEditor from '../components/DishEditor.vue';
 import CategoryManager from '../components/CategoryManager.vue';
 import PocketItems from '../components/PocketItems.vue';
+import PocketSharing from '../components/PocketSharing.vue';
 import ShareOrderSheet from '../components/ShareOrderSheet.vue';
 
 const account = useAccountStore();
@@ -35,6 +37,10 @@ const detail = ref(false);
 const editor = ref(false);
 const categoryManager = ref(false);
 const sharing = ref(false);
+const share = ref(null);
+const shareLoading = ref(false);
+const endingShare = ref(false);
+let shareRequest = 0;
 const detailDish = ref(null);
 const editDish = ref(null);
 const pendingDish = ref(null);
@@ -55,14 +61,94 @@ watch(
 );
 const activeMeal = computed(() => MEALS.find((meal) => meal.id === ui.meal));
 const items = computed(() => (ui.meal ? planner.items(ui.date, ui.meal) : []));
-const dishCount = computed(() => count(items.value));
-const amount = computed(() => total(items.value));
+const activeShare = computed(() => !!share.value && !share.value.completedAt);
+const guestItems = computed(() =>
+  activeShare.value
+    ? (share.value.guestItems ?? []).map((item) => ({
+        ...menu.dishes.find(({ id }) => id === item.id),
+        ...item,
+      }))
+    : [],
+);
+const bagItems = computed(() => combineMealItems([...items.value, ...guestItems.value]));
+const dishCount = computed(() => count(bagItems.value));
+const amount = computed(() => total(bagItems.value));
 const dirty = computed(() => ui.meal && planner.hasDraft(ui.date, ui.meal));
+const saveDisabled = computed(
+  () =>
+    planner.busy ||
+    shareLoading.value ||
+    endingShare.value ||
+    activeShare.value ||
+    (!dirty.value && !!ui.meal),
+);
 const saveLabel = computed(() => {
   if (!activeMeal.value) return '选择餐次';
+  if (activeShare.value) return '截止后保存';
   if (dirty.value) return `保存${activeMeal.value.name}`;
   return dishCount.value ? '已保存' : '保存菜谱';
 });
+
+watch(
+  [() => account.isSignedIn, () => ui.date, () => ui.meal],
+  () => {
+    share.value = null;
+    sharing.value = false;
+    refreshShare();
+  },
+  { immediate: true },
+);
+
+watchEffect((onCleanup) => {
+  if (!activeShare.value || shareLoading.value || endingShare.value || planner.busy) return;
+  const { deadlineAt, serverNow } = share.value;
+  const timer = setTimeout(refreshShare, Math.min(12_000, Math.max(500, deadlineAt - serverNow)));
+  onCleanup(() => clearTimeout(timer));
+});
+
+async function refreshShare(showError = false) {
+  const request = ++shareRequest;
+  shareLoading.value = account.isSignedIn && !!ui.meal;
+  if (!shareLoading.value) return;
+  try {
+    const next = await orderSharesApi.find(ui.date, ui.meal);
+    if (request !== shareRequest) return;
+    if (next?.completedAt && activeShare.value) {
+      if (planner.busy) return;
+      await planner.load();
+    }
+    if (request === shareRequest) share.value = next;
+  } catch (error) {
+    if (request === shareRequest && showError) notify(error.message);
+  } finally {
+    if (request === shareRequest) shareLoading.value = false;
+  }
+}
+
+async function cutoffSharing() {
+  if (!activeShare.value || planner.busy || endingShare.value) return;
+  const token = share.value.token;
+  const confirmed = await confirmAction(
+    '截止这餐的点餐？',
+    '已提交的菜品将汇总到餐袋，原链接可继续查看。',
+  );
+  if (!confirmed || share.value?.token !== token || planner.busy || endingShare.value) return;
+  const request = ++shareRequest;
+  shareLoading.value = false;
+  endingShare.value = true;
+  try {
+    const completed = await orderSharesApi.complete(token);
+    await planner.load();
+    if (request === shareRequest) {
+      share.value = completed;
+      success('点餐已截止');
+    }
+  } catch (error) {
+    notify(error.message);
+  } finally {
+    endingShare.value = false;
+  }
+}
 const filtered = computed(() => {
   const keyword = ui.search.trim().toLowerCase();
   return menu.dishes.filter(
@@ -111,6 +197,10 @@ function openDetail(dish) {
   detailDish.value = dish;
   detail.value = true;
 }
+function openPocketDetail(item) {
+  const current = menu.dishes.find(({ id }) => id === item.id);
+  openDetail(current ? { ...item, recipe: current.recipe } : item);
+}
 function openEditor(dish = null) {
   editDish.value = dish;
   detail.value = false;
@@ -125,6 +215,7 @@ async function showPocket() {
   if (!account.isSignedIn || planner.busy) return;
   try {
     await planner.load();
+    await refreshShare();
   } catch (error) {
     notify(error.message);
   }
@@ -134,6 +225,7 @@ async function save() {
     mealPicker.value = true;
     return;
   }
+  if (saveDisabled.value) return;
   try {
     const name = activeMeal.value.name;
     const date = ui.date;
@@ -147,8 +239,9 @@ async function save() {
   }
 }
 async function clear() {
-  if (!(await confirmAction('清空这一餐的餐袋？', '保存后才会更新这餐的菜谱，其他餐次不受影响。')))
-    return;
+  const title = activeShare.value ? '清空我添加的菜品？' : '清空这一餐的餐袋？';
+  const message = activeShare.value ? '你添加的菜品将从餐袋移除。' : '保存后才会更新这餐的菜谱。';
+  if (!(await confirmAction(title, message))) return;
   try {
     await planner.clear(ui.date, ui.meal);
   } catch (error) {
@@ -235,15 +328,6 @@ function savedDish() {
             <h1>{{ ui.category ?? '好味菜单' }}</h1>
             <div class="list-heading-tools">
               <span>{{ filtered.length }} 道菜</span>
-              <BaseButton
-                v-if="account.isSignedIn"
-                variant="secondary"
-                size="small"
-                @click="sharing = true"
-              >
-                <AppIcon name="share" :size="15" />
-                分享点菜
-              </BaseButton>
             </div>
           </div>
           <article v-for="dish in filtered" :key="dish.id" class="menu-dish">
@@ -314,13 +398,26 @@ function savedDish() {
         </div>
       </header>
       <div class="order-pocket-body">
+        <PocketSharing
+          v-if="account.isSignedIn && activeMeal"
+          :share="share"
+          :loading="shareLoading"
+          :ending="endingShare"
+          :disabled="planner.busy"
+          @share="sharing = true"
+          @refresh="refreshShare(true)"
+          @cutoff="cutoffSharing"
+        />
         <PocketItems
           v-if="activeMeal"
           :items="items"
-          :busy="planner.busy"
+          :guest-items="guestItems"
+          :shared="activeShare"
+          :busy="planner.busy || endingShare"
           :editable="account.isSignedIn"
           @adjust="adjust"
           @clear="clear"
+          @detail="openPocketDetail"
         />
         <BaseEmpty v-else title="先选择一个餐次" compact />
       </div>
@@ -332,7 +429,7 @@ function savedDish() {
         <BaseButton
           v-if="account.isSignedIn"
           block
-          :disabled="planner.busy || (!dirty && !!ui.meal)"
+          :disabled="saveDisabled"
           :loading="planner.busy"
           @click="save"
         >
@@ -356,7 +453,7 @@ function savedDish() {
           <small>
             {{
               dishCount
-                ? `${activeMeal.name} · ${items.length}道菜 ${dishCount}份${dirty ? ' · 待保存' : ' · 已保存'}`
+                ? `${activeMeal.name} · ${bagItems.length}道菜 ${dishCount}份${activeShare ? ' · 分享中' : dirty ? ' · 待保存' : ' · 已保存'}`
                 : '挑几道喜欢的菜吧'
             }}
           </small>
@@ -364,7 +461,7 @@ function savedDish() {
       </button>
       <BaseButton
         v-if="account.isSignedIn"
-        :disabled="planner.busy || (!dirty && !!ui.meal)"
+        :disabled="saveDisabled"
         :loading="planner.busy"
         @click="save"
       >
@@ -376,7 +473,7 @@ function savedDish() {
     <DishDetail
       v-model="detail"
       :dish="detailDish"
-      :editable="account.isSignedIn"
+      :editable="account.isSignedIn && menu.dishes.some(({ id }) => id === detailDish?.id)"
       :addable="account.isSignedIn"
       :busy="planner.busy"
       @edit="openEditor"
@@ -393,18 +490,30 @@ function savedDish() {
       @deleted="ui.resetMenuFilter()"
     />
     <CategoryManager v-if="account.isSignedIn" v-model="categoryManager" />
-    <ShareOrderSheet v-if="account.isSignedIn" v-model="sharing" :date="ui.date" :meal="ui.meal" />
     <BaseSheet
       v-model="pocket"
       :title="(activeMeal?.name || '') + '餐袋'"
-      :subtitle="`${ui.date} · ${items.length} 道菜，${dishCount} 份`"
+      :subtitle="`${ui.date} · ${bagItems.length} 道菜，${dishCount} 份`"
     >
+      <PocketSharing
+        v-if="account.isSignedIn && activeMeal"
+        :share="share"
+        :loading="shareLoading"
+        :ending="endingShare"
+        :disabled="planner.busy"
+        @share="sharing = true"
+        @refresh="refreshShare(true)"
+        @cutoff="cutoffSharing"
+      />
       <PocketItems
         :items="items"
-        :busy="planner.busy"
+        :guest-items="guestItems"
+        :shared="activeShare"
+        :busy="planner.busy || endingShare"
         :editable="account.isSignedIn"
         @adjust="adjust"
         @clear="clear"
+        @detail="openPocketDetail"
       />
       <template #footer>
         <div class="pocket-sheet-footer">
@@ -414,14 +523,21 @@ function savedDish() {
           </span>
           <BaseButton
             v-if="account.isSignedIn"
-            :disabled="!dirty"
+            :disabled="saveDisabled"
             :loading="planner.busy"
             @click="save"
           >
-            {{ dirty ? '保存这餐菜谱' : '已保存' }}
+            {{ activeShare ? '截止后保存' : dirty ? '保存这餐菜谱' : '已保存' }}
           </BaseButton>
         </div>
       </template>
     </BaseSheet>
+    <ShareOrderSheet
+      v-if="account.isSignedIn && activeMeal"
+      v-model="sharing"
+      :date="ui.date"
+      :meal="ui.meal"
+      @changed="refreshShare()"
+    />
   </main>
 </template>

@@ -9,10 +9,11 @@ import { renderShareCard } from '../utils/shareCard';
 import { BaseButton, BaseSheet } from './ui';
 
 const props = defineProps({ date: String, meal: String });
+const emit = defineEmits(['changed']);
 const show = defineModel({ type: Boolean });
 const router = useRouter();
 const theme = useThemeStore();
-const meal = ref('');
+const mealName = computed(() => MEALS.find(({ id }) => id === props.meal)?.name);
 const invitation = ref(null);
 const deadlineInput = ref('');
 const busy = ref(false);
@@ -45,11 +46,7 @@ const savedDeadline = computed(() => {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 });
 
-watch(show, (open) => {
-  if (open) meal.value = props.meal || '';
-});
-
-watch([show, () => props.date, meal, () => theme.current.id], () => {
+watch([show, () => props.date, () => props.meal, () => theme.current.id], () => {
   invitation.value = null;
   deadlineInput.value = '';
   syncShare();
@@ -65,17 +62,18 @@ async function syncShare(deadlineAt) {
   const version = ++requestVersion;
   error.value = '';
   copyStatus.value = '';
-  busy.value = show.value && !!meal.value;
+  busy.value = show.value && !!props.meal;
   if (!busy.value) return;
 
   try {
     const settings = await orderSharesApi.create({
       date: props.date,
-      meal: meal.value,
+      meal: props.meal,
       deadlineAt,
       themeId: theme.current.id,
     });
     if (version === requestVersion) invitation.value = settings;
+    emit('changed');
   } catch (failure) {
     if (version === requestVersion) error.value = failure.message;
   } finally {
@@ -125,13 +123,6 @@ function download() {
   anchor.remove();
 }
 
-function openOrders() {
-  const token = invitation.value?.token;
-  if (!token) return;
-  show.value = false;
-  router.push({ name: 'shared-order', params: { token } });
-}
-
 async function copy() {
   try {
     await navigator.clipboard.writeText(link.value);
@@ -145,26 +136,15 @@ async function copy() {
 </script>
 
 <template>
-  <BaseSheet v-model="show" title="分享点菜" size="compact">
+  <BaseSheet v-model="show" title="分享点菜" :subtitle="`${date} · ${mealName}餐袋`" size="compact">
     <div class="account-form">
-      <div v-if="meal" class="share-qr">
+      <div class="share-qr">
         <img v-if="qrUrl" :src="qrUrl" alt="点菜二维码" width="880" height="960" />
         <template v-else-if="qrError">
           <p class="muted" role="alert">{{ qrError }}</p>
           <BaseButton variant="secondary" @click="qrRetry++">重新生成二维码</BaseButton>
         </template>
         <p v-else-if="busy || invitation" class="muted" role="status">正在准备二维码…</p>
-      </div>
-      <div class="share-settings">
-        <label class="ingredient-field">
-          <span>餐次</span>
-          <select v-model="meal" required :disabled="busy">
-            <option disabled value="">选择餐次</option>
-            <option v-for="option in MEALS" :key="option.id" :value="option.id">
-              {{ option.name }}
-            </option>
-          </select>
-        </label>
       </div>
       <template v-if="invitation">
         <form v-if="!invitation.completedAt" class="share-deadline" @submit.prevent="saveDeadline">
@@ -189,9 +169,6 @@ async function copy() {
           <p class="muted">点餐截止于 {{ formatter.format(invitation.deadlineAt) }}</p>
           <BaseButton variant="secondary" :disabled="busy" @click="copy">复制链接</BaseButton>
         </div>
-        <BaseButton variant="secondary" :disabled="busy" @click="openOrders">
-          查看共享点菜
-        </BaseButton>
         <p v-if="copyStatus" class="muted" role="status">{{ copyStatus }}</p>
       </template>
       <p v-if="error" class="account-error" role="alert">{{ error }}</p>
@@ -215,12 +192,6 @@ async function copy() {
 </template>
 
 <style scoped>
-.share-settings {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.625rem;
-}
-
 .share-qr {
   display: grid;
   justify-items: center;

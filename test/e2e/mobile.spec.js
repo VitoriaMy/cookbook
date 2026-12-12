@@ -134,6 +134,17 @@ test('手机手动添加、编辑和移除菜品，支持新分类和图片上�
     .getByRole('dialog', { name: '家常番茄炒蛋' })
     .getByRole('button', { name: '关闭弹窗' })
     .click();
+  await page.locator('.meal-tabs').getByRole('button', { name: '午餐' }).click();
+  await page.getByRole('button', { name: '添加家常番茄炒蛋一份' }).click();
+  await page.getByRole('button', { name: '查看当前餐袋' }).click();
+  const pocket = page.getByRole('dialog', { name: '午餐餐袋' });
+  await pocket.getByRole('button', { name: '查看家常番茄炒蛋的菜品详情' }).click();
+  await expect(recipe.locator('p')).toHaveText(pasted);
+  await page
+    .getByRole('dialog', { name: '家常番茄炒蛋' })
+    .getByRole('button', { name: '关闭弹窗' })
+    .click();
+  await pocket.getByRole('button', { name: '关闭弹窗' }).click();
   await page.getByRole('button', { name: '管理菜单', exact: true }).click();
   await page.getByRole('button', { name: '编辑家常番茄炒蛋' }).click();
   await page.getByRole('button', { name: '删除菜品' }).click();

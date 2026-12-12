@@ -139,6 +139,15 @@ export function total(items) {
 export function count(items) {
   return items.reduce((sum, item) => sum + item.qty, 0);
 }
+export function combineMealItems(items) {
+  const combined = new Map();
+  for (const item of items) {
+    const previous = combined.get(item.id);
+    if (previous) previous.qty += item.qty;
+    else combined.set(item.id, { ...item });
+  }
+  return [...combined.values()];
+}
 export function hasDraft(state, date, meal) {
   return Object.hasOwn(state.drafts[date] || {}, meal);
 }

@@ -54,6 +54,10 @@ test('任何持链接的人可看全部记录，访客只能修改自己的点�
     { label: '分享人', items: [{ id: 'd2', qty: 1 }] },
     { label: '访客 1', items: [{ id: 'd1', qty: 2 }] },
   ]);
+  expect(other.bag).toMatchObject([
+    { id: 'd2', qty: 1 },
+    { id: 'd1', qty: 2 },
+  ]);
   expect(JSON.stringify(other)).not.toContain(first);
 
   await orderSharesApi.submit(token, { revision: 0, items: [chicken(1)] }, second);
@@ -78,6 +82,15 @@ test('仅分享人可以结束点菜，记录只汇总一次且完成后只读',
   await expect(orderSharesApi.complete(token)).rejects.toMatchObject({ status: 401 });
 
   saveSession(ownerSession);
+  await expect(orderSharesApi.find(selection.date, selection.meal)).resolves.toMatchObject({
+    guestItems: [
+      { id: 'd1', qty: 2 },
+      { id: 'd2', qty: 4 },
+    ],
+  });
+  await expect(plannerApi.save(selection.date, selection.meal)).rejects.toMatchObject({
+    status: 409,
+  });
   const owner = await orderSharesApi.get(token);
   expect(owner.owner).toBe(true);
   expect(owner.mine.items).toMatchObject([{ id: 'd1', qty: 1 }]);
@@ -123,7 +136,7 @@ test('同一餐共用截止时间，到点自动汇总且链接仍可查看', as
   ).rejects.toMatchObject({ status: 401 });
 
   saveSession(ownerSession);
-  await expect(orderSharesApi.find(selection.date, selection.meal)).resolves.toEqual(share);
+  await expect(orderSharesApi.find(selection.date, selection.meal)).resolves.toMatchObject(share);
   const updated = await orderSharesApi.create({
     ...selection,
     deadlineAt: now + 60 * 60_000,

@@ -33,21 +33,22 @@ async function expectDownload(page, sheet, link, themeId) {
   expect(hasColor).toBe(true);
 }
 
-test('同一餐换主题和截止时间后链接不变，访客只编辑自己的点菜', async ({ page }) => {
+test('在餐袋分享和截止点餐，访客只能编辑自己的点菜', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./');
   await page.getByRole('button', { name: '切换页面主题' }).click();
   const picker = page.getByRole('dialog', { name: '选一种餐桌心情' });
   await picker.getByRole('button', { name: '星星人', exact: true }).click();
   await picker.getByRole('button', { name: '完成' }).click();
-  await page.getByRole('button', { name: '分享点菜' }).click();
   const sheet = page.getByRole('dialog', { name: '分享点菜' });
-  await expect(sheet.getByRole('button', { name: '保存', exact: true })).toBeDisabled();
-  await sheet.getByRole('button', { name: '取消', exact: true }).click();
-  await expect(sheet).toBeHidden();
   await page.locator('.meal-tabs').getByRole('button', { name: '午餐' }).click();
-  await page.getByRole('button', { name: '分享点菜' }).click();
+  await page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
+  await page.getByRole('button', { name: '查看当前餐袋' }).click();
+  const pocket = page.getByRole('dialog', { name: '午餐餐袋' });
+  await expect(pocket.getByRole('button', { name: '截止点餐' })).toHaveCount(0);
+  await pocket.getByRole('button', { name: '分享点菜' }).click();
   await expect(sheet.getByLabel('分享主题')).toHaveCount(0);
+  await expect(sheet.getByLabel('餐次', { exact: true })).toHaveCount(0);
   await expect(sheet.getByRole('img', { name: '点菜二维码' })).toBeVisible();
   const cutoff = sheet.getByLabel('点餐截止时间');
   const update = sheet.getByRole('button', { name: '更新截止时间' });
@@ -63,10 +64,14 @@ test('同一餐换主题和截止时间后链接不变，访客只编辑自己�
 
   await sheet.getByRole('button', { name: '取消', exact: true }).click();
   await expect(sheet).toBeHidden();
+  await expect(pocket.getByRole('button', { name: '截止点餐' })).toBeVisible();
+  await expect(pocket.getByRole('button', { name: '截止后保存' })).toBeDisabled();
+  await pocket.getByRole('button', { name: '关闭弹窗' }).click();
   await page.getByRole('button', { name: '切换页面主题' }).click();
   await picker.getByRole('button', { name: '黑粉', exact: true }).click();
   await picker.getByRole('button', { name: '完成' }).click();
-  await page.getByRole('button', { name: '分享点菜' }).click();
+  await page.getByRole('button', { name: '查看当前餐袋' }).click();
+  await pocket.getByRole('button', { name: '分享点菜' }).click();
   await expect(field).toHaveValue(link);
   await expect(cutoff).toHaveValue(firstDeadline);
   await cutoff.fill(localMinute(3 * 60 * 60_000));
@@ -76,8 +81,7 @@ test('同一餐换主题和截止时间后链接不变，访客只编辑自己�
   await expectDownload(page, sheet, link, 'black-pink');
 
   const ownerSession = await page.evaluate((key) => localStorage.getItem(key), SESSION_KEY);
-  await sheet.getByRole('button', { name: '查看共享点菜' }).click();
-  await expect(page.getByRole('button', { name: '结束点菜' })).toBeVisible();
+  await sheet.getByRole('button', { name: '取消', exact: true }).click();
   await page.evaluate((key) => localStorage.setItem(key, 'sea'), THEME_STORAGE_KEY);
   const guestPreview = await page.context().newPage();
   await guestPreview.addInitScript((key) => localStorage.removeItem(key), SESSION_KEY);
@@ -97,8 +101,10 @@ test('同一餐换主题和截止时间后链接不变，访客只编辑自己�
   await expect(guestPreview.getByRole('button', { name: '减少香煎鸡腿饭一份' })).toBeVisible();
   await guestPreview.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
   await guestPreview.getByRole('button', { name: '保存我的点菜' }).click();
-  const guestRecords = guestPreview.getByRole('region', { name: '全部点菜记录' });
-  await expect(guestRecords).toContainText('香煎鸡腿饭 × 2');
+  const guestRecords = guestPreview.getByRole('region', { name: '共享餐袋' });
+  await expect(guestRecords).toContainText('香煎鸡腿饭 × 3');
+  await guestRecords.getByText('按点菜人查看').click();
+  await expect(guestRecords.getByText('访客 1')).toBeVisible();
 
   const otherGuest = await page.context().newPage();
   await otherGuest.addInitScript(
@@ -106,42 +112,38 @@ test('同一餐换主题和截止时间后链接不变，访客只编辑自己�
     `twinkle-share-guest-v1:${link.split('/').at(-1)}`,
   );
   await otherGuest.goto(link);
-  await expect(otherGuest.getByRole('region', { name: '全部点菜记录' })).toContainText(
-    '香煎鸡腿饭 × 2',
+  await expect(otherGuest.getByRole('region', { name: '共享餐袋' })).toContainText(
+    '香煎鸡腿饭 × 3',
   );
   await expect(otherGuest.getByRole('button', { name: '减少香煎鸡腿饭一份' })).toHaveCount(0);
   await otherGuest.close();
 
-  await page.evaluate(
+  await guestPreview.evaluate(
     ([key, token]) => localStorage.setItem(key, token),
     [SESSION_KEY, ownerSession],
   );
-  await page.getByRole('button', { name: '刷新记录' }).click();
-  await expect(page.getByRole('region', { name: '全部点菜记录' })).toContainText('香煎鸡腿饭 × 2');
-  await page.getByRole('button', { name: '结束点菜' }).click();
+  await pocket.getByRole('button', { name: '刷新餐袋' }).click();
+  const visitors = pocket.getByRole('region', { name: '访客点菜' });
+  await expect(visitors).toContainText('香煎鸡腿饭');
+  await expect(visitors).toContainText('2 份');
+  await expect(visitors.getByRole('button', { name: '减少香煎鸡腿饭一份' })).toHaveCount(0);
+  await expect(pocket.locator('.pocket-sheet-footer .price')).toHaveText('¥84');
+  await pocket.getByRole('button', { name: '截止点餐' }).click();
   await page.getByRole('button', { name: '确认', exact: true }).click();
-  await expect(page.getByText('本餐已结束点菜')).toBeVisible();
+  await expect(pocket.getByText('点餐已截止')).toBeVisible();
+  await expect(pocket.getByRole('button', { name: '保存这餐菜谱' })).toBeEnabled();
+  await expect(pocket.locator('.pocket-sheet-footer .price')).toHaveText('¥84');
   await guestPreview.reload();
   await expect(guestPreview.getByText('本餐已结束点菜')).toBeVisible();
+  await expect(guestRecords).toContainText('香煎鸡腿饭 × 3');
   await expect(guestPreview.getByRole('button', { name: '保存我的点菜' })).toHaveCount(0);
   await guestPreview.close();
-
-  await page.evaluate(
-    ([key, token]) => localStorage.setItem(key, token),
-    [SESSION_KEY, ownerSession],
-  );
-  await page.goBack();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'black-pink');
-  await page.getByRole('button', { name: '查看当前餐袋' }).click();
-  const pocket = page.getByRole('dialog', { name: '午餐餐袋' });
-  await expect(pocket).toContainText('香煎鸡腿饭');
-  await expect(pocket.getByRole('button', { name: '保存这餐菜谱' })).toBeEnabled();
 });
 
 test('点餐页在截止后自动变为只读，刷新仍可打开原链接', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-12T12:00:00+08:00') });
   await page.goto('./');
-  await expect(page.getByRole('button', { name: '分享点菜' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '添菜' })).toBeVisible();
   const token = await page.evaluate(async (sessionKey) => {
     const response = await fetch(new URL('api/shared-orders', window.location.href), {
       method: 'POST',
@@ -167,5 +169,5 @@ test('点餐页在截止后自动变为只读，刷新仍可打开原链接', as
   await expect(page.getByText('本餐已结束点菜')).toBeVisible();
   await expect(page.getByRole('button', { name: '保存我的点菜' })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('region', { name: '全部点菜记录' })).toContainText('香煎鸡腿饭 × 1');
+  await expect(page.getByRole('region', { name: '共享餐袋' })).toContainText('香煎鸡腿饭 × 1');
 });

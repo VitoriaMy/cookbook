@@ -1196,6 +1196,17 @@ strong {
 .shared-record li + li {
   margin-block-start: 0.25rem;
 }
+.shared-by-person {
+  border-top: 0.0625rem solid var(--line);
+  padding-block-start: 0.625rem;
+}
+.shared-by-person summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+}
+.shared-by-person .shared-record-list {
+  margin-block-start: 0.625rem;
+}
 .shared-order-message {
   margin-block: 0.625rem;
 }
@@ -2152,6 +2163,9 @@ strong {
   font-size: 0.75rem;
   color: var(--muted);
 }
+.pocket-items + .pocket-items {
+  margin-block-start: 1rem;
+}
 .pocket-item {
   display: grid;
   grid-template-columns: 3.375rem minmax(0, 1fr);
@@ -2160,11 +2174,16 @@ strong {
   padding: 0.9375rem 0;
   border-bottom: 0.0625rem solid var(--line);
 }
-.pocket-item > .dish-image {
+.pocket-item > :is(.dish-image, .pocket-item-preview) {
   width: 3.375rem;
   height: 3.375rem;
   flex-shrink: 0;
   border-radius: 0.5625rem;
+}
+.pocket-item-preview > .dish-image {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
 }
 .pocket-item > div:nth-child(2) {
   flex: 1;
