@@ -116,51 +116,10 @@
   border-radius: 0.3125rem;
 }
 
-[data-theme='starfolk'] .app-nav-link {
-  padding-block-end: 0;
-  color: var(--muted);
-  font-weight: 400;
-}
-
-[data-theme='starfolk'] .app-nav-icon {
-  height: 2.75rem;
-}
-
-[data-theme='starfolk'] .app-tabbar .theme-icon-art {
-  inline-size: 2.5rem;
-  block-size: 2rem;
-}
-
-[data-theme='starfolk'] .app-nav-link[aria-current='page'] .app-nav-icon {
-  background: transparent;
-  border-color: transparent;
-  animation: none;
-}
-
-[data-theme='starfolk'] .app-nav-link[aria-current='page']::after {
-  content: none;
-}
-
-[data-theme='starfolk'] .app-nav-link[aria-current='page'] .theme-icon-art {
-  inline-size: 3.0625rem;
-  block-size: 2.625rem;
-}
-
 @media (max-height: 31.25rem) {
   @container app (min-width: 30rem) {
     [data-theme='starfolk'] .brand-logo {
       inline-size: 2.125rem;
-      block-size: 2.25rem;
-    }
-    [data-theme='starfolk'] .app-nav-icon {
-      height: 2.375rem;
-    }
-    [data-theme='starfolk'] .app-tabbar .theme-icon-art {
-      inline-size: 2.125rem;
-      block-size: 1.75rem;
-    }
-    [data-theme='starfolk'] .app-nav-link[aria-current='page'] .theme-icon-art {
-      inline-size: 2.25rem;
       block-size: 2.25rem;
     }
   }

@@ -5,6 +5,32 @@ function rgb(hex) {
   return `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
 }
 
+async function expectNavSelection(nav, name, palette) {
+  const active = nav.getByRole('link', { name, exact: true });
+  const idle = nav.locator('.app-nav-link:not([aria-current])').first();
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+  await expect(active).toHaveAttribute('aria-current', 'page');
+  await expect(active).toHaveCSS('color', rgb(palette['accent-strong']));
+  await expect(active.locator('.app-nav-icon')).toHaveCSS(
+    'background-color',
+    rgb(palette['accent-soft']),
+  );
+  await expect(idle).toHaveCSS('color', rgb(palette.muted));
+  await expect(idle.locator('.app-nav-icon')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  const activeSize = await active
+    .locator('.app-icon')
+    .evaluate((icon) => parseFloat(getComputedStyle(icon).width));
+  const idleSize = await idle
+    .locator('.app-icon')
+    .evaluate((icon) => parseFloat(getComputedStyle(icon).width));
+  const frameSize = await active
+    .locator('.app-nav-icon')
+    .evaluate((frame) => parseFloat(getComputedStyle(frame).height));
+  expect(activeSize).toBeCloseTo(idleSize * 1.25, 1);
+  expect(activeSize).toBeLessThanOrEqual(frameSize);
+}
+
 for (const item of THEMES) {
   test(`内置主题 ${item.name}：切换、刷新恢复、跨页和弹层一致`, async ({ page }) => {
     const palette = getTheme(item.id).colors;
@@ -35,6 +61,8 @@ for (const item of THEMES) {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', item.id);
     await expect(page.locator('.menu-dish')).toHaveCount(8);
+    const nav = page.getByRole('navigation', { name: '主导航' });
+    await expectNavSelection(nav, '点菜', palette);
     if (item.artwork) {
       const menuHeading = page.getByRole('heading', { name: '好味菜单', level: 1 });
       await expect(menuHeading).toBeInViewport();
@@ -49,7 +77,7 @@ for (const item of THEMES) {
           return fonts.some((font) => font.status === 'loaded');
         }),
       ).toBe(true);
-      const navIcons = page.getByRole('navigation', { name: '主导航' }).locator('img');
+      const navIcons = nav.locator('img');
       await expect(navIcons).toHaveCount(3);
       await expect(navIcons.nth(0)).toHaveAttribute('src', /brand-boba\.webp$/);
       await expect(navIcons.nth(1)).toHaveAttribute('src', /nav-recipes-idle\.webp$/);
@@ -63,21 +91,6 @@ for (const item of THEMES) {
         .evaluateAll((icons) => icons.map((icon) => icon.src));
       expect(new Set(orderIcons).size).toBe(orderIcons.length);
       await expect(page.locator('.theme-icon-art svg')).toHaveCount(0);
-      const selectedTab = page.getByRole('link', { name: '点菜', exact: true });
-      await expect(selectedTab).toHaveAttribute('aria-current', 'page');
-      const selectedIcon = selectedTab.locator('.app-nav-icon');
-      const inactiveIcon = page.getByRole('link', { name: '菜谱', exact: true });
-      const activeSize = await selectedIcon.locator('img').boundingBox();
-      const idleSize = await inactiveIcon.locator('img').boundingBox();
-      expect(activeSize.height).toBeGreaterThan(idleSize.height);
-      await expect(selectedIcon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-      await expect(selectedIcon).toHaveCSS('animation-name', 'none');
-      expect(await selectedTab.evaluate((tab) => getComputedStyle(tab, '::after').content)).toBe(
-        'none',
-      );
-      expect(await selectedTab.evaluate((tab) => getComputedStyle(tab).color)).toBe(
-        await inactiveIcon.evaluate((tab) => getComputedStyle(tab).color),
-      );
       await expect(navIcons.first()).toHaveCSS('object-fit', 'contain');
       await expect(
         page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).locator('svg'),
@@ -91,8 +104,9 @@ for (const item of THEMES) {
       await expect(pocket.locator('.bag-icon img')).toBeInViewport({ ratio: 1 });
       await page.screenshot({ path: 'test-results/theme-starfolk-tablet-landscape.png' });
       await page.setViewportSize({ width: 568, height: 320 });
-      await expect(page.locator('.app-nav-items')).toHaveCSS('flex-direction', 'column');
-      await expect(selectedIcon.locator('img')).toBeInViewport({ ratio: 1 });
+      await expect(nav.locator('.app-nav-items')).toHaveCSS('flex-direction', 'column');
+      await expectNavSelection(nav, '点菜', palette);
+      await expect(navIcons.first()).toBeInViewport({ ratio: 1 });
       const mealButtons = page.locator('.meal-tabs > button');
       await expect(mealButtons.first()).toHaveCSS('white-space', 'nowrap');
       expect(
@@ -127,6 +141,7 @@ for (const item of THEMES) {
       rgb(palette.surface),
     );
     await expect(page.locator('.selected-day')).toContainText('香煎鸡腿饭');
+    await expectNavSelection(nav, '菜谱', palette);
     await page.screenshot({ path: `test-results/theme-${item.id}-month.png` });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
@@ -142,7 +157,7 @@ for (const item of THEMES) {
       await selectedIcon.locator('img').dispatchEvent('error');
       await expect(selectedIcon.locator('img')).toHaveCount(0);
       await expect(selectedIcon.locator('svg')).toBeVisible();
-      await expect(selectedIcon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(selectedIcon).toHaveCSS('background-color', rgb(palette['accent-soft']));
       await page.getByRole('link', { name: '食材', exact: true }).click();
       await expect(
         page.getByRole('link', { name: '食材', exact: true }).locator('img'),
