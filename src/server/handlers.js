@@ -453,7 +453,7 @@ export function createHandlers({
         return repository.mutate((state) => {
           const sharing = findOrderShare(state, params.date, params.meal);
           if (sharing && sharing.completedAt === null)
-            throw new ValidationError('请先截止点餐，再保存这餐菜谱', 409);
+            throw new ValidationError('请先截止点餐，再保存这餐菜单', 409);
           saveMeal(state, params.date, params.meal);
           return plannerData(state);
         });

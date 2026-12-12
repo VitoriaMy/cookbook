@@ -86,7 +86,7 @@ const saveLabel = computed(() => {
   if (!activeMeal.value) return '选择餐次';
   if (activeShare.value) return '截止后保存';
   if (dirty.value) return `保存${activeMeal.value.name}`;
-  return dishCount.value ? '已保存' : '保存菜谱';
+  return dishCount.value ? '已保存' : '保存菜单';
 });
 
 watch(
@@ -231,7 +231,7 @@ async function save() {
     const date = ui.date;
     if (await planner.save(date, ui.meal)) {
       pocket.value = false;
-      success(`${name}菜谱已保存`);
+      success(`${name}菜单已保存`);
       router.push({ name: 'recipe-today', query: { date } });
     }
   } catch (error) {
@@ -240,7 +240,7 @@ async function save() {
 }
 async function clear() {
   const title = activeShare.value ? '清空我添加的菜品？' : '清空这一餐的餐袋？';
-  const message = activeShare.value ? '你添加的菜品将从餐袋移除。' : '保存后才会更新这餐的菜谱。';
+  const message = activeShare.value ? '你添加的菜品将从餐袋移除。' : '保存后才会更新这餐的菜单。';
   if (!(await confirmAction(title, message))) return;
   try {
     await planner.clear(ui.date, ui.meal);
@@ -527,7 +527,7 @@ function savedDish() {
             :loading="planner.busy"
             @click="save"
           >
-            {{ activeShare ? '截止后保存' : dirty ? '保存这餐菜谱' : '已保存' }}
+            {{ activeShare ? '截止后保存' : dirty ? '保存这餐菜单' : '已保存' }}
           </BaseButton>
         </div>
       </template>

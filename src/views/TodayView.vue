@@ -37,8 +37,8 @@ const visibleMeals = computed(() =>
 );
 const title = computed(() =>
   date.value === todayKey()
-    ? '今日菜谱'
-    : `${Number(date.value.slice(5, 7))}月${Number(date.value.slice(8))}日菜谱`,
+    ? '今日菜单'
+    : `${Number(date.value.slice(5, 7))}月${Number(date.value.slice(8))}日菜单`,
 );
 function openDish(item) {
   dish.value = item;
@@ -112,7 +112,7 @@ function openShopping() {
         class="shopping-shortcut"
       >
         <BaseButton variant="secondary" size="small" @click="openShopping">
-          用这份菜谱生成买菜清单
+          用这份菜单生成买菜清单
         </BaseButton>
       </div>
     </div>
@@ -132,7 +132,7 @@ function openShopping() {
       block
       @click="changeDate(todayKey())"
     >
-      回到今日菜谱
+      回到今日菜单
     </BaseButton>
     <DishDetail v-model="detail" :dish="dishWithRecipe" />
   </main>

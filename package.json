@@ -1,7 +1,7 @@
 {
   "name": "twinkle",
   "version": "1.0.0",
-  "description": "Twinkle：点菜、每日三餐与月度菜谱",
+  "description": "Twinkle：点菜、每日三餐与月度菜单",
   "scripts": {
     "dev": "vite",
     "start": "vite",

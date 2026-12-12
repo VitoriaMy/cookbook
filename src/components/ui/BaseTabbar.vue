@@ -2,7 +2,7 @@
 import AppIcon from './AppIcon.vue';
 const items = [
   { path: '/order', label: '点菜', icon: 'utensils', themeRole: 'orderNav' },
-  { path: '/recipes', label: '菜谱', icon: 'book', themeRole: 'recipeNav' },
+  { path: '/recipes', label: '菜单', icon: 'book', themeRole: 'recipeNav' },
   { path: '/ingredients', label: '食材', icon: 'basket', themeRole: 'ingredientsNav' },
 ];
 </script>

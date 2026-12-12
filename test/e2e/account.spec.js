@@ -43,7 +43,7 @@ test('访客浏览，登录修改头像和昵称，刷新与退出后权限正�
   await detail.getByRole('button', { name: '看好啦' }).click();
 
   const nav = page.getByRole('navigation', { name: '主导航' });
-  await nav.getByRole('link', { name: '菜谱', exact: true }).click();
+  await nav.getByRole('link', { name: '菜单', exact: true }).click();
   await expect(page.locator('.meal-card.breakfast')).toContainText('香煎鸡腿饭');
   await expect(page.getByRole('button', { name: '从早餐移除香煎鸡腿饭' })).toHaveCount(0);
   await nav.getByRole('link', { name: '食材', exact: true }).click();

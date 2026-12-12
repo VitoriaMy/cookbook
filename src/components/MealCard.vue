@@ -16,10 +16,7 @@ function edit() {
 }
 async function remove(item) {
   if (
-    !(await confirmAction(
-      `从${props.meal.name}移除${item.name}？`,
-      '只会更新这餐的菜谱，菜单里仍会保留这道菜。',
-    ))
+    !(await confirmAction(`从${props.meal.name}移除${item.name}？`, '将这道菜从这餐菜单中移除。'))
   )
     return;
   try {

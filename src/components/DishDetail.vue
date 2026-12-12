@@ -1,10 +1,13 @@
 <script setup>
+import { computed } from 'vue';
 import { BaseSheet, BaseButton, AppIcon } from './ui';
 import DishImage from './DishImage.vue';
 import { money } from '../domain/planner';
-defineProps({ dish: Object, editable: Boolean, addable: Boolean, busy: Boolean });
+import { displayDishRecipe } from '../domain/dishRecipe';
+const props = defineProps({ dish: Object, editable: Boolean, addable: Boolean, busy: Boolean });
 defineEmits(['edit', 'add']);
 const show = defineModel({ type: Boolean });
+const recipeSections = computed(() => displayDishRecipe(props.dish?.recipe));
 </script>
 <template>
   <BaseSheet v-model="show" :title="dish?.name || '菜品详情'" size="wide">
@@ -28,19 +31,17 @@ const show = defineModel({ type: Boolean });
           <span v-for="(ingredient, index) in dish.ingredients" :key="index">{{ ingredient }}</span>
         </div>
       </div>
-      <section v-if="dish.recipe" class="dish-recipe" aria-label="菜品菜谱">
+      <section v-if="recipeSections.length" class="dish-recipe" aria-label="菜品菜谱">
         <h3>菜谱</h3>
-        <p v-if="dish.recipe.format === 'text'">{{ dish.recipe.text }}</p>
-        <template v-else>
-          <div v-if="dish.recipe.ingredients">
-            <h4>用料</h4>
-            <p>{{ dish.recipe.ingredients }}</p>
-          </div>
-          <div v-if="dish.recipe.method">
-            <h4>做法</h4>
-            <p>{{ dish.recipe.method }}</p>
-          </div>
-        </template>
+        <div class="dish-recipe-sections">
+          <template v-for="({ title, text }, index) in recipeSections" :key="index">
+            <section v-if="title" class="dish-recipe-card" :aria-label="title">
+              <h4>{{ title }}</h4>
+              <p>{{ text }}</p>
+            </section>
+            <p v-else class="dish-recipe-text">{{ text }}</p>
+          </template>
+        </div>
       </section>
     </div>
     <template #footer>
@@ -66,31 +67,49 @@ const show = defineModel({ type: Boolean });
   grid-column: 1 / -1;
   display: grid;
   min-inline-size: 0;
-  gap: 0.875rem;
+  gap: 0.75rem;
   margin-block-start: 0.75rem;
-  padding: 0.875rem;
-  border: 0.0625rem solid var(--line);
-  border-radius: 0.875rem;
-  background: var(--paper);
-}
-
-.dish-recipe h3,
-.dish-recipe h4 {
-  margin: 0;
 }
 
 .dish-recipe h3 {
-  font-size: 1rem;
+  margin: 0;
+  font-size: 1.125rem;
 }
 
-.dish-recipe h4 {
-  margin-block-end: 0.375rem;
+.dish-recipe-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.dish-recipe-card,
+.dish-recipe-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.dish-recipe-text {
+  grid-column: 1 / -1;
+}
+
+.dish-recipe-card h4 {
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border-inline-start: 0.25rem solid var(--accent);
+  border-block-end: 0.0625rem solid var(--line);
+  background: var(--accent-soft);
   color: var(--accent-strong);
-  font-size: 0.875rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
 }
 
 .dish-recipe p {
   margin: 0;
+  padding: 0.875rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.65;

@@ -45,15 +45,15 @@ test('按餐次选择配料，清空待买项并保留已买项', async ({ page 
   await expect(
     page.getByRole('region', { name: '调料', exact: true }).getByRole('button', { name: '紫苏' }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('link', { name: '菜谱', exact: true }).click();
+  await page.getByRole('link', { name: '菜单', exact: true }).click();
   await page.getByRole('button', { name: '晚餐', exact: true }).click();
-  await page.getByRole('button', { name: '用这份菜谱生成买菜清单' }).click();
+  await page.getByRole('button', { name: '用这份菜单生成买菜清单' }).click();
   await expect(page.getByRole('heading', { name: '买菜清单' })).toBeVisible();
   const view = page.getByRole('navigation', { name: '买菜清单视图' });
   const showList = view.getByRole('button', { name: '清单明细' });
-  const showImport = view.getByRole('button', { name: '从菜谱导入' });
+  const showImport = view.getByRole('button', { name: '从菜单导入' });
   await expect(showImport).toHaveAttribute('aria-pressed', 'true');
-  const preview = page.getByRole('region', { name: '从菜谱导入' });
+  const preview = page.getByRole('region', { name: '从菜单导入' });
   const breakfast = preview.getByRole('article', { name: '香煎鸡腿饭' });
   const soup = preview.getByRole('article', { name: '奶油南瓜汤' });
   const dinner = preview.getByRole('article', { name: '番茄鸡蛋面' });

@@ -74,8 +74,8 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   expect(toolbar.x).toBeGreaterThanOrEqual(date.x + date.width);
   await expect(page.locator('.menu-content')).toHaveCSS('display', 'flex');
   await expect(page.locator('.menu-dish').first()).toBeInViewport();
-  await page.getByRole('button', { name: '选择菜谱日期' }).click();
-  const calendar = page.getByRole('dialog', { name: '选择菜谱日期' });
+  await page.getByRole('button', { name: '选择菜单日期' }).click();
+  const calendar = page.getByRole('dialog', { name: '选择菜单日期' });
   const closeCalendar = calendar.getByRole('button', { name: '关闭弹窗' });
   await expect(calendar).toBeInViewport({ ratio: 1 });
   await expect(closeCalendar).toBeInViewport({ ratio: 1 });
@@ -117,12 +117,12 @@ test('短横屏右侧导航保持可用，月历和买菜清单随可用宽度�
   await seedLongContent(page);
   await page.goto('./');
   const nav = page.getByRole('navigation', { name: '主导航' });
-  const recipes = nav.getByRole('link', { name: '菜谱', exact: true });
+  const recipes = nav.getByRole('link', { name: '菜单', exact: true });
   await recipes.focus();
   await recipes.press('Enter');
   await expect(recipes).toHaveAttribute('aria-current', 'page');
-  await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
-  const calendar = page.getByRole('region', { name: '月度菜谱日历' });
+  await page.getByRole('link', { name: '本月菜单', exact: true }).click();
+  const calendar = page.getByRole('region', { name: '月度菜单日历' });
   const dateDetails = page.locator('.selected-day');
   await expect(calendar).toBeVisible();
   const narrowCalendar = await calendar.boundingBox();
@@ -145,7 +145,7 @@ test('短横屏右侧导航保持可用，月历和买菜清单随可用宽度�
     (await pantry.boundingBox()).x + (await pantry.boundingBox()).width,
   );
   await page.getByRole('button', { name: '买菜清单', exact: false }).click();
-  const preview = page.getByRole('region', { name: '从菜谱导入' });
+  const preview = page.getByRole('region', { name: '从菜单导入' });
   const list = page.getByRole('region', { name: '买菜清单明细' });
   const previewContent = preview.locator('.ingredient-list-content');
   const listContent = list.locator('.ingredient-list-content');
@@ -167,7 +167,7 @@ test('短横屏右侧导航保持可用，月历和买菜清单随可用宽度�
   await page.setViewportSize({ width: 320, height: 568 });
   const views = page.getByRole('navigation', { name: '买菜清单视图' });
   await expect(views).toBeVisible();
-  await views.getByRole('button', { name: '从菜谱导入' }).click();
+  await views.getByRole('button', { name: '从菜单导入' }).click();
   await expect(add).toBeInViewport({ ratio: 1 });
   await expect(list).toBeHidden();
   await expect(ingredients).toHaveAttribute('aria-current', 'page');
@@ -232,9 +232,9 @@ test('详情、日期及主题弹窗打开时转屏，内容和按钮仍可操�
   await editor.getByRole('button', { name: '关闭弹窗' }).click();
   await page.setViewportSize({ width: 568, height: 320 });
 
-  const dateButton = page.getByRole('button', { name: '选择菜谱日期' });
+  const dateButton = page.getByRole('button', { name: '选择菜单日期' });
   await dateButton.click();
-  const picker = page.getByRole('dialog', { name: '选择菜谱日期' });
+  const picker = page.getByRole('dialog', { name: '选择菜单日期' });
   await expect(picker.getByRole('button', { name: '2024年9月15日' })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -293,7 +293,7 @@ test('320px 下长菜名、多菜品摘要和大金额完整换行，底部内�
   const wordmark = brand.locator('.brand-wordmark');
   await expect(wordmark).toHaveText('Twinkle');
   await expect(brand).toBeInViewport({ ratio: 1 });
-  await expect(page).toHaveTitle('本月菜谱 · Twinkle');
+  await expect(page).toHaveTitle('本月菜单 · Twinkle');
   expect(
     await wordmark.evaluate(async (element) => {
       const { fontSize } = getComputedStyle(element);
@@ -310,7 +310,7 @@ test('320px 下长菜名、多菜品摘要和大金额完整换行，底部内�
   const nav = await page.locator('.app-tabbar').boundingBox();
   expect(note.y + note.height).toBeLessThanOrEqual(nav.y + 1);
   await page.screenshot({ path: 'test-results/layout-month-long.png' });
-  await page.getByRole('link', { name: '今日菜谱', exact: true }).click();
+  await page.getByRole('link', { name: '今日菜单', exact: true }).click();
   await expect(page.locator('.meal-dish')).toHaveCount(15);
   await expectFitsWidth(page.locator('.meal-dish, .meal-dish-label, .meal-dish-label small'));
   const lastMealTotal = page.locator('.meal-total').last();
@@ -398,7 +398,7 @@ for (const viewport of [
       page.locator('.meal-card, .meal-card-heading, .meal-dish, .meal-total, .day-summary'),
     );
     await page.screenshot({ path: `test-results/layout-tablet-${size}-today.png` });
-    await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
+    await page.getByRole('link', { name: '本月菜单', exact: true }).click();
     await expect(page.locator('.calendar-card')).toBeVisible();
     const calendar = await page.locator('.calendar-card').boundingBox();
     const selected = await page.locator('.selected-day').boundingBox();
@@ -410,7 +410,7 @@ for (const viewport of [
     await expect(page.locator('.month-note')).toBeInViewport({ ratio: 1 });
 
     await page.goto('./#/ingredients?section=shopping');
-    const preview = page.getByRole('region', { name: '从菜谱导入' });
+    const preview = page.getByRole('region', { name: '从菜单导入' });
     const list = page.getByRole('region', { name: '买菜清单明细' });
     const previewContent = preview.locator('.ingredient-list-content');
     const listContent = list.locator('.ingredient-list-content');
@@ -419,7 +419,7 @@ for (const viewport of [
     const previewBox = await preview.boundingBox();
     const listBox = await list.boundingBox();
     expect(listBox.x).toBeGreaterThan(previewBox.x + previewBox.width);
-    const importTitle = preview.getByRole('heading', { name: '从菜谱导入' });
+    const importTitle = preview.getByRole('heading', { name: '从菜单导入' });
     const deletePending = list.getByRole('button', { name: '全部删除' });
     const importTitleTop = (await importTitle.boundingBox()).y;
     const deletePendingTop = (await deletePending.boundingBox()).y;
@@ -513,9 +513,9 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   await expect(bottomPocket).toBeInViewport({ ratio: 1 });
   await shortPortraitShell.evaluate((style) => style.remove());
 
-  await nav.getByRole('link', { name: '菜谱', exact: true }).click();
-  await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
-  const calendar = page.getByRole('region', { name: '月度菜谱日历' });
+  await nav.getByRole('link', { name: '菜单', exact: true }).click();
+  await page.getByRole('link', { name: '本月菜单', exact: true }).click();
+  const calendar = page.getByRole('region', { name: '月度菜单日历' });
   const selected = page.locator('.selected-day');
   const calendarBox = await calendar.boundingBox();
   expect((await selected.boundingBox()).y).toBeGreaterThan(calendarBox.y + calendarBox.height);
@@ -536,7 +536,7 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
 
   await nav.getByRole('link', { name: '食材', exact: true }).click();
   await page.getByRole('button', { name: '买菜清单', exact: true }).click();
-  const preview = page.getByRole('region', { name: '从菜谱导入' });
+  const preview = page.getByRole('region', { name: '从菜单导入' });
   const list = page.getByRole('region', { name: '买菜清单明细' });
   await expect(list).toBeInViewport({ ratio: 1 });
   const previewBox = await preview.boundingBox();

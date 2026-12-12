@@ -39,7 +39,7 @@ function open() {
   <BaseButton
     variant="ghost"
     class="date-button"
-    aria-label="选择菜谱日期"
+    aria-label="选择菜单日期"
     :aria-expanded="show"
     @click="open"
   >
@@ -47,7 +47,7 @@ function open() {
     {{ label }}
     <AppIcon name="down" :size="13" />
   </BaseButton>
-  <BaseSheet v-model="show" title="选择菜谱日期" size="compact" class="app-sheet--calendar">
+  <BaseSheet v-model="show" title="选择菜单日期" size="compact" class="app-sheet--calendar">
     <VanCalendar
       ref="calendar"
       switch-mode="year-month"

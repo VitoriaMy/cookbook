@@ -105,7 +105,7 @@ async function importRecipe() {
     if (!result || sourceDate !== date.value || sourceMeal !== meal.value) return;
     picked.value.clear();
     if (!result.dishes) {
-      feedback.value = '所选日期和餐次暂无已保存的菜谱。';
+      feedback.value = '所选日期和餐次暂无已保存的菜单。';
       return;
     }
     feedback.value =
@@ -143,7 +143,7 @@ async function importRecipe() {
         :aria-pressed="panel === 'import'"
         @click="panel = 'import'"
       >
-        {{ account.isSignedIn ? '从菜谱导入' : '菜谱配料' }}
+        {{ account.isSignedIn ? '从菜单导入' : '菜单配料' }}
       </button>
     </nav>
     <section
@@ -152,7 +152,7 @@ async function importRecipe() {
       aria-labelledby="shopping-import-title"
     >
       <header class="ingredient-card-heading">
-        <h2 id="shopping-import-title">{{ account.isSignedIn ? '从菜谱导入' : '菜谱配料' }}</h2>
+        <h2 id="shopping-import-title">{{ account.isSignedIn ? '从菜单导入' : '菜单配料' }}</h2>
         <BaseDatePicker v-model="date" show-weekday />
       </header>
       <nav class="view-switcher shopping-scopes" aria-label="导入餐次">
@@ -166,7 +166,7 @@ async function importRecipe() {
           {{ scope.name }}
         </button>
       </nav>
-      <p v-if="!recipeGroups.length" class="ingredient-hint">所选日期和餐次暂无已保存的菜谱。</p>
+      <p v-if="!recipeGroups.length" class="ingredient-hint">所选日期和餐次暂无已保存的菜单。</p>
       <template v-else>
         <div v-if="account.isSignedIn" class="shopping-import-actions">
           <BaseButton

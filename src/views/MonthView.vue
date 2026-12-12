@@ -41,7 +41,7 @@ function order(meal) {
   <main class="scroll-page month-page">
     <section class="page-intro">
       <div class="page-title-row">
-        <h1>本月菜谱</h1>
+        <h1>本月菜单</h1>
         <span class="intro-icon">
           <AppIcon theme-role="monthHeading" name="calendar" :size="27" />
         </span>
@@ -71,7 +71,7 @@ function order(meal) {
       </div>
     </section>
     <div class="month-content">
-      <section class="calendar-card" aria-label="月度菜谱日历">
+      <section class="calendar-card" aria-label="月度菜单日历">
         <header class="calendar-heading">
           <BaseButton
             variant="ghost"
@@ -104,7 +104,7 @@ function order(meal) {
                   recorded: planner.dayItems(date).length,
                 },
               ]"
-              :aria-label="`${date}，${planner.dayItems(date).length ? '已安排菜谱，合计' + money(total(planner.dayItems(date))) + '元' : '未安排菜谱'}`"
+              :aria-label="`${date}，${planner.dayItems(date).length ? '已安排菜单，合计' + money(total(planner.dayItems(date))) + '元' : '未安排菜单'}`"
               :aria-pressed="date === ui.monthDate"
               @click="ui.monthDate = date"
             >
@@ -137,7 +137,7 @@ function order(meal) {
             <i class="dinner" />
             晚餐
           </span>
-          <small>点击日期查看菜谱</small>
+          <small>点击日期查看菜单</small>
         </footer>
       </section>
       <section class="selected-day">
@@ -178,7 +178,7 @@ function order(meal) {
             </span>
           </button>
         </div>
-        <BaseEmpty v-else compact title="该日暂无菜谱">
+        <BaseEmpty v-else compact title="该日暂无菜单">
           <BaseButton v-if="account.isSignedIn" variant="secondary" @click="order()">
             <AppIcon name="plus" :size="16" />
             为这一天点菜
@@ -186,6 +186,6 @@ function order(meal) {
         </BaseEmpty>
       </section>
     </div>
-    <p class="month-note">只统计已保存的菜谱，餐袋中的待选菜品不计入。</p>
+    <p class="month-note">只统计已保存的菜单，餐袋中的待选菜品不计入。</p>
   </main>
 </template>

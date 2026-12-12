@@ -247,7 +247,7 @@ export function decodeState(raw) {
         ([meal, plan]) => MEALS.some((m) => m.id === meal) && plan && validItems(plan.items),
       )
     )
-      throw new Error('菜谱记录格式不正确');
+      throw new Error('菜单记录格式不正确');
   }
   for (const [date, meals] of Object.entries(state.drafts)) {
     if (

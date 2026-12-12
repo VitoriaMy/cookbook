@@ -6,6 +6,7 @@ import { useMenuStore } from '../src/stores/menu';
 import { usePlannerStore } from '../src/stores/planner';
 import { useAccountStore } from '../src/stores/account';
 import { DEMO_ACCOUNT } from '../src/domain/account';
+import { displayDishRecipe } from '../src/domain/dishRecipe';
 import { menuApi } from '../src/api/menu';
 import { plannerApi } from '../src/api/planner';
 import { STORAGE_KEY } from '../src/domain/planner';
@@ -78,6 +79,18 @@ describe('Mock HTTP API 与模块化 Pinia 集成', () => {
     await expect(menuApi.update(dish.id, { ...dish, recipe: null })).resolves.toMatchObject({
       recipe: null,
     });
+  });
+  it('粘贴的菜谱只有两段标题明确时才分区显示', () => {
+    const text = '家常鸡腿\n\n## 所需食材\n鸡腿肉 200 克\n**做法：**先腌制。\n\n再煎熟。';
+    expect(displayDishRecipe({ format: 'text', text })).toEqual([
+      { title: '', text: '家常鸡腿' },
+      { title: '用料', text: '鸡腿肉 200 克' },
+      { title: '做法', text: '先腌制。\n\n再煎熟。' },
+    ]);
+    const freeform = '鸡腿切片，准备好所有用料。\n\n用中火煎熟。';
+    expect(displayDishRecipe({ format: 'text', text: freeform })).toEqual([
+      { title: '', text: freeform },
+    ]);
   });
   it('分类操作保留排序和旧菜单数据，删除分类会保留菜品和已保存菜谱', async () => {
     const menu = useMenuStore();

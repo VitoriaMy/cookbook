@@ -147,26 +147,26 @@ for (const item of THEMES) {
       'background-color',
       rgb(palette.surface),
     );
-    await page.getByRole('button', { name: '选择菜谱日期' }).click();
+    await page.getByRole('button', { name: '选择菜单日期' }).click();
     await expect(page.locator('.van-calendar')).toBeVisible();
     await expect(page.locator('.van-calendar')).toHaveCSS('background-color', rgb(palette.surface));
     await page
-      .getByRole('dialog', { name: '选择菜谱日期' })
+      .getByRole('dialog', { name: '选择菜单日期' })
       .getByRole('button', { name: '关闭弹窗' })
       .click();
-    await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
+    await page.getByRole('link', { name: '本月菜单', exact: true }).click();
     await expect(page.locator('.calendar-card')).toHaveCSS(
       'background-color',
       rgb(palette.surface),
     );
     await expect(page.locator('.selected-day')).toContainText('香煎鸡腿饭');
-    await expectNavSelection(nav, '菜谱', palette);
+    await expectNavSelection(nav, '菜单', palette);
     await page.screenshot({ path: `test-results/theme-${item.id}-month.png` });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
     if (item.artwork) {
-      const recipesLink = page.getByRole('link', { name: '菜谱', exact: true });
+      const recipesLink = page.getByRole('link', { name: '菜单', exact: true });
       await expect(recipesLink).toHaveAttribute('aria-current', 'page');
       const selectedIcon = recipesLink.locator('.app-nav-icon');
       await expect(selectedIcon.locator('img')).toHaveAttribute('src', /brand-boba\.webp$/);

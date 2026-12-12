@@ -131,7 +131,7 @@ test('在餐袋分享和截止点餐，访客只能编辑自己的点菜', async
   await pocket.getByRole('button', { name: '截止点餐' }).click();
   await page.getByRole('button', { name: '确认', exact: true }).click();
   await expect(pocket.getByText('点餐已截止')).toBeVisible();
-  await expect(pocket.getByRole('button', { name: '保存这餐菜谱' })).toBeEnabled();
+  await expect(pocket.getByRole('button', { name: '保存这餐菜单' })).toBeEnabled();
   await expect(pocket.locator('.pocket-sheet-footer .price')).toHaveText('¥84');
   await guestPreview.reload();
   await expect(guestPreview.getByText('本餐已结束点菜')).toBeVisible();

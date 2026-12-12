@@ -100,7 +100,7 @@ async function save() {
   }
 }
 async function remove() {
-  if (!(await confirmAction('从菜单移除这道菜？', '已保存的菜谱和餐袋中的菜品会保留。'))) return;
+  if (!(await confirmAction('从菜单移除这道菜？', '已保存的菜单和餐袋中的菜品会保留。'))) return;
   try {
     await menu.remove(props.dish.id);
     show.value = false;

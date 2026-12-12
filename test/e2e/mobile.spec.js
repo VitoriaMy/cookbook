@@ -36,7 +36,7 @@ test('手机点菜：先选餐次、分袋保存、查看详情、今日和月�
   await page.locator('.meal-picker').getByRole('button', { name: /早餐/ }).click();
   await expect(page.locator('.pocket-summary')).toContainText('早餐 · 1道菜 1份');
   await page.getByRole('button', { name: '保存早餐', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '今日菜谱', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '今日菜单', exact: true })).toBeVisible();
   await expect(page.locator('.meal-card.breakfast')).toContainText('香煎鸡腿饭');
 
   await page.locator('.meal-card.lunch').getByRole('button', { name: '去点菜' }).click();
@@ -60,9 +60,9 @@ test('手机点菜：先选餐次、分袋保存、查看详情、今日和月�
   await page.locator('.scroll-page').evaluate((el) => el.scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/today-mobile.png', fullPage: true });
 
-  await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
+  await page.getByRole('link', { name: '本月菜单', exact: true }).click();
   await expect(page.getByRole('navigation', { name: '主导航' }).getByRole('link')).toHaveCount(3);
-  await expect(page.getByRole('link', { name: '菜谱', exact: true })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: '菜单', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -110,9 +110,11 @@ test('手机手动添加、编辑和移除菜品，支持新分类和图片上�
   await expect(page.locator('.menu-dish')).toContainText('12.50');
   await page.getByRole('button', { name: '查看家常番茄炒蛋的配料' }).click();
   const recipe = page.getByRole('region', { name: '菜品菜谱' });
-  await expect(recipe.getByRole('heading', { name: '用料' })).toBeVisible();
-  await expect(recipe.getByText('番茄 2 个 鸡蛋 3 个')).toHaveText('番茄 2 个\n鸡蛋 3 个');
-  await expect(recipe.getByRole('heading', { name: '做法' })).toBeVisible();
+  const materials = recipe.getByRole('region', { name: '用料' });
+  const method = recipe.getByRole('region', { name: '做法' });
+  await expect(materials.locator('p')).toHaveText('番茄 2 个\n鸡蛋 3 个');
+  await expect(method.locator('p')).toHaveText('1. 炒鸡蛋。\n2. 放入番茄炒出汁。');
+  await expect(method.getByRole('heading', { name: '做法' })).toHaveCSS('font-weight', '700');
   await page.getByRole('button', { name: '编辑菜品', exact: true }).click();
   await page.getByLabel('单价（元 / 份）').fill('16');
   await expect(page.getByLabel('菜谱做法')).toHaveValue('1. 炒鸡蛋。\n2. 放入番茄炒出汁。');
@@ -128,8 +130,9 @@ test('手机手动添加、编辑和移除菜品，支持新分类和图片上�
     .click();
   await expect(page.locator('.menu-dish')).toContainText('16');
   await page.getByRole('button', { name: '查看家常番茄炒蛋的配料' }).click();
-  await expect(recipe.locator('p')).toHaveText(pasted);
-  await expect(recipe.locator('p')).toHaveCSS('white-space', 'pre-wrap');
+  await expect(materials.locator('p')).toHaveText('番茄、鸡蛋');
+  await expect(method.locator('p')).toHaveText('先炒蛋，再炒番茄。<小贴士>');
+  await expect(method.locator('p')).toHaveCSS('white-space', 'pre-wrap');
   await page
     .getByRole('dialog', { name: '家常番茄炒蛋' })
     .getByRole('button', { name: '关闭弹窗' })
@@ -139,7 +142,7 @@ test('手机手动添加、编辑和移除菜品，支持新分类和图片上�
   await page.getByRole('button', { name: '查看当前餐袋' }).click();
   const pocket = page.getByRole('dialog', { name: '午餐餐袋' });
   await pocket.getByRole('button', { name: '查看家常番茄炒蛋的菜品详情' }).click();
-  await expect(recipe.locator('p')).toHaveText(pasted);
+  await expect(method.locator('p')).toHaveText('先炒蛋，再炒番茄。<小贴士>');
   await page
     .getByRole('dialog', { name: '家常番茄炒蛋' })
     .getByRole('button', { name: '关闭弹窗' })
@@ -147,6 +150,7 @@ test('手机手动添加、编辑和移除菜品，支持新分类和图片上�
   await pocket.getByRole('button', { name: '关闭弹窗' }).click();
   await page.getByRole('button', { name: '管理菜单', exact: true }).click();
   await page.getByRole('button', { name: '编辑家常番茄炒蛋' }).click();
+  await expect(page.getByLabel('菜谱全文')).toHaveValue(pasted);
   await page.getByRole('button', { name: '删除菜品' }).click();
   await page.getByRole('button', { name: '确认', exact: true }).click();
   await expect(page.getByRole('button', { name: '家常番茄炒蛋', exact: true })).toHaveCount(0);
@@ -210,9 +214,9 @@ test('窄屏没有横向溢出，搜索和月历跨月可用', async ({ page }) 
   await page.getByRole('button', { name: '查看全部菜品' }).click();
   await expect(page.locator('.menu-dish')).toHaveCount(8);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('link', { name: '菜谱', exact: true }).click();
+  await page.getByRole('link', { name: '菜单', exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
+  await page.getByRole('link', { name: '本月菜单', exact: true }).click();
   const previousHeading = await page.locator('.calendar-heading h2').textContent();
   await page.getByRole('button', { name: '下个月' }).click();
   await expect(page.locator('.calendar-heading h2')).not.toHaveText(previousHeading);
@@ -231,15 +235,15 @@ test('从月历选择其他日期点菜，记录只归属所选日期', async ({
   const date = dateLabel.slice(0, 10);
   await page.locator('.calendar-day').first().click();
   await page.getByRole('button', { name: '为这一天点菜' }).click();
-  await expect(page.getByRole('button', { name: '选择菜谱日期' })).toHaveText('12月1日 · 星期二');
+  await expect(page.getByRole('button', { name: '选择菜单日期' })).toHaveText('12月1日 · 星期二');
   await page.locator('.meal-picker').getByRole('button', { name: /晚餐/ }).click();
   await page.getByRole('button', { name: '添加香煎鸡腿饭一份' }).click();
   await page.getByRole('button', { name: '保存晚餐', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`date=${date}`));
   await expect(page.locator('.meal-card.dinner')).toContainText('香煎鸡腿饭');
   await expect(page.locator('.day-summary')).toContainText('当日安排');
-  await page.getByRole('button', { name: '回到今日菜谱' }).click();
+  await page.getByRole('button', { name: '回到今日菜单' }).click();
   await expect(page.locator('.day-summary')).toContainText('0 / 3 餐');
-  await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
+  await page.getByRole('link', { name: '本月菜单', exact: true }).click();
   await expect(page.locator('.month-summary')).toContainText('28');
 });
