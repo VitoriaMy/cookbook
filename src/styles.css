@@ -95,16 +95,22 @@
   --van-radius-sm: 0.125rem;
   --van-radius-md: 0.25rem;
   --van-radius-lg: 0.5rem;
+  --van-button-normal-padding: 0 0.9375rem;
+  --van-button-default-height: 2.75rem;
+  --van-button-loading-icon-size: 1.25rem;
   --van-cell-line-height: 1.5rem;
   --van-cell-vertical-padding: 0.625rem;
   --van-cell-icon-size: 1rem;
   --van-field-icon-size: 1.125rem;
   --van-field-clear-icon-size: 1.125rem;
+  --van-field-error-message-font-size: 0.75rem;
   --van-field-text-area-min-height: 3.75rem;
+  --van-field-word-limit-line-height: 1rem;
   --van-search-input-height: 2.125rem;
   --van-popup-round-radius: 1rem;
   --van-popup-close-icon-size: 1.375rem;
   --van-popup-close-icon-margin: 1rem;
+  --van-calendar-header-shadow: 0 0.125rem 0.625rem rgba(125, 126, 128, 0.16);
   --van-calendar-header-title-height: 2.75rem;
   --van-calendar-header-action-width: 1.75rem;
   --van-calendar-weekdays-height: 1.875rem;
@@ -118,6 +124,7 @@
   --van-dialog-header-line-height: 1.5rem;
   --van-dialog-header-padding-top: 1.625rem;
   --van-dialog-button-height: 3rem;
+  --van-loading-spinner-size: 1.875rem;
   --van-toast-icon-size: 2.25rem;
   --van-toast-text-min-width: 6rem;
   --van-toast-default-width: 5.5rem;
@@ -181,8 +188,8 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.1875rem;
 }
 button {
   border: 0;
@@ -305,7 +312,7 @@ strong {
   min-width: 0;
   padding: 0.625rem;
   text-align: left;
-  border: 2px solid var(--line);
+  border: 0.125rem solid var(--line);
   border-radius: 0.875rem;
   background: var(--surface);
 }
@@ -321,7 +328,7 @@ strong {
   height: 6rem;
   border-radius: 0.5rem;
   background: var(--preview-paper);
-  border: 1px solid var(--preview-line);
+  border: 0.0625rem solid var(--preview-line);
 }
 .theme-preview-header {
   width: 50%;
@@ -448,7 +455,7 @@ strong {
   flex-shrink: 0;
   width: 100%;
   background: var(--surface);
-  border-top: 1px solid var(--line);
+  border-top: 0.0625rem solid var(--line);
   z-index: 10;
 }
 .app-tabbar .van-tabbar-item {
@@ -464,7 +471,7 @@ strong {
   width: 3.5rem;
   height: 2.25rem;
   margin-bottom: 0;
-  border: 1px solid transparent;
+  border: 0.0625rem solid transparent;
   border-radius: 62.4375rem;
 }
 .app-tabbar .van-tabbar-item--active {
@@ -626,7 +633,7 @@ strong {
   gap: 0.375rem;
   align-items: center;
   padding: 0.5625rem 1rem;
-  border-top: 1px solid var(--line);
+  border-top: 0.0625rem solid var(--line);
   background: var(--surface);
 }
 .base-search {
@@ -749,7 +756,7 @@ strong {
   display: flex;
   gap: 0.6875rem;
   padding: 1.0625rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0.0625rem solid var(--line);
   min-height: 7.875rem;
 }
 .dish-image-button {
@@ -851,7 +858,7 @@ strong {
   border-radius: 50%;
 }
 .quantity-button.button-secondary {
-  border: 1px solid var(--line);
+  border: 0.0625rem solid var(--line);
   background: var(--surface);
 }
 .list-end {
@@ -870,7 +877,7 @@ strong {
   padding: 0.75rem 1.125rem;
   background: var(--surface);
   box-shadow: 0 -0.25rem 0.9375rem #37452b06;
-  border-top: 1px solid var(--line);
+  border-top: 0.0625rem solid var(--line);
 }
 .pocket-bar > .base-button {
   border-radius: 1.5rem;
@@ -1021,7 +1028,7 @@ strong {
   flex-direction: column;
   gap: 0.5rem;
   text-align: center;
-  border-right: 1px solid var(--line);
+  border-right: 0.0625rem solid var(--line);
 }
 .day-summary > div:last-child {
   border-right: 0;
@@ -1135,7 +1142,7 @@ strong {
   gap: 0.375rem 0.625rem;
   align-items: center;
   padding: 0.875rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0.0625rem solid var(--line);
 }
 .meal-dish-image {
   grid-row: 1 / 3;
@@ -1279,7 +1286,7 @@ strong {
   color: var(--on-accent);
 }
 .calendar-day.today:not(.selected) {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: inset 0 0 0 0.0625rem var(--accent);
   color: var(--accent);
 }
 .calendar-day.recorded:not(.selected) {
@@ -1332,7 +1339,7 @@ strong {
   align-items: center;
   font-size: 0.625rem;
   color: var(--muted);
-  border-top: 1px solid var(--line);
+  border-top: 0.0625rem solid var(--line);
   margin: 0.75rem 0.3125rem 0;
   padding-top: 0.875rem;
   flex-wrap: wrap;
@@ -1383,7 +1390,7 @@ strong {
   gap: 0.625rem;
   padding: 1rem 0;
   text-align: left;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0.0625rem solid var(--line);
 }
 .month-meal:last-child {
   border-bottom: 0;
@@ -1438,6 +1445,9 @@ strong {
   margin-inline: auto;
   max-height: calc(100vh - env(safe-area-inset-top) - 0.75rem);
   max-height: calc(100dvh - env(safe-area-inset-top) - 0.75rem);
+}
+.van-calendar__popup .van-popup__close-icon {
+  top: 0.6875rem;
 }
 .app-sheet.van-popup {
   display: flex;
@@ -1500,7 +1510,7 @@ strong {
 .sheet-footer {
   flex-shrink: 0;
   padding: 0.875rem 1.375rem 1.125rem;
-  border-top: 1px solid var(--line);
+  border-top: 0.0625rem solid var(--line);
   background: var(--surface);
 }
 .category-form {
@@ -1517,7 +1527,7 @@ strong {
 }
 .managed-categories > li {
   padding-block: 0.5625rem;
-  border-top: 1px solid var(--line);
+  border-top: 0.0625rem solid var(--line);
 }
 .managed-category-row {
   display: grid;
@@ -1541,6 +1551,7 @@ strong {
   max-width: calc(100% - 3rem);
 }
 .app-confirm .van-dialog__message {
+  padding-block-end: 1.625rem;
   line-height: 1.8;
   color: var(--muted);
 }
@@ -1684,7 +1695,7 @@ strong {
   color: var(--muted);
 }
 .base-field .van-field {
-  border: 1px solid var(--line);
+  border: 0.0625rem solid var(--line);
   border-radius: 0.625rem;
   background: var(--soft);
   padding: 0.6875rem 0.8125rem;
@@ -1713,7 +1724,7 @@ strong {
 .upload-preview {
   height: 5.125rem;
   width: 5.125rem;
-  border: 1px dashed var(--line);
+  border: 0.0625rem dashed var(--line);
   border-radius: 0.75rem;
   flex-shrink: 0;
   overflow: hidden;
@@ -1773,7 +1784,7 @@ strong {
   align-items: center;
   gap: 0.75rem;
   padding: 0.9375rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0.0625rem solid var(--line);
 }
 .pocket-item > .dish-image {
   width: 3.375rem;

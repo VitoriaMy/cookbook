@@ -71,8 +71,13 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await expect(page.locator('.menu-dish').first()).toBeInViewport();
   await page.getByRole('button', { name: '选择菜谱日期' }).click();
   const calendar = page.locator('.van-calendar__popup');
+  const closeCalendar = calendar.locator('.van-popup__close-icon');
   await expect(calendar).toBeInViewport({ ratio: 1 });
-  await calendar.locator('.van-popup__close-icon').click();
+  const closeOffset = await closeCalendar.evaluate((icon) =>
+    parseFloat(getComputedStyle(icon).top),
+  );
+  expect(closeOffset).toBeCloseTo(0.6875 * landscapeRem, 1);
+  await closeCalendar.click();
   const lastDish = page.getByRole('button', { name: '添加家常白米饭一份' });
   await lastDish.scrollIntoViewIfNeeded();
   await expect(lastDish).toBeInViewport({ ratio: 1 });
@@ -88,6 +93,10 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await expect(page.getByRole('complementary', { name: '当前餐袋' })).toBeHidden();
   await expect(page.locator('.pocket-summary')).toBeInViewport({ ratio: 1 });
   await expectFitsWidth(page.locator('html, .phone-shell, .order-scroll'));
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await expect(root).toHaveCSS('--viewport-rem', '86.58%');
+  await page.setViewportSize({ width: 1024, height: 501 });
+  await expect(root).toHaveCSS('--viewport-rem', '86.65%');
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(root).toHaveCSS('--viewport-rem', '98.31%');
   await expect(root).toHaveCSS('font-size', `${portraitRem}px`);

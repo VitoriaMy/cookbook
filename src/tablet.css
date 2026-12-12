@@ -61,7 +61,7 @@
       overflow-y: auto;
       scrollbar-width: thin;
       background: var(--paper);
-      border-block: 1px solid var(--line);
+      border-block: 0.0625rem solid var(--line);
     }
     .category-sidebar > button {
       flex: 0 0 auto;
@@ -182,7 +182,7 @@
 .order-pocket {
   flex-direction: column;
   min-height: 0;
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 0.0625rem solid var(--line);
   background: var(--surface);
 }
 .order-pocket-heading {
@@ -190,7 +190,7 @@
   align-items: center;
   gap: 0.625rem;
   padding: 1rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0.0625rem solid var(--line);
 }
 .order-pocket-heading h2 {
   font-size: 1.1875rem;
@@ -219,7 +219,7 @@
   flex-shrink: 0;
   gap: 0.625rem;
   padding: 0.875rem 1rem;
-  border-top: 1px solid var(--line);
+  border-top: 0.0625rem solid var(--line);
 }
 .order-pocket-total {
   display: flex;
