@@ -5,7 +5,7 @@ import { orderSharesApi } from '../api/orderShares';
 import { MEALS, count, money, total } from '../domain/planner';
 import { createToken } from '../domain/token';
 import { useThemeStore } from '../stores';
-import { BaseButton, BaseEmpty, BaseSearch } from '../components/ui';
+import { BaseButton, BaseEmpty, BaseSearch, confirmAction } from '../components/ui';
 import DishDetail from '../components/DishDetail.vue';
 import DishImage from '../components/DishImage.vue';
 import QuantityControl from '../components/QuantityControl.vue';
@@ -19,17 +19,11 @@ const search = ref('');
 const loading = ref(false);
 const busy = ref(false);
 const error = ref('');
-const invalid = ref(false);
-const pending = ref(null);
-const receipt = ref(null);
+const status = ref('');
 const detail = ref(false);
 const dishDetail = ref(null);
-const formatter = new Intl.DateTimeFormat('zh-CN', {
-  month: 'long',
-  day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-});
+let guestId;
+
 const mealName = computed(() => MEALS.find(({ id }) => id === invitation.value?.meal)?.name);
 const menu = computed(() => invitation.value?.dishes ?? []);
 const dishes = computed(() => {
@@ -45,29 +39,58 @@ const selected = computed(() =>
     .filter(({ id }) => quantities.value[id])
     .map((dish) => ({ ...dish, qty: quantities.value[dish.id] })),
 );
+const dirty = computed(() => {
+  const own = invitation.value?.mine?.items ?? [];
+  return (
+    own.length !== selected.value.length || own.some(({ id, qty }) => qty !== quantities.value[id])
+  );
+});
+const allItems = computed(() => invitation.value?.orders.flatMap(({ items }) => items) ?? []);
 
-function handleError(failure) {
-  error.value = failure.message;
-  invalid.value = [404, 410].includes(failure.status);
-  if (invalid.value) invitation.value = null;
+function guestCredential(token) {
+  const key = `twinkle-share-guest-v1:${token}`;
+  const fallback = createToken();
+  try {
+    const saved = localStorage.getItem(key);
+    if (/^[0-9a-f]{32}$/.test(saved)) return saved;
+    localStorage.setItem(key, fallback);
+  } catch {
+    // Keep the identity for this open page when browser storage is unavailable.
+  }
+  return fallback;
 }
 
-async function load() {
+function adopt(result, keepEdits = false) {
+  const previous = invitation.value?.mine;
+  invitation.value = result;
+  if ((theme.shared ?? null) !== (result.themeId ?? null)) theme.useSharedTheme(result.themeId);
+  if (!result.categories.includes(category.value)) category.value = '';
+  if (!keepEdits || !result.mine || previous?.revision !== result.mine.revision) {
+    quantities.value = Object.fromEntries(
+      (result.mine?.items ?? []).map(({ id, qty }) => [id, qty]),
+    );
+  }
+}
+
+function fail(failure) {
+  error.value = failure.message;
+  if ([404, 410].includes(failure.status)) invitation.value = null;
+}
+
+async function load(keepEdits = false) {
   const token = route.params.token;
+  if (!token || busy.value || loading.value) return;
+  const credential = guestId;
   loading.value = true;
   error.value = '';
+  status.value = '';
   try {
-    const result = await orderSharesApi.get(token);
-    if (token === route.params.token) {
-      if (!invitation.value && result.themeId) theme.useSharedTheme(result.themeId);
-      invitation.value = result;
-      invalid.value = false;
-      if (!result.categories.includes(category.value)) category.value = '';
-    }
+    const result = await orderSharesApi.get(token, credential);
+    if (guestId === credential) adopt(result, keepEdits);
   } catch (failure) {
-    if (token === route.params.token) handleError(failure);
+    if (guestId === credential) fail(failure);
   } finally {
-    if (token === route.params.token) loading.value = false;
+    if (guestId === credential) loading.value = false;
   }
 }
 
@@ -79,124 +102,174 @@ watch(
     quantities.value = {};
     category.value = '';
     search.value = '';
-    receipt.value = null;
-    pending.value = null;
     busy.value = false;
+    loading.value = false;
     detail.value = false;
+    guestId = token && guestCredential(token);
     if (token) load();
   },
   { immediate: true },
 );
 
 onBeforeUnmount(() => {
+  guestId = undefined;
   if (theme.shared) theme.useSharedTheme(null);
 });
 
 function adjust(id, delta) {
   quantities.value[id] = Math.min(99, Math.max(0, (quantities.value[id] || 0) + delta));
+  status.value = '';
 }
 
-async function submit() {
-  if (loading.value || busy.value || !selected.value.length) return;
-  const token = route.params.token;
-  pending.value ??= {
-    submissionId: createToken(),
-    items: selected.value.map(({ id, qty, price }) => ({ dishId: id, qty, price })),
-  };
+async function changeOrder(operation, message) {
+  const credential = guestId;
   busy.value = true;
   error.value = '';
+  status.value = '';
   try {
-    const result = await orderSharesApi.submit(token, pending.value);
-    if (token === route.params.token) receipt.value = result;
+    const result = await operation(route.params.token, credential);
+    if (guestId !== credential) return;
+    adopt(result);
+    status.value = message;
   } catch (failure) {
-    if (token !== route.params.token) return;
-    handleError(failure);
-    if (failure.status >= 400 && failure.status < 500) pending.value = null;
+    if (guestId === credential) fail(failure);
   } finally {
-    if (token === route.params.token) busy.value = false;
+    if (guestId === credential) busy.value = false;
   }
+}
+
+function submit() {
+  if (!dirty.value || !invitation.value?.mine || loading.value || busy.value) return;
+  const revision = invitation.value.mine.revision;
+  const items = selected.value.map(({ id, qty, price }) => ({ dishId: id, qty, price }));
+  return changeOrder(
+    (token, credential) => orderSharesApi.submit(token, { revision, items }, credential),
+    '我的点菜已保存',
+  );
+}
+
+async function complete() {
+  if (!invitation.value?.owner || invitation.value.completedAt || busy.value || dirty.value) return;
+  const approved = await confirmAction(
+    '结束这餐点菜？',
+    '点菜记录会汇总到对应餐袋，之后所有人均可查看。',
+  );
+  if (!approved || !invitation.value?.owner || busy.value) return;
+  return changeOrder((token) => orderSharesApi.complete(token), '已汇总到餐袋');
+}
+
+function openDish(dish) {
+  dishDetail.value = dish;
+  detail.value = true;
 }
 </script>
 
 <template>
   <main class="shared-order-page">
-    <div class="scroll-page">
-      <p v-if="loading" class="muted" role="status">正在读取点菜链接…</p>
-      <BaseEmpty
-        v-else-if="receipt"
-        title="点菜已提交"
-        :description="`${receipt.date} · ${mealName} · ¥${money(receipt.total)}`"
-      />
+    <div class="scroll-page shared-order-content">
+      <p v-if="loading && !invitation" class="muted" role="status">正在读取点菜…</p>
       <BaseEmpty v-else-if="!invitation" title="无法打开点菜链接" :description="error">
-        <BaseButton v-if="!invalid" @click="load">重试</BaseButton>
+        <BaseButton @click="load()">重试</BaseButton>
       </BaseEmpty>
       <template v-else>
-        <header class="page-intro share-order-intro">
-          <div class="page-title-row"><h1>一起点菜</h1></div>
-          <p>
-            {{ invitation.date }} · {{ mealName }} · 有效至
-            {{ formatter.format(invitation.expiresAt) }}
-          </p>
-        </header>
-        <BaseSearch v-model="search" />
-        <nav class="ingredient-categories" aria-label="菜品大类">
-          <button type="button" :aria-pressed="!category" @click="category = ''">全部菜品</button>
-          <button
-            v-for="name in invitation.categories"
-            :key="name"
-            type="button"
-            :aria-pressed="category === name"
-            @click="category = name"
+        <header class="share-order-intro">
+          <div>
+            <h1>一起点菜</h1>
+            <p>{{ invitation.date }} · {{ mealName }}</p>
+          </div>
+          <strong v-if="invitation.completedAt" class="shared-order-state">本餐已结束点菜</strong>
+          <BaseButton
+            v-else-if="invitation.owner"
+            variant="secondary"
+            :disabled="busy || loading || dirty"
+            @click="complete"
           >
-            {{ name }}
-          </button>
-        </nav>
-        <section class="dish-list shared-dishes" aria-label="共享菜品列表">
-          <article v-for="dish in dishes" :key="dish.id" class="menu-dish">
-            <button
-              class="dish-image-button"
-              :aria-label="`查看${dish.name}的配料`"
-              @click="
-                dishDetail = dish;
-                detail = true;
-              "
-            >
-              <DishImage :dish="dish" />
-            </button>
-            <div class="menu-dish-info">
-              <button
-                class="dish-name"
-                @click="
-                  dishDetail = dish;
-                  detail = true;
-                "
+            结束点菜
+          </BaseButton>
+        </header>
+        <p v-if="status" class="shared-order-message" role="status">{{ status }}</p>
+        <p v-if="error" class="account-error shared-order-message" role="alert">{{ error }}</p>
+        <div class="shared-order-columns" :class="{ 'is-complete': invitation.completedAt }">
+          <section class="shared-records" aria-labelledby="shared-record-title">
+            <header class="shared-record-heading">
+              <div>
+                <h2 id="shared-record-title">全部点菜记录</h2>
+                <p class="muted">{{ count(allItems) }} 份 · ¥{{ money(total(allItems)) }}</p>
+              </div>
+              <BaseButton
+                variant="secondary"
+                size="small"
+                :loading="loading"
+                :disabled="busy"
+                @click="load(true)"
               >
-                {{ dish.name }}
-              </button>
-              <div class="dish-price-row">
-                <strong class="price">¥{{ money(dish.price) }}</strong>
-                <QuantityControl
-                  :name="dish.name"
-                  :quantity="quantities[dish.id]"
-                  :disabled="busy || !!pending"
-                  @change="adjust(dish.id, $event)"
-                />
+                刷新记录
+              </BaseButton>
+            </header>
+            <p v-if="!invitation.orders.length" class="muted">还没有点菜记录</p>
+            <div v-else class="shared-record-list">
+              <div v-for="record in invitation.orders" :key="record.label" class="shared-record">
+                <strong>{{ record.label }}</strong>
+                <ul>
+                  <li v-for="item in record.items" :key="item.id">
+                    <span>{{ item.name }} × {{ item.qty }}</span>
+                    <span>¥{{ money(item.price * item.qty) }}</span>
+                  </li>
+                </ul>
               </div>
             </div>
-          </article>
-          <BaseEmpty v-if="!dishes.length" compact title="没有匹配的菜品" />
-        </section>
+          </section>
+          <section v-if="!invitation.completedAt" class="shared-menu" aria-label="点菜菜单">
+            <h2>我的点菜</h2>
+            <BaseSearch v-model="search" />
+            <div class="ingredient-categories" role="group" aria-label="筛选菜品大类">
+              <button type="button" :aria-pressed="!category" @click="category = ''">
+                全部菜品
+              </button>
+              <button
+                v-for="name in invitation.categories"
+                :key="name"
+                type="button"
+                :aria-pressed="category === name"
+                @click="category = name"
+              >
+                {{ name }}
+              </button>
+            </div>
+            <div class="dish-list shared-dishes">
+              <article v-for="dish in dishes" :key="dish.id" class="menu-dish">
+                <button
+                  class="dish-image-button"
+                  :aria-label="`查看${dish.name}的配料`"
+                  @click="openDish(dish)"
+                >
+                  <DishImage :dish="dish" />
+                </button>
+                <div class="menu-dish-info">
+                  <button class="dish-name" @click="openDish(dish)">{{ dish.name }}</button>
+                  <div class="dish-price-row">
+                    <strong class="price">¥{{ money(dish.price) }}</strong>
+                    <QuantityControl
+                      :name="dish.name"
+                      :quantity="quantities[dish.id]"
+                      :disabled="busy || loading"
+                      :increase-disabled="dish.unavailable"
+                      @change="adjust(dish.id, $event)"
+                    />
+                  </div>
+                </div>
+              </article>
+              <BaseEmpty v-if="!dishes.length" compact title="没有匹配的菜品" />
+            </div>
+          </section>
+        </div>
       </template>
     </div>
-    <footer v-if="invitation && !receipt && !loading" class="share-order-footer">
-      <p v-if="error" class="account-error" role="alert">{{ error }}</p>
+    <footer v-if="invitation && !invitation.completedAt" class="share-order-footer">
       <div>
-        <span>{{ count(selected) }} 份 · ¥{{ money(total(selected)) }}</span>
-        <BaseButton v-if="error && !pending" variant="secondary" size="small" @click="load">
-          刷新菜单
-        </BaseButton>
-        <BaseButton :disabled="!selected.length" :loading="busy" @click="submit">
-          {{ pending && error ? '重试提交' : '提交点菜' }}
+        <span>我的选择 · {{ count(selected) }} 份 · ¥{{ money(total(selected)) }}</span>
+        <BaseButton :disabled="!dirty || loading" :loading="busy" @click="submit">
+          保存我的点菜
         </BaseButton>
       </div>
     </footer>

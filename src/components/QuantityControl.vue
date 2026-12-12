@@ -1,6 +1,11 @@
 <script setup>
 import { BaseButton, AppIcon } from './ui';
-defineProps({ quantity: { type: Number, default: 0 }, name: String, disabled: Boolean });
+defineProps({
+  quantity: { type: Number, default: 0 },
+  name: String,
+  disabled: Boolean,
+  increaseDisabled: Boolean,
+});
 defineEmits(['change']);
 </script>
 <template>
@@ -19,7 +24,7 @@ defineEmits(['change']);
     <BaseButton
       class="quantity-button"
       :aria-label="`添加${name}一份`"
-      :disabled="disabled || quantity >= 99"
+      :disabled="disabled || increaseDisabled || quantity >= 99"
       @click="$emit('change', 1)"
     >
       <AppIcon name="plus" :size="17" />

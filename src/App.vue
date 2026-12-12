@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { useAccountStore, useMenuStore, usePlannerStore } from './stores';
 import { SESSION_KEY } from './api/session';
 import { BaseTabbar, BaseButton, BaseEmpty, AppIcon } from './components/ui';
@@ -8,6 +9,7 @@ import AccountMenu from './components/AccountMenu.vue';
 const account = useAccountStore();
 const menu = useMenuStore();
 const planner = usePlannerStore();
+const route = useRoute();
 const loading = ref(true);
 const error = ref('');
 async function load() {
@@ -19,18 +21,27 @@ async function load() {
   loading.value = false;
 }
 function syncSession(event) {
-  if (event.storageArea === localStorage && (event.key === SESSION_KEY || event.key === null)) {
+  if (
+    !route.meta.standalone &&
+    event.storageArea === localStorage &&
+    (event.key === SESSION_KEY || event.key === null)
+  ) {
     account.restore();
   }
 }
-onMounted(() => {
-  window.addEventListener('storage', syncSession);
-  load();
-});
+watch(
+  () => !!route.matched.length && !route.meta.standalone,
+  (usesWorkspace) => {
+    if (usesWorkspace) load();
+  },
+  { immediate: true },
+);
+onMounted(() => window.addEventListener('storage', syncSession));
 onUnmounted(() => window.removeEventListener('storage', syncSession));
 </script>
 <template>
-  <div class="phone-shell">
+  <RouterView v-if="route.meta.standalone" />
+  <div v-else class="phone-shell">
     <header class="app-header">
       <a href="#/order" class="brand" aria-label="Twinkle，返回点菜">
         <AppIcon theme-role="brand" name="brand" :size="35" class="brand-logo">

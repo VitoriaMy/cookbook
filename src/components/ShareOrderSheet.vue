@@ -116,6 +116,13 @@ function download() {
   anchor.remove();
 }
 
+function openOrders() {
+  const token = invitation.value?.token;
+  if (!token) return;
+  show.value = false;
+  router.push({ name: 'shared-order', params: { token } });
+}
+
 async function copy() {
   try {
     await navigator.clipboard.writeText(link.value);
@@ -171,6 +178,9 @@ async function copy() {
           <p class="muted">有效至 {{ formatter.format(invitation.expiresAt) }}</p>
           <BaseButton variant="secondary" :disabled="busy" @click="copy">复制链接</BaseButton>
         </div>
+        <BaseButton variant="secondary" :disabled="busy" @click="openOrders">
+          查看共享点菜
+        </BaseButton>
         <p v-if="copyStatus" class="muted" role="status">{{ copyStatus }}</p>
       </template>
       <p v-if="error" class="account-error" role="alert">{{ error }}</p>

@@ -1,4 +1,4 @@
-import { MEALS, mealItems, setQuantity, total, validDate } from './planner.js';
+import { MEALS, mealItems, setQuantity, validDate } from './planner.js';
 import { THEMES } from './themes.js';
 import { createToken } from './token.js';
 
@@ -19,8 +19,8 @@ function matchingShares(state, date, meal) {
     .sort(([, first], [, second]) => second.expiresAt - first.expiresAt);
 }
 
-function shareSettings(token, { date, meal, minutes, expiresAt, themeId }) {
-  return { token, date, meal, minutes, expiresAt, themeId };
+function shareSettings(token, { date, meal, minutes, expiresAt, themeId, completion }) {
+  return { token, date, meal, minutes, expiresAt, themeId, completedAt: completion?.at ?? null };
 }
 
 export function findOrderShare(state, date, meal) {
@@ -42,56 +42,145 @@ export function saveOrderShare(state, { date, meal, minutes, themeId } = {}, now
       ? previous.expiresAt
       : now + duration * 60_000;
   const share = {
+    ...previous,
     date,
     meal,
     minutes: duration,
     expiresAt,
     themeId: themeId ?? previous?.themeId,
-    receipts: previous?.receipts ?? {},
   };
   for (const [duplicate] of duplicates) delete state.orderShares[duplicate];
   state.orderShares[token] = share;
   return shareSettings(token, share);
 }
 
-export function activeOrderShare(state, token, now = Date.now()) {
+export function validGuestId(id) {
+  return typeof id === 'string' && /^[0-9a-f]{32}$/.test(id);
+}
+
+function readShare(state, token, owner, now) {
   const share = /^[0-9a-f]{32}$/.test(token) ? state.orderShares?.[token] : undefined;
   if (!share) reject('点菜链接不存在或已失效', 404);
-  if (share.expiresAt <= now) reject('点菜链接已过期，请发起人重新分享', 410);
+  if (!owner && share.expiresAt <= now) reject('点菜链接已过期，请发起人重新分享', 410);
   return share;
 }
 
-export function sharedOrderMenu(state, { date, meal }) {
-  const existing = new Map(mealItems(state, date, meal).map((dish) => [dish.id, dish.price]));
-  return state.dishes.map((dish) => ({ ...dish, price: existing.get(dish.id) ?? dish.price }));
+function guestItems(share) {
+  return Object.values(share.guests ?? {}).flatMap(({ items }) => items);
 }
 
-export function submitSharedOrder(state, token, { submissionId, items } = {}, now = Date.now()) {
-  const share = activeOrderShare(state, token, now);
-  if (typeof submissionId !== 'string' || !/^[0-9a-f]{32}$/.test(submissionId))
-    reject('点菜请求不正确');
-  if (share.receipts[submissionId]) return share.receipts[submissionId];
-  if (!Array.isArray(items) || !items.length || items.length > state.dishes.length) {
-    reject('请至少选择一道菜单中的菜品');
-  }
+export function pendingGuestItems(state, date, meal) {
+  const share = matchingShares(state, date, meal)[0]?.[1];
+  return share && !share.completion ? guestItems(share) : [];
+}
 
-  const menu = new Map(sharedOrderMenu(state, share).map((dish) => [dish.id, dish]));
-  const current = new Map(
-    mealItems(state, share.date, share.meal).map((dish) => [dish.id, dish.qty]),
-  );
+function ownerItems(state, share) {
+  return mealItems(state, share.date, share.meal);
+}
+
+function ownOrder(state, share, { owner, guestId }) {
+  if (!owner) return share.guests?.[guestId] ?? { items: [], revision: 0 };
+  const items = ownerItems(state, share);
+  return { items, revision: JSON.stringify(items.map(({ id, price, qty }) => [id, price, qty])) };
+}
+
+function shortItems(items) {
+  return items.map(({ id, name, price, qty }) => ({ id, name, price, qty }));
+}
+
+function orderRecords(state, share) {
+  return [
+    { label: '分享人', items: shortItems(ownerItems(state, share)) },
+    ...Object.values(share.guests ?? {}).map(({ number, items }) => ({
+      label: `访客 ${number}`,
+      items: shortItems(items),
+    })),
+  ].filter(({ items }) => items.length);
+}
+
+function sharedMenu(state, share, ownItems) {
+  const locked = new Map(guestItems(share).map((dish) => [dish.id, dish.price]));
+  for (const dish of ownerItems(state, share)) locked.set(dish.id, dish.price);
+  const menu = state.dishes.map((dish) => ({ ...dish, price: locked.get(dish.id) ?? dish.price }));
+  const available = new Set(menu.map(({ id }) => id));
+  return [
+    ...menu,
+    ...ownItems
+      .filter(({ id }) => !available.has(id))
+      .map((dish) => ({
+        ...dish,
+        unavailable: true,
+      })),
+  ];
+}
+
+export function sharedOrderData(state, token, viewer, now = Date.now()) {
+  const share = readShare(state, token, viewer.owner, now);
+  const mine = ownOrder(state, share, viewer);
+  return {
+    ...shareSettings(token, share),
+    owner: viewer.owner,
+    orders: share.completion?.orders ?? orderRecords(state, share),
+    mine: share.completion ? null : { items: shortItems(mine.items), revision: mine.revision },
+    categories: state.categories,
+    dishes: share.completion ? [] : sharedMenu(state, share, mine.items),
+  };
+}
+
+export function submitSharedOrder(
+  state,
+  token,
+  viewer,
+  { revision, items } = {},
+  now = Date.now(),
+) {
+  const share = readShare(state, token, viewer.owner, now);
+  if (share.completion) reject('本餐已结束点菜', 409);
+  if (!viewer.owner && !validGuestId(viewer.guestId)) reject('无法识别本次点菜，请刷新页面', 403);
+  const previous = ownOrder(state, share, viewer);
+  if (revision !== previous.revision) reject('你的点菜已更新，请刷新后再修改', 409);
+  const menu = new Map(sharedMenu(state, share, previous.items).map((dish) => [dish.id, dish]));
+  if (!Array.isArray(items) || items.length > menu.size) reject('点菜记录格式不正确');
+
+  const current = new Map();
+  for (const dish of [...ownerItems(state, share), ...guestItems(share)]) {
+    current.set(dish.id, (current.get(dish.id) ?? 0) + dish.qty);
+  }
+  const previousQuantities = new Map(previous.items.map(({ id, qty }) => [id, qty]));
+  const seen = new Set();
   const selected = items.map((item) => {
     const { dishId, qty, price } = item ?? {};
     const dish = menu.get(dishId);
     if (!dish || dish.price !== price) reject('菜单已更新，请刷新后重新点菜', 409);
+    if (seen.has(dishId)) reject('点菜记录中有重复菜品');
+    seen.add(dishId);
     if (!Number.isInteger(qty) || qty < 1 || qty > 99) reject('每道菜请选择 1 至 99 份');
-    const next = (current.get(dishId) ?? 0) + qty;
+    const oldQty = previousQuantities.get(dishId) ?? 0;
+    if (dish.unavailable && qty > oldQty) reject('菜品已下架，只能减少份数', 409);
+    const next = (current.get(dishId) ?? 0) + qty - oldQty;
     if (next > 99) reject(`餐袋内${dish.name}最多可有 99 份，请调整数量`, 409);
-    current.set(dishId, next);
-    return { ...dish, qty };
+    const { unavailable, ...snapshot } = dish;
+    return { ...snapshot, qty };
   });
 
-  for (const dish of selected) setQuantity(state, share.date, share.meal, dish, dish.qty);
-  const receipt = { date: share.date, meal: share.meal, total: total(selected) };
-  share.receipts[submissionId] = receipt;
-  return receipt;
+  if (viewer.owner) {
+    state.drafts[share.date] ??= {};
+    state.drafts[share.date][share.meal] = selected;
+  } else {
+    share.guests ??= {};
+    const number = previous.number ?? Object.keys(share.guests).length + 1;
+    share.guests[viewer.guestId] = { number, revision: previous.revision + 1, items: selected };
+  }
+  return sharedOrderData(state, token, viewer, now);
+}
+
+export function completeSharedOrder(state, token, now = Date.now()) {
+  const share = readShare(state, token, true, now);
+  if (!share.completion) {
+    const orders = orderRecords(state, share);
+    for (const dish of guestItems(share))
+      setQuantity(state, share.date, share.meal, dish, dish.qty);
+    share.completion = { at: now, orders };
+  }
+  return sharedOrderData(state, token, { owner: true }, now);
 }

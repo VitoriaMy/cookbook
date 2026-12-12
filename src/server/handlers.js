@@ -2,11 +2,13 @@ import { http, HttpResponse, delay } from 'msw';
 import { createToken } from '../domain/token.js';
 import { AVATARS, MAX_NICKNAME_LENGTH } from '../domain/account.js';
 import {
-  activeOrderShare,
+  completeSharedOrder,
   findOrderShare,
+  pendingGuestItems,
   saveOrderShare,
-  sharedOrderMenu,
+  sharedOrderData,
   submitSharedOrder,
+  validGuestId,
 } from '../domain/orderShares.js';
 import {
   MEALS,
@@ -130,12 +132,22 @@ function changeCategory(state, operation) {
   }
 }
 export function createHandlers({ repository, readAccount, saveAccount, credentials, latency = 0 }) {
-  function requireAccount(request) {
+  function activeAccount(request) {
     const account = readAccount();
-    if (!account.token || request.headers.get('Authorization') !== `Bearer ${account.token}`) {
-      throw new ValidationError('请先登录后再修改数据', 401);
-    }
+    return account.token && request.headers.get('Authorization') === `Bearer ${account.token}`
+      ? account
+      : null;
+  }
+
+  function requireAccount(request) {
+    const account = activeAccount(request);
+    if (!account) throw new ValidationError('请先登录后再修改数据', 401);
     return account;
+  }
+
+  function shareViewer(request) {
+    const guestId = request.headers.get('X-Twinkle-Guest');
+    return { owner: !!activeAccount(request), guestId: validGuestId(guestId) ? guestId : null };
   }
 
   const handle =
@@ -173,28 +185,26 @@ export function createHandlers({ repository, readAccount, saveAccount, credentia
     ),
     http.get(
       '*/api/shared-orders/:token',
-      handle(({ params }) => {
-        const state = repository.read();
-        const share = activeOrderShare(state, params.token);
-        const { date, meal, expiresAt, themeId } = share;
-        return {
-          date,
-          meal,
-          expiresAt,
-          themeId,
-          categories: state.categories,
-          dishes: sharedOrderMenu(state, share),
-        };
-      }),
+      handle(({ params, request }) =>
+        sharedOrderData(repository.read(), params.token, shareViewer(request)),
+      ),
     ),
     http.post(
       '*/api/shared-orders/:token',
       handle(
         async ({ params, request }) => {
           const input = (await request.json()) ?? {};
-          return repository.mutate((state) => submitSharedOrder(state, params.token, input));
+          return repository.mutate((state) =>
+            submitSharedOrder(state, params.token, shareViewer(request), input),
+          );
         },
         { publicWrite: true },
+      ),
+    ),
+    http.post(
+      '*/api/shared-orders/:token/complete',
+      handle(({ params }) =>
+        repository.mutate((state) => completeSharedOrder(state, params.token)),
       ),
     ),
     http.get(
@@ -391,11 +401,22 @@ export function createHandlers({ repository, readAccount, saveAccount, credentia
         if (typeof dishId !== 'string' || ![1, -1].includes(delta))
           throw new ValidationError('菜品份数不正确');
         return repository.mutate((state) => {
-          const dish =
-            mealItems(state, params.date, params.meal).find((d) => d.id === dishId) ||
-            state.dishes.find((d) => d.id === dishId);
+          const own = mealItems(state, params.date, params.meal).find((d) => d.id === dishId);
+          const guests = pendingGuestItems(state, params.date, params.meal).filter(
+            (d) => d.id === dishId,
+          );
+          const dish = own || state.dishes.find((d) => d.id === dishId);
           if (!dish) throw new ValidationError('菜单中没有这道菜了', 404);
-          setQuantity(state, params.date, params.meal, dish, delta);
+          const guestQuantity = guests.reduce((sum, item) => sum + item.qty, 0);
+          if (delta > 0 && (own?.qty ?? 0) + guestQuantity >= 99)
+            throw new ValidationError(`餐袋内${dish.name}最多可有 99 份，请调整数量`, 409);
+          setQuantity(
+            state,
+            params.date,
+            params.meal,
+            { ...dish, price: guests[0]?.price ?? dish.price },
+            delta,
+          );
           return plannerData(state);
         });
       }),
