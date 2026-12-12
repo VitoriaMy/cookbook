@@ -2,6 +2,23 @@ import { test, expect } from '@playwright/test';
 import { DEMO_ACCOUNT } from '../../src/domain/account.js';
 import { initialState, STORAGE_KEY, todayKey } from '../../src/domain/planner.js';
 
+async function expectAvatarSize(avatars, diameter) {
+  const sizes = await avatars.evaluateAll((elements) => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return elements.map((element) => {
+      const box = element.getBoundingClientRect();
+      const artwork = element.firstElementChild.getBoundingClientRect();
+      return [box.width / rem, box.height / rem, artwork.width / rem, artwork.height / rem];
+    });
+  });
+  expect(sizes.length).toBeGreaterThan(0);
+  for (const [width, height, artworkWidth, artworkHeight] of sizes) {
+    expect(width).toBeCloseTo(diameter, 2);
+    expect(height).toBeCloseTo(diameter, 2);
+    expect(Math.max(artworkWidth, artworkHeight)).toBeCloseTo(diameter - 0.5, 2);
+  }
+}
+
 test('访客浏览，登录修改头像和昵称，刷新与退出后权限正确', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   const state = initialState();
@@ -16,6 +33,7 @@ test('访客浏览，登录修改头像和昵称，刷新与退出后权限正�
   await page.goto('./');
   const guest = page.getByRole('button', { name: '未登录，点击登录' });
   await expect(guest.locator('.profile-avatar-guest')).toBeVisible();
+  await expectAvatarSize(guest.locator('.profile-avatar'), 2);
   await expect(page.getByRole('button', { name: '添菜', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '添加香煎鸡腿饭一份' })).toHaveCount(0);
   await page.getByRole('button', { name: '查看香煎鸡腿饭的配料' }).click();
@@ -52,15 +70,20 @@ test('访客浏览，登录修改头像和昵称，刷新与退出后权限正�
   const profile = page.getByRole('dialog', { name: '个人资料' });
   await profile.getByLabel('昵称').fill('星星厨师');
   await profile.getByRole('button', { name: '星星人', exact: true }).click();
+  await expectAvatarSize(profile.locator('.profile-avatar'), 2.25);
   await page.setViewportSize({ width: 568, height: 320 });
   await expect(profile.getByRole('button', { name: '保存资料' })).toBeInViewport({ ratio: 1 });
+  await expectAvatarSize(profile.locator('.profile-avatar'), 2.25);
   await page.screenshot({ path: 'test-results/account-profile-landscape.png' });
   await profile.getByRole('button', { name: '保存资料' }).click();
   const editor = page.getByRole('button', { name: '编辑个人资料 · 星星厨师' });
   await expect(editor.locator('img')).toHaveAttribute('src', /brand-boba\.webp$/);
+  await expectAvatarSize(editor.locator('.profile-avatar'), 2);
 
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.reload();
   await expect(editor).toBeVisible();
+  await expectAvatarSize(editor.locator('.profile-avatar'), 2);
   await editor.click();
   await expect(profile.getByLabel('昵称')).toHaveValue('星星厨师');
   await expect(profile.getByRole('button', { name: '星星人', exact: true })).toHaveAttribute(
