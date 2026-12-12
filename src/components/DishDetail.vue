@@ -7,26 +7,28 @@ defineEmits(['edit', 'add']);
 const show = defineModel({ type: Boolean });
 </script>
 <template>
-  <BaseSheet v-model="show" :title="dish?.name || '菜品详情'">
-    <template v-if="dish">
+  <BaseSheet v-model="show" :title="dish?.name || '菜品详情'" size="wide">
+    <div v-if="dish" class="dish-detail">
       <DishImage :dish="dish" class="detail-image" />
-      <div class="detail-meta">
-        <span class="category-tag">{{ dish.category }}</span>
-        <strong class="price">
-          <small>¥</small>
-          {{ money(dish.price) }}
-          <span class="unit">/ 份</span>
-        </strong>
+      <div>
+        <div class="detail-meta">
+          <span class="category-tag">{{ dish.category }}</span>
+          <strong class="price">
+            <small>¥</small>
+            {{ money(dish.price) }}
+            <span class="unit">/ 份</span>
+          </strong>
+        </div>
+        <p class="dish-description">{{ dish.description || '用简单的食材，做一份喜欢的味道。' }}</p>
+        <h3 class="ingredients-title">
+          <AppIcon theme-role="ingredients" name="leaf" :size="19" />
+          具体配料
+        </h3>
+        <div class="ingredient-tags">
+          <span v-for="(ingredient, index) in dish.ingredients" :key="index">{{ ingredient }}</span>
+        </div>
       </div>
-      <p class="dish-description">{{ dish.description || '用简单的食材，做一份喜欢的味道。' }}</p>
-      <h3 class="ingredients-title">
-        <AppIcon theme-role="ingredients" name="leaf" :size="19" />
-        具体配料
-      </h3>
-      <div class="ingredient-tags">
-        <span v-for="(ingredient, index) in dish.ingredients" :key="index">{{ ingredient }}</span>
-      </div>
-    </template>
+    </div>
     <template #footer>
       <div class="detail-actions">
         <BaseButton v-if="editable" variant="secondary" @click="$emit('edit', dish)">

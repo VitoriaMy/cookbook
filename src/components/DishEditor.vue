@@ -102,6 +102,7 @@ async function remove() {
     :title="dish ? '编辑菜品' : '添加我的拿手菜'"
     :subtitle="dish ? '把食材和价格记录清楚。' : '喜欢的味道，随时加入自己的菜单。'"
     :dismissible="!busy"
+    size="wide"
   >
     <form id="dish-form" class="dish-form" @submit.prevent="save">
       <div class="image-upload">
@@ -140,62 +141,64 @@ async function remove() {
           @change="upload"
         />
       </div>
-      <BaseField
-        v-model="form.name"
-        label="菜品名称"
-        placeholder="例如：番茄炒蛋"
-        required
-        maxlength="40"
-        :disabled="busy"
-      />
-      <BaseField
-        v-model="form.category"
-        label="菜品分类"
-        placeholder="选择下方分类，或填写新分类"
-        required
-        maxlength="16"
-        :disabled="busy"
-      />
-      <div class="category-options">
-        <button
-          v-for="category in menu.categories"
-          :key="category"
-          type="button"
-          :class="{ selected: form.category === category }"
+      <div class="dish-form-fields">
+        <BaseField
+          v-model="form.name"
+          label="菜品名称"
+          placeholder="例如：番茄炒蛋"
+          required
+          maxlength="40"
           :disabled="busy"
-          @click="form.category = category"
-        >
-          {{ category }}
-        </button>
+        />
+        <BaseField
+          v-model="form.category"
+          label="菜品分类"
+          placeholder="选择下方分类，或填写新分类"
+          required
+          maxlength="16"
+          :disabled="busy"
+        />
+        <div class="category-options">
+          <button
+            v-for="category in menu.categories"
+            :key="category"
+            type="button"
+            :class="{ selected: form.category === category }"
+            :disabled="busy"
+            @click="form.category = category"
+          >
+            {{ category }}
+          </button>
+        </div>
+        <BaseField
+          v-model="form.price"
+          label="单价（元 / 份）"
+          placeholder="0.00"
+          inputmode="decimal"
+          required
+          :disabled="busy"
+        />
+        <BaseField
+          v-model="form.ingredients"
+          label="具体配料"
+          placeholder="例如：番茄、鸡蛋、小葱、食用油、盐"
+          type="textarea"
+          rows="3"
+          maxlength="1500"
+          required
+          hint="用顿号、逗号或换行分隔配料。"
+          :disabled="busy"
+        />
+        <BaseField
+          v-model="form.description"
+          label="菜品介绍（选填）"
+          placeholder="写一点这道菜的风味或做法…"
+          type="textarea"
+          rows="2"
+          maxlength="160"
+          :disabled="busy"
+        />
       </div>
-      <BaseField
-        v-model="form.price"
-        label="单价（元 / 份）"
-        placeholder="0.00"
-        inputmode="decimal"
-        required
-        :disabled="busy"
-      />
-      <BaseField
-        v-model="form.ingredients"
-        label="具体配料"
-        placeholder="例如：番茄、鸡蛋、小葱、食用油、盐"
-        type="textarea"
-        rows="3"
-        maxlength="1500"
-        required
-        hint="用顿号、逗号或换行分隔配料。"
-        :disabled="busy"
-      />
-      <BaseField
-        v-model="form.description"
-        label="菜品介绍（选填）"
-        placeholder="写一点这道菜的风味或做法…"
-        type="textarea"
-        rows="2"
-        maxlength="160"
-        :disabled="busy"
-      />
     </form>
     <template #footer>
       <div class="editor-actions">

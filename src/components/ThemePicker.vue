@@ -35,7 +35,12 @@ function swatches(id) {
     <AppIcon theme-role="themePicker" name="palette" :size="18" />
     <span>主题</span>
   </BaseButton>
-  <BaseSheet v-model="open" title="选一种餐桌心情" subtitle="点击即可切换，自动记住你的选择。">
+  <BaseSheet
+    v-model="open"
+    title="选一种餐桌心情"
+    subtitle="点击即可切换，自动记住你的选择。"
+    size="wide"
+  >
     <div class="theme-options" aria-label="内置页面主题">
       <button
         v-for="item in themeOptions"

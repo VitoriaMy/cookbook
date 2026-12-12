@@ -11,6 +11,7 @@ export async function confirmAction(title, message) {
       cancelButtonText: '取消',
       confirmButtonColor: 'var(--accent)',
       className: 'app-confirm',
+      transition: 'van-fade',
     });
     return true;
   } catch {

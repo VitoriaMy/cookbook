@@ -117,7 +117,10 @@ for (const item of THEMES) {
     await page.getByRole('button', { name: '选择菜谱日期' }).click();
     await expect(page.locator('.van-calendar')).toBeVisible();
     await expect(page.locator('.van-calendar')).toHaveCSS('background-color', rgb(palette.surface));
-    await page.locator('.van-popup__close-icon').click();
+    await page
+      .getByRole('dialog', { name: '选择菜谱日期' })
+      .getByRole('button', { name: '关闭弹窗' })
+      .click();
     await page.getByRole('link', { name: '本月菜谱', exact: true }).click();
     await expect(page.locator('.calendar-card')).toHaveCSS(
       'background-color',

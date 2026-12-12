@@ -75,13 +75,10 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await expect(page.locator('.menu-content')).toHaveCSS('display', 'flex');
   await expect(page.locator('.menu-dish').first()).toBeInViewport();
   await page.getByRole('button', { name: '选择菜谱日期' }).click();
-  const calendar = page.locator('.van-calendar__popup');
-  const closeCalendar = calendar.locator('.van-popup__close-icon');
+  const calendar = page.getByRole('dialog', { name: '选择菜谱日期' });
+  const closeCalendar = calendar.getByRole('button', { name: '关闭弹窗' });
   await expect(calendar).toBeInViewport({ ratio: 1 });
-  const closeOffset = await closeCalendar.evaluate((icon) =>
-    parseFloat(getComputedStyle(icon).top),
-  );
-  expect(closeOffset).toBeCloseTo(0.6875 * landscapeRem, 1);
+  await expect(closeCalendar).toBeInViewport({ ratio: 1 });
   await closeCalendar.click();
   const lastDish = page.getByRole('button', { name: '添加家常白米饭一份' });
   await lastDish.scrollIntoViewIfNeeded();
@@ -183,12 +180,14 @@ test('小屏编辑弹层的保存按钮固定可见，表单可滚动到底', as
   await page.getByRole('button', { name: '添菜', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '添加我的拿手菜' });
   await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.dish-form')).toHaveCSS('display', 'flex');
   const save = dialog.getByRole('button', { name: '加入菜单', exact: true });
   await expect
     .poll(async () => (await save.boundingBox())?.y + (await save.boundingBox())?.height)
     .toBeLessThanOrEqual(480);
   await page.getByLabel('菜品介绍（选填）').fill('最后一个输入框也可以完整操作');
   await page.setViewportSize({ width: 568, height: 320 });
+  await expect(dialog.locator('.dish-form')).toHaveCSS('display', 'grid');
   const description = page.getByLabel('菜品介绍（选填）');
   await expect(description).toHaveValue('最后一个输入框也可以完整操作');
   await description.scrollIntoViewIfNeeded();
@@ -197,6 +196,68 @@ test('小屏编辑弹层的保存按钮固定可见，表单可滚动到底', as
   expect(field.y + field.height).toBeLessThanOrEqual(footer.y + 1);
   await expect(save).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: 'test-results/layout-editor.png' });
+});
+
+test('详情、日期及主题弹窗打开时转屏，内容和按钮仍可操作', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await seedLongContent(page);
+  await page.goto('./#/order?date=2024-09-15');
+  const title = '香煎鸡腿西兰花番茄滑蛋双拼饭加料家庭分享套餐';
+  await page.getByRole('button', { name: `查看${title}的配料` }).click();
+  const detail = page.getByRole('dialog', { name: title });
+  const image = detail.locator('.detail-image');
+  const ingredients = detail.locator('.ingredient-tags');
+  const portraitImage = await image.boundingBox();
+  expect((await ingredients.boundingBox()).y).toBeGreaterThan(
+    portraitImage.y + portraitImage.height,
+  );
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect(detail.locator('.dish-detail')).toHaveCSS('display', 'grid');
+  await expect
+    .poll(async () => (await ingredients.boundingBox()).x)
+    .toBeGreaterThan((await image.boundingBox()).x + (await image.boundingBox()).width);
+  await expect(detail.getByRole('button', { name: '加入餐袋' })).toBeInViewport({ ratio: 1 });
+  await expectFitsWidth(detail.locator('.sheet-body, .ingredient-tags span'));
+  await page.screenshot({ path: 'test-results/layout-detail-landscape.png' });
+  await detail.getByRole('button', { name: '编辑菜品' }).click();
+  const editor = page.getByRole('dialog', { name: '编辑菜品' });
+  await editor.getByRole('button', { name: '删除菜品' }).click();
+  const confirmation = page.getByRole('dialog', { name: '从菜单移除这道菜？' });
+  await page.setViewportSize({ width: 568, height: 260 });
+  const confirmButton = confirmation.getByRole('button', { name: '确认', exact: true });
+  await expect(confirmButton).toBeVisible();
+  const confirmBox = await confirmButton.boundingBox();
+  expect(confirmBox.y + confirmBox.height).toBeLessThanOrEqual(261);
+  await confirmation.getByRole('button', { name: '取消', exact: true }).click();
+  await editor.getByRole('button', { name: '关闭弹窗' }).click();
+  await page.setViewportSize({ width: 568, height: 320 });
+
+  const dateButton = page.getByRole('button', { name: '选择菜谱日期' });
+  await dateButton.click();
+  const picker = page.getByRole('dialog', { name: '选择菜谱日期' });
+  await expect(picker.getByRole('button', { name: '2024年9月15日' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const landscape = await picker.boundingBox();
+  expect(landscape.x).toBeGreaterThan(0);
+  await picker.getByRole('button', { name: '上个月' }).press('Enter');
+  await expect(picker.getByRole('button', { name: '2024年8月31日' })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(picker.getByRole('button', { name: '关闭弹窗' })).toBeInViewport({ ratio: 1 });
+  await expect.poll(async () => (await picker.boundingBox()).width).toBe(320);
+  await picker.getByRole('button', { name: '2024年8月31日' }).click();
+  await expect(picker).toBeHidden();
+  await expect(dateButton).toContainText('8月31日');
+
+  await page.getByRole('button', { name: '切换页面主题' }).click();
+  const themes = page.getByRole('dialog', { name: '选一种餐桌心情' });
+  const illustrated = themes.getByRole('button', { name: '星星人' });
+  await expect(illustrated).toHaveCSS('grid-column-start', '1');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(illustrated).toHaveCSS('grid-column-start', 'auto');
+  await expect(themes.getByRole('button', { name: '完成' })).toBeInViewport({ ratio: 1 });
+  await expectFitsWidth(themes.locator('.sheet-body, .theme-option'));
 });
 
 test('视口高度变短时，页面、表单与保存按钮仍随 CSS 重排', async ({ page }) => {

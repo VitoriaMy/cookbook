@@ -6,6 +6,7 @@ import AppIcon from './AppIcon.vue';
 const props = defineProps({
   title: String,
   subtitle: String,
+  size: { type: String, default: 'regular' },
   dismissible: { type: Boolean, default: true },
 });
 const show = defineModel({ type: Boolean, default: false });
@@ -15,7 +16,7 @@ watch(show, async (open) => {
   if (open) {
     trigger = document.activeElement;
     await nextTick();
-    section.value?.focus({ preventScroll: true });
+    if (show.value) section.value?.focus({ preventScroll: true });
   } else if (trigger?.isConnected) trigger.focus({ preventScroll: true });
 });
 function keydown(event) {
@@ -48,20 +49,17 @@ function keydown(event) {
   <VanPopup
     v-model:show="show"
     position="bottom"
-    round
+    transition="twinkle-sheet"
     teleport="body"
     safe-area-inset-bottom
+    tabindex="-1"
+    aria-modal="true"
+    :aria-label="title"
     :close-on-click-overlay="dismissible"
+    :data-size="size"
     class="app-sheet"
   >
-    <section
-      ref="section"
-      tabindex="-1"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="title"
-      @keydown="keydown"
-    >
+    <section ref="section" tabindex="-1" @keydown="keydown">
       <div class="sheet-handle"></div>
       <header class="sheet-header">
         <div>
