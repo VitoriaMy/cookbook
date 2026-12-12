@@ -1907,7 +1907,8 @@ strong {
     height: 2rem;
   }
 }
-@container app (min-width: 48rem) {
+/* Keep wide controls out of narrow phone windows when the root font shrinks. */
+@container app (min-width: max(48rem, 600px)) {
   .recipe-modes {
     margin-inline: 1.75rem;
   }
