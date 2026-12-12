@@ -1,12 +1,13 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useAccountStore, usePlannerStore } from '../stores';
+import { useAccountStore, useMenuStore, usePlannerStore } from '../stores';
 import { MEALS, todayKey, validDate, total, money, count } from '../domain/planner';
 import { BaseDatePicker, BaseButton } from '../components/ui';
 import MealCard from '../components/MealCard.vue';
 import DishDetail from '../components/DishDetail.vue';
 const account = useAccountStore();
+const menu = useMenuStore();
 const planner = usePlannerStore();
 const route = useRoute();
 const router = useRouter();
@@ -14,6 +15,12 @@ const date = ref(todayKey());
 const filter = ref('all');
 const detail = ref(false);
 const dish = ref(null);
+const dishWithRecipe = computed(() => {
+  const item = dish.value;
+  if (!item) return null;
+  const current = menu.dishes.find(({ id }) => id === item.id);
+  return current ? { ...item, recipe: current.recipe } : item;
+});
 watch(
   () => route.query.date,
   (value) => {
@@ -127,6 +134,6 @@ function openShopping() {
     >
       回到今日菜谱
     </BaseButton>
-    <DishDetail v-model="detail" :dish="dish" />
+    <DishDetail v-model="detail" :dish="dishWithRecipe" />
   </main>
 </template>

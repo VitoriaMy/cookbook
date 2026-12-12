@@ -1,7 +1,8 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, useId, watch } from 'vue';
 import { useMenuStore } from '../stores';
 import { parsePrice } from '../domain/planner';
+import { RECIPE_SECTION_LIMIT, RECIPE_TEXT_LIMIT } from '../domain/dishRecipe';
 import { BaseSheet, BaseField, BaseButton, AppIcon, notify, success, confirmAction } from './ui';
 import DishImage from './DishImage.vue';
 const props = defineProps({ dish: Object });
@@ -10,6 +11,9 @@ const emit = defineEmits(['saved', 'deleted']);
 const menu = useMenuStore();
 const uploading = ref(false);
 const imageInput = ref();
+const recipePanel = useId();
+const recipeOpen = ref(false);
+const recipe = reactive({ format: 'structured', ingredients: '', method: '', text: '' });
 const form = reactive({
   name: '',
   category: '',
@@ -20,15 +24,23 @@ const form = reactive({
 });
 const busy = computed(() => menu.saving || uploading.value);
 watch(show, (open) => {
-  if (open)
-    Object.assign(form, {
-      name: props.dish?.name || '',
-      category: props.dish?.category || '',
-      price: props.dish ? String(props.dish.price / 100) : '',
-      ingredients: props.dish?.ingredients.join('、') || '',
-      description: props.dish?.description || '',
-      image: props.dish?.image || '',
-    });
+  if (!open) return;
+  Object.assign(form, {
+    name: props.dish?.name || '',
+    category: props.dish?.category || '',
+    price: props.dish ? String(props.dish.price / 100) : '',
+    ingredients: props.dish?.ingredients.join('、') || '',
+    description: props.dish?.description || '',
+    image: props.dish?.image || '',
+  });
+  const existing = props.dish?.recipe;
+  Object.assign(recipe, {
+    format: existing?.format ?? 'structured',
+    ingredients: existing?.ingredients ?? '',
+    method: existing?.method ?? '',
+    text: existing?.text ?? '',
+  });
+  recipeOpen.value = !!existing;
 });
 async function upload(event) {
   const file = event.target.files?.[0];
@@ -73,8 +85,11 @@ async function save() {
       .map((i) => i.trim())
       .filter(Boolean);
     if (!ingredients.length) throw new Error('请填写这道菜的具体配料');
+    const { format, ingredients: materials, method, text } = recipe;
+    const dishRecipe =
+      format === 'text' ? { format, text } : { format, ingredients: materials, method };
     const dish = await menu.save(
-      { ...form, ingredients, price: parsePrice(form.price) },
+      { ...form, ingredients, price: parsePrice(form.price), recipe: dishRecipe },
       props.dish?.id,
     );
     show.value = false;
@@ -192,12 +207,75 @@ async function remove() {
         <BaseField
           v-model="form.description"
           label="菜品介绍（选填）"
-          placeholder="写一点这道菜的风味或做法…"
+          placeholder="写一点这道菜的风味…"
           type="textarea"
           rows="2"
           maxlength="160"
           :disabled="busy"
         />
+        <section class="dish-recipe-editor" aria-label="单道菜谱">
+          <BaseButton
+            variant="secondary"
+            block
+            :aria-expanded="recipeOpen"
+            :aria-controls="recipePanel"
+            @click="recipeOpen = !recipeOpen"
+          >
+            菜谱（选填）
+          </BaseButton>
+          <div v-show="recipeOpen" :id="recipePanel" class="dish-recipe-fields">
+            <div class="category-options" role="group" aria-label="菜谱录入方式">
+              <button
+                type="button"
+                :class="{ selected: recipe.format === 'structured' }"
+                :aria-pressed="recipe.format === 'structured'"
+                :disabled="busy"
+                @click="recipe.format = 'structured'"
+              >
+                分别填写
+              </button>
+              <button
+                type="button"
+                :class="{ selected: recipe.format === 'text' }"
+                :aria-pressed="recipe.format === 'text'"
+                :disabled="busy"
+                @click="recipe.format = 'text'"
+              >
+                粘贴全文
+              </button>
+            </div>
+            <template v-if="recipe.format === 'structured'">
+              <BaseField
+                v-model="recipe.ingredients"
+                label="菜谱用料"
+                placeholder="例如：番茄 2 个，鸡蛋 3 个"
+                type="textarea"
+                rows="3"
+                :maxlength="RECIPE_SECTION_LIMIT"
+                :disabled="busy"
+              />
+              <BaseField
+                v-model="recipe.method"
+                label="菜谱做法"
+                placeholder="按顺序记录制作步骤"
+                type="textarea"
+                rows="4"
+                :maxlength="RECIPE_SECTION_LIMIT"
+                :disabled="busy"
+              />
+            </template>
+            <BaseField
+              v-else
+              v-model="recipe.text"
+              label="菜谱全文"
+              placeholder="在这里粘贴完整菜谱"
+              type="textarea"
+              rows="6"
+              :maxlength="RECIPE_TEXT_LIMIT"
+              :disabled="busy"
+            />
+          </div>
+        </section>
       </div>
     </form>
     <template #footer>
@@ -218,3 +296,12 @@ async function remove() {
     </template>
   </BaseSheet>
 </template>
+
+<style scoped>
+.dish-recipe-fields {
+  display: grid;
+  gap: 0.875rem;
+  min-inline-size: 0;
+  margin-block-start: 0.75rem;
+}
+</style>

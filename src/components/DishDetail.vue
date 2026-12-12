@@ -28,6 +28,20 @@ const show = defineModel({ type: Boolean });
           <span v-for="(ingredient, index) in dish.ingredients" :key="index">{{ ingredient }}</span>
         </div>
       </div>
+      <section v-if="dish.recipe" class="dish-recipe" aria-label="菜品菜谱">
+        <h3>菜谱</h3>
+        <p v-if="dish.recipe.format === 'text'">{{ dish.recipe.text }}</p>
+        <template v-else>
+          <div v-if="dish.recipe.ingredients">
+            <h4>用料</h4>
+            <p>{{ dish.recipe.ingredients }}</p>
+          </div>
+          <div v-if="dish.recipe.method">
+            <h4>做法</h4>
+            <p>{{ dish.recipe.method }}</p>
+          </div>
+        </template>
+      </section>
     </div>
     <template #footer>
       <div class="detail-actions">
@@ -46,3 +60,39 @@ const show = defineModel({ type: Boolean });
     </template>
   </BaseSheet>
 </template>
+
+<style scoped>
+.dish-recipe {
+  grid-column: 1 / -1;
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.875rem;
+  margin-block-start: 0.75rem;
+  padding: 0.875rem;
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--paper);
+}
+
+.dish-recipe h3,
+.dish-recipe h4 {
+  margin: 0;
+}
+
+.dish-recipe h3 {
+  font-size: 1rem;
+}
+
+.dish-recipe h4 {
+  margin-block-end: 0.375rem;
+  color: var(--accent-strong);
+  font-size: 0.875rem;
+}
+
+.dish-recipe p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+</style>

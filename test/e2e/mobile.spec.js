@@ -88,6 +88,9 @@ test('手机手动添加、编辑和移除菜品，支持新分类和图片上�
   await page.getByLabel('单价（元 / 份）').fill('12.50');
   await page.getByLabel('具体配料').fill('番茄、鸡蛋、盐');
   await page.getByLabel('菜品介绍（选填）').fill('酸甜下饭的家常味道。');
+  await page.getByRole('button', { name: '菜谱（选填）' }).click();
+  await page.getByLabel('菜谱用料').fill('番茄 2 个\n鸡蛋 3 个');
+  await page.getByLabel('菜谱做法').fill('1. 炒鸡蛋。\n2. 放入番茄炒出汁。');
   await page.locator('input[type=file]').setInputFiles({
     name: 'dish.png',
     mimeType: 'image/png',
@@ -106,8 +109,16 @@ test('手机手动添加、编辑和移除菜品，支持新分类和图片上�
   await expect(page.locator('.menu-dish')).toHaveCount(1);
   await expect(page.locator('.menu-dish')).toContainText('12.50');
   await page.getByRole('button', { name: '查看家常番茄炒蛋的配料' }).click();
+  const recipe = page.getByRole('region', { name: '菜品菜谱' });
+  await expect(recipe.getByRole('heading', { name: '用料' })).toBeVisible();
+  await expect(recipe.getByText('番茄 2 个 鸡蛋 3 个')).toHaveText('番茄 2 个\n鸡蛋 3 个');
+  await expect(recipe.getByRole('heading', { name: '做法' })).toBeVisible();
   await page.getByRole('button', { name: '编辑菜品', exact: true }).click();
   await page.getByLabel('单价（元 / 份）').fill('16');
+  await expect(page.getByLabel('菜谱做法')).toHaveValue('1. 炒鸡蛋。\n2. 放入番茄炒出汁。');
+  await page.getByRole('button', { name: '粘贴全文' }).click();
+  const pasted = '家常番茄炒蛋\n\n用料：番茄、鸡蛋\n做法：先炒蛋，再炒番茄。<小贴士>';
+  await page.getByLabel('菜谱全文').fill(pasted);
   await page.getByRole('button', { name: '保存修改' }).click();
   await expect(page.locator('.menu-dish').first()).toContainText('16');
   await page.reload();
@@ -116,6 +127,13 @@ test('手机手动添加、编辑和移除菜品，支持新分类和图片上�
     .getByRole('button', { name: '我的拿手菜', exact: true })
     .click();
   await expect(page.locator('.menu-dish')).toContainText('16');
+  await page.getByRole('button', { name: '查看家常番茄炒蛋的配料' }).click();
+  await expect(recipe.locator('p')).toHaveText(pasted);
+  await expect(recipe.locator('p')).toHaveCSS('white-space', 'pre-wrap');
+  await page
+    .getByRole('dialog', { name: '家常番茄炒蛋' })
+    .getByRole('button', { name: '关闭弹窗' })
+    .click();
   await page.getByRole('button', { name: '管理菜单', exact: true }).click();
   await page.getByRole('button', { name: '编辑家常番茄炒蛋' }).click();
   await page.getByRole('button', { name: '删除菜品' }).click();

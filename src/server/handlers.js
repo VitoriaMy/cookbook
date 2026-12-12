@@ -1,6 +1,7 @@
 import { http, HttpResponse, delay } from 'msw';
 import { createToken } from '../domain/token.js';
 import { AVATARS, MAX_NICKNAME_LENGTH } from '../domain/account.js';
+import { normalizeDishRecipe } from '../domain/dishRecipe.js';
 import {
   completeSharedOrder,
   findOrderShare,
@@ -63,6 +64,7 @@ function validateDish(body) {
     throw new ValidationError('图片格式不正确或过大');
   if (body.description && (typeof body.description !== 'string' || body.description.length > 160))
     throw new ValidationError('菜品介绍最多 160 个字');
+  const recipe = normalizeDishRecipe(body.recipe);
   return {
     name: body.name.trim(),
     category,
@@ -71,6 +73,7 @@ function validateDish(body) {
     image,
     description: body.description || '',
     tag: '',
+    ...(recipe !== undefined && { recipe }),
   };
 }
 function validateMeal(params) {
@@ -386,8 +389,8 @@ export function createHandlers({
         return repository.mutate((state) => {
           const index = state.dishes.findIndex((d) => d.id === params.id);
           if (index < 0) throw new ValidationError('菜品已被移除', 404);
-          state.dishes[index] = dish;
-          return dish;
+          state.dishes[index] = { ...state.dishes[index], ...dish };
+          return state.dishes[index];
         });
       }),
     ),

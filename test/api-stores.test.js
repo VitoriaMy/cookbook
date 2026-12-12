@@ -56,6 +56,29 @@ describe('Mock HTTP API 与模块化 Pinia 集成', () => {
     expect(planner.savedItems('2026-12-10', 'lunch')[0].price).toBe(2800);
     expect(planner.savedItems('2026-12-10', 'lunch')[0].ingredients[0]).toBe('鸡腿肉');
   });
+  it('菜品菜谱保留段落与配料数据，允许替换或清空', async () => {
+    const { dishes } = await menuApi.snapshot();
+    const dish = dishes[0];
+    const recipe = { format: 'structured', ingredients: '鸡腿肉 200 克', method: '腌制。\n煎熟。' };
+    await expect(menuApi.update(dish.id, { ...dish, recipe })).resolves.toMatchObject({
+      recipe,
+      ingredients: dish.ingredients,
+    });
+    await expect(menuApi.update(dish.id, { ...dish, price: 3000 })).resolves.toMatchObject({
+      recipe,
+    });
+    await expect(
+      menuApi.update(dish.id, { ...dish, recipe: { format: 'text', text: '长'.repeat(12001) } }),
+    ).rejects.toMatchObject({ status: 400 });
+    const pasted = { format: 'text', text: '用料：鸡腿肉\n\n做法：煎熟。' };
+    await menuApi.update(dish.id, { ...dish, recipe: pasted });
+    await expect(menuApi.snapshot()).resolves.toMatchObject({
+      dishes: [{ id: dish.id, recipe: pasted }, ...dishes.slice(1)],
+    });
+    await expect(menuApi.update(dish.id, { ...dish, recipe: null })).resolves.toMatchObject({
+      recipe: null,
+    });
+  });
   it('分类操作保留排序和旧菜单数据，删除分类会保留菜品和已保存菜谱', async () => {
     const menu = useMenuStore();
     const planner = usePlannerStore();
