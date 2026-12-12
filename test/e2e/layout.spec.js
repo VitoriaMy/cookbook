@@ -44,12 +44,14 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await page.goto('./');
   await expect(page.getByRole('heading', { name: '好味菜单' })).toBeVisible();
   const root = page.locator('html');
+  await expect(root).toHaveCSS('--viewport-rem', '100%');
   const themeButton = page.getByRole('button', { name: '切换页面主题' });
   const portraitRem = await root.evaluate((html) => parseFloat(getComputedStyle(html).fontSize));
   const portraitButtonHeight = (await themeButton.boundingBox()).height;
   const lunch = page.locator('.meal-tabs').getByRole('button', { name: /午餐/ });
   await lunch.click();
   await page.setViewportSize({ width: 568, height: 320 });
+  await expect(root).toHaveCSS('--viewport-rem', '89%');
   const nav = page.getByRole('tablist', { name: '主导航' });
   await expect(nav.getByRole('tab', { name: '点菜' })).toHaveCSS('flex-direction', 'row');
   const landscapeRem = await root.evaluate((html) => parseFloat(getComputedStyle(html).fontSize));
@@ -71,6 +73,7 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await lastDish.click();
   await expect(page.locator('.pocket-summary')).toContainText('1份');
   await page.setViewportSize({ width: 844, height: 390 });
+  await expect(root).toHaveCSS('--viewport-rem', '90.96875%');
   await expect(nav).toBeInViewport({ ratio: 1 });
   await page.locator('.order-scroll').evaluate((element) => element.scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/layout-landscape.png' });
@@ -79,6 +82,7 @@ test('手机横竖屏切换后餐袋保留，短横屏仍可点到最后一道�
   await expect(page.locator('.pocket-summary')).toBeInViewport({ ratio: 1 });
   await expectFitsWidth(page.locator('html, .phone-shell, .order-scroll'));
   await page.setViewportSize({ width: 320, height: 568 });
+  await expect(root).toHaveCSS('--viewport-rem', '100%');
   await expect(root).toHaveCSS('font-size', `${portraitRem}px`);
   await expect(nav.getByRole('tab', { name: '点菜' })).toHaveCSS('flex-direction', 'column');
   await expect(lunch).toHaveAttribute('aria-pressed', 'true');
@@ -313,6 +317,7 @@ test('大平板连续转屏时，点菜、月历和清单会在同一页面重�
   await page.setViewportSize(portrait);
   await expect(bottomPocket).toBeInViewport({ ratio: 1 });
   await expect(pocket).toBeHidden();
+  await expect(page.locator('html')).toHaveCSS('--viewport-rem', '105.52%');
   await expect(shell).toHaveCSS('height', `${portrait.height}px`);
   await expect
     .poll(() =>

@@ -139,7 +139,7 @@ body {
   overscroll-behavior-x: none;
 }
 html {
-  font-size: 100%;
+  font-size: var(--viewport-rem, 100%);
 }
 /* A definite viewport-sized grid gives the shell one shrinkable track in each axis. */
 #app {
@@ -151,12 +151,12 @@ html {
 }
 @media (orientation: portrait) and (min-width: 48rem) {
   html {
-    font-size: clamp(100%, calc(94% + 0.18vw), 106.25%);
+    font-size: var(--viewport-rem, clamp(100%, calc(94% + 0.18vw), 106.25%));
   }
 }
 @media (orientation: landscape) and (max-width: 64rem) and (max-height: 31.25rem) {
   html {
-    font-size: clamp(87.5%, calc(80% + 0.45vh), 93.75%);
+    font-size: var(--viewport-rem, clamp(87.5%, calc(80% + 0.45vh), 93.75%));
   }
   .detail-image {
     max-height: 40vh;
