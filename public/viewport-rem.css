@@ -8,3 +8,9 @@ html {
     font-size: var(--viewport-rem, clamp(87.5%, calc(82% + min(0.266667vw, 0.369231vh)), 100%));
   }
 }
+
+@media (orientation: landscape) and (max-width: 64rem) and (max-height: 31.25rem) {
+  html {
+    font-size: var(--viewport-rem, clamp(75%, calc(70.5% + min(0.355556vw, 0.492308vh)), 87.5%));
+  }
+}
