@@ -26,6 +26,24 @@ async function expectNavSelection(nav, name, palette) {
     .evaluate((frame) => parseFloat(getComputedStyle(frame).height));
   expect(activeSize).toBeCloseTo(idleSize * 1.25, 1);
   expect(activeSize).toBeLessThanOrEqual(frameSize);
+
+  const offsets = await nav.getByRole('link').evaluateAll((links) =>
+    links.map((link) => {
+      const target = link.getBoundingClientRect();
+      const icon = link.querySelector('.app-nav-icon > .app-icon').getBoundingClientRect();
+      const label = link.querySelector('.app-nav-label').getBoundingClientRect();
+      const centerX = (Math.min(icon.left, label.left) + Math.max(icon.right, label.right)) / 2;
+      const centerY = (Math.min(icon.top, label.top) + Math.max(icon.bottom, label.bottom)) / 2;
+      return {
+        horizontal: Math.abs(centerX - (target.left + target.width / 2)),
+        vertical: Math.abs(centerY - (target.top + target.height / 2)),
+      };
+    }),
+  );
+  for (const { horizontal, vertical } of offsets) {
+    expect(horizontal).toBeLessThanOrEqual(1);
+    expect(vertical).toBeLessThanOrEqual(1);
+  }
 }
 
 for (const item of THEMES) {
@@ -112,6 +130,10 @@ for (const item of THEMES) {
         ),
       ).toBe(true);
       await page.screenshot({ path: 'test-results/theme-starfolk-order-landscape.png' });
+      await page.setViewportSize({ width: 500, height: 360 });
+      await expect(nav.locator('.app-nav-items')).toHaveCSS('flex-direction', 'row');
+      await expect(nav.locator('.app-nav-content').first()).toHaveCSS('flex-direction', 'row');
+      await expectNavSelection(nav, '点菜', palette);
       await page.setViewportSize({ width: 320, height: 568 });
     }
     expect(await page.evaluate((key) => localStorage.getItem(key), THEME_STORAGE_KEY)).toBe(

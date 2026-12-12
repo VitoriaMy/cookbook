@@ -23,14 +23,16 @@ const items = [
           :aria-current="isActive ? 'page' : undefined"
           @click="navigate"
         >
-          <span class="app-nav-icon">
-            <AppIcon
-              :theme-role="isActive ? 'activeNav' : item.themeRole"
-              :name="item.icon"
-              :size="22"
-            />
+          <span class="app-nav-content">
+            <span class="app-nav-icon">
+              <AppIcon
+                :theme-role="isActive ? 'activeNav' : item.themeRole"
+                :name="item.icon"
+                :size="22"
+              />
+            </span>
+            <span class="app-nav-label">{{ item.label }}</span>
           </span>
-          {{ item.label }}
         </a>
       </RouterLink>
     </div>

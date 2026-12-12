@@ -464,18 +464,26 @@ strong {
 }
 .app-nav-link {
   --nav-icon-scale: 1;
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  place-items: center;
   min-width: 0;
   min-height: var(--nav-item-height);
   font-size: 0.75rem;
   line-height: 1.2;
   color: var(--muted);
+  padding: 0.25rem;
+}
+.app-nav-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 0.1875rem;
-  padding-block: 0.25rem;
+}
+.app-nav-label {
+  white-space: nowrap;
+  text-align: center;
 }
 .app-nav-link:focus-visible {
   outline-offset: -0.1875rem;
@@ -483,8 +491,6 @@ strong {
 .app-nav-icon {
   display: grid;
   place-items: center;
-  inline-size: 3.5rem;
-  block-size: 2.625rem;
 }
 .app-nav-icon > .app-icon {
   inline-size: calc(var(--icon-size) * var(--nav-icon-scale));
@@ -2287,15 +2293,11 @@ strong {
     }
     .app-tabbar {
       --nav-item-height: 3rem;
+      --nav-art-size: 1.375rem;
     }
-    .app-nav-link {
+    .app-nav-content {
       flex-direction: row;
       gap: 0.3125rem;
-    }
-    .app-nav-icon {
-      --nav-art-size: 1.375rem;
-      inline-size: 2.375rem;
-      block-size: 1.875rem;
     }
     .order-controls {
       display: grid;
@@ -2398,6 +2400,8 @@ strong {
     padding-block-end: env(safe-area-inset-bottom);
   }
   .app-tabbar {
+    --nav-item-height: 4rem;
+    --nav-art-size: 1.875rem;
     display: flex;
     flex-basis: 5.25rem;
     justify-content: center;
@@ -2414,13 +2418,10 @@ strong {
   }
   .app-nav-link {
     flex: 0 0 auto;
-    flex-direction: column;
-    min-height: 3.875rem;
   }
-  .app-nav-icon {
-    --nav-art-size: 1.875rem;
-    inline-size: 3.25rem;
-    block-size: 2.5rem;
+  .app-nav-content {
+    flex-direction: column;
+    gap: 0.1875rem;
   }
   .menu-content {
     display: flex;
