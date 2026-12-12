@@ -116,15 +116,15 @@ function openEditor(dish = null) {
   detail.value = false;
   editor.value = true;
 }
-function showPocket() {
-  if (!ui.meal) mealPicker.value = true;
-  else pocket.value = true;
-}
-async function viewSharedPocket(meal) {
-  ui.selectMeal(meal);
+async function showPocket() {
+  if (!ui.meal) {
+    mealPicker.value = true;
+    return;
+  }
+  pocket.value = true;
+  if (!account.isSignedIn || planner.busy) return;
   try {
     await planner.load();
-    pocket.value = true;
   } catch (error) {
     notify(error.message);
   }
@@ -393,13 +393,7 @@ function savedDish() {
       @deleted="ui.resetMenuFilter()"
     />
     <CategoryManager v-if="account.isSignedIn" v-model="categoryManager" />
-    <ShareOrderSheet
-      v-if="account.isSignedIn"
-      v-model="sharing"
-      :date="ui.date"
-      :meal="ui.meal"
-      @view-pocket="viewSharedPocket"
-    />
+    <ShareOrderSheet v-if="account.isSignedIn" v-model="sharing" :date="ui.date" :meal="ui.meal" />
     <BaseSheet
       v-model="pocket"
       :title="(activeMeal?.name || '') + '餐袋'"

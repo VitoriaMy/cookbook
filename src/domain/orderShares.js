@@ -30,16 +30,22 @@ export function findOrderShare(state, date, meal) {
 
 export function saveOrderShare(state, { date, meal, minutes, themeId } = {}, now = Date.now()) {
   const [match, ...duplicates] = matchingShares(state, date, meal);
-  if (!SHARE_DURATIONS.some((duration) => duration.minutes === minutes)) reject('请选择链接有效期');
+  if (minutes !== undefined && !SHARE_DURATIONS.some((duration) => duration.minutes === minutes))
+    reject('请选择链接有效期');
   if (themeId !== undefined && !THEMES.some(({ id }) => id === themeId)) reject('请选择分享主题');
 
   state.orderShares ??= {};
   const [token, previous] = match ?? [createToken(), null];
+  const duration = minutes ?? previous?.minutes ?? 120;
+  const expiresAt =
+    minutes === undefined && previous?.expiresAt > now
+      ? previous.expiresAt
+      : now + duration * 60_000;
   const share = {
     date,
     meal,
-    minutes,
-    expiresAt: now + minutes * 60_000,
+    minutes: duration,
+    expiresAt,
     themeId: themeId ?? previous?.themeId,
     receipts: previous?.receipts ?? {},
   };

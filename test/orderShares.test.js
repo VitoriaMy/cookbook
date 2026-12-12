@@ -61,12 +61,19 @@ test('同一餐链接到期后可续期且保留提交记录，不同餐次或�
   const share = await orderSharesApi.create(selection);
   expect(share.expiresAt).toBe(now + 30 * 60_000);
   await orderSharesApi.submit(share.token, order);
+  clock.mockReturnValue(now + 10 * 60_000);
+  const { minutes, ...previewRequest } = selection;
+  await expect(orderSharesApi.create(previewRequest)).resolves.toEqual(share);
   clock.mockReturnValue(share.expiresAt);
   await expect(orderSharesApi.get(share.token)).rejects.toMatchObject({ status: 410 });
   await expect(orderSharesApi.submit(share.token, order)).rejects.toMatchObject({ status: 410 });
   await expect(orderSharesApi.find(selection.date, selection.meal)).resolves.toEqual(share);
   await expect(orderSharesApi.create({ ...selection, themeId: 'unknown' })).rejects.toMatchObject({
     status: 400,
+  });
+  await expect(orderSharesApi.create(previewRequest)).resolves.toMatchObject({
+    token: share.token,
+    expiresAt: share.expiresAt + minutes * 60_000,
   });
   const updated = await orderSharesApi.create({
     ...selection,

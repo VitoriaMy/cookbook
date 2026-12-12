@@ -2,7 +2,7 @@ import { publicAsset } from './assets';
 
 export async function renderShareCard({ link, date, meal, theme }) {
   const { default: qrCode } = await import('qrcode');
-  const { modules } = qrCode.create(link, { errorCorrectionLevel: 'M' });
+  const { modules } = qrCode.create(link, { errorCorrectionLevel: 'H' });
   const logo = new Image();
   logo.src = publicAsset(theme.icons?.brand || 'assets/logo.svg');
   await logo.decode();
@@ -10,7 +10,7 @@ export async function renderShareCard({ link, date, meal, theme }) {
   const canvas = document.createElement('canvas');
   const width = 880;
   canvas.width = width;
-  canvas.height = 1120;
+  canvas.height = 960;
   const context = canvas.getContext('2d');
   const { colors } = theme;
 
@@ -31,23 +31,17 @@ export async function renderShareCard({ link, date, meal, theme }) {
 
   context.fillStyle = colors.canvas;
   context.fillRect(0, 0, width, canvas.height);
-  roundedBox(30, 30, 820, 1060, 50, colors.line);
-  roundedBox(33, 33, 814, 1054, 48, colors.paper);
-  roundedBox(58, 58, 764, 284, 36, colors.hero);
-  roundedBox(377, 72, 126, 126, 38, colors['accent-soft']);
-
-  const logoScale = 110 / Math.max(logo.naturalWidth, logo.naturalHeight);
-  const logoWidth = logo.naturalWidth * logoScale;
-  const logoHeight = logo.naturalHeight * logoScale;
-  context.drawImage(logo, (width - logoWidth) / 2, 135 - logoHeight / 2, logoWidth, logoHeight);
-  label('Twinkle 一起点菜', 236, 48, colors.text, 700);
-  label(`${date} · ${meal}`, 298, 34, colors.muted);
+  roundedBox(30, 30, 820, 900, 50, colors.line);
+  roundedBox(33, 33, 814, 894, 48, colors.paper);
+  roundedBox(58, 58, 764, 156, 36, colors.hero);
+  label('Twinkle 一起点菜', 112, 48, colors.text, 700);
+  label(`${date} · ${meal}`, 172, 34, colors.muted);
 
   // Align every module to whole pixels and keep four white modules around the code.
   const moduleSize = Math.floor(610 / (modules.size + 8));
   const side = (modules.size + 8) * moduleSize;
   const left = Math.floor((width - side) / 2);
-  const top = 687 - Math.floor(side / 2);
+  const top = 550 - Math.floor(side / 2);
   roundedBox(left - 18, top - 18, side + 36, side + 36, 22, colors.line);
   context.fillStyle = '#fff';
   context.fillRect(left, top, side, side);
@@ -64,7 +58,22 @@ export async function renderShareCard({ link, date, meal, theme }) {
       }
     }
   }
-  label('扫码打开点菜', 1042, 34, colors['accent-strong'], 600);
+  // Limit the logo and its white backing to seven modules in the center.
+  const badgeSize = 7 * moduleSize;
+  const badgeOffset = (side - badgeSize) / 2;
+  const logoScale = (badgeSize - moduleSize) / Math.max(logo.naturalWidth, logo.naturalHeight);
+  const logoWidth = logo.naturalWidth * logoScale;
+  const logoHeight = logo.naturalHeight * logoScale;
+  context.fillStyle = '#fff';
+  context.fillRect(left + badgeOffset, top + badgeOffset, badgeSize, badgeSize);
+  context.drawImage(
+    logo,
+    left + (side - logoWidth) / 2,
+    top + (side - logoHeight) / 2,
+    logoWidth,
+    logoHeight,
+  );
+  label('扫码打开点菜', 886, 34, colors['accent-strong'], 600);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(
